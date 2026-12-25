@@ -6,6 +6,8 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const RED = ['#b3262a', '#8f1d24', '#cf3a35'];
 const AUTUMN = ['#c8622d', '#d99a3a', '#8f5a34', '#b5483a'];
 const DUST = { dirt: '#a08663', leaves: '#8a7350', grass: '#87955f', rock: '#9a9a96', wood: '#b48a5c', water: '#cfe2e2', metal: '#c9c9c4', cloth: '#b9ab92', '': '#a08663' };
+// What hangs in the air is paler than what it came from.
+const PALE = { dirt: '#cdb38c', leaves: '#b8a47c', grass: '#bfbca2', rock: '#bdbcb6', wood: '#cfb288', water: '#dfeeee', metal: '#d6d6d0', cloth: '#d2c6ae', '': '#cdb38c' };
 const MUTANT = ['#3fb8a6', '#7a4ea8', '#58d0b4'];
 
 export class Bursts {
@@ -30,7 +32,8 @@ export class Bursts {
   }
 
   dust(x, y, z, n = 5, { mat = '', size = 0.22, power = 1, color = null } = {}) {
-    for (let i = 0; i < n; i++) this.p.add('puff', { x: x + r(0.12), y: y + Math.random() * 0.08, z: z + r(0.12), vx: r(1.1) * power, vy: (0.35 + Math.random() * 0.7) * power, vz: r(1.1) * power, color: color ?? DUST[mat] ?? DUST.dirt, size: size * (0.6 + Math.random() * 0.8), life: 0.45 + Math.random() * 0.5, drag: 3, spin: r(3), curve: 1 });
+    const many = Math.ceil(n * 1.5);
+    for (let i = 0; i < many; i++) this.p.add('puff', { x: x + r(0.14), y: y + Math.random() * 0.1, z: z + r(0.14), vx: r(1.3) * power, vy: (0.35 + Math.random() * 0.8) * power, vz: r(1.3) * power, color: color ?? PALE[mat] ?? PALE.dirt, size: size * (0.3 + Math.random() * 0.65), life: 0.4 + Math.random() * 0.5, drag: 3.4, spin: r(3), curve: 1 });
   }
 
   chips(x, y, z, nx, ny, nz, mat, n = 6) {

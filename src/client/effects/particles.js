@@ -182,5 +182,5 @@ function leafShape() {
 function material(shape) {
   if (shape === 'glow') return new MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
   if (shape === 'smoke') return worldMaterial({ plain: true, facets: true, own: true, smoke: true, see: 0.34 });
-  return worldMaterial({ plain: true, facets: true, side: DoubleSide, own: true });
+  return worldMaterial({ plain: true, facets: true, side: DoubleSide, own: true, dust: shape === 'puff' });
 }

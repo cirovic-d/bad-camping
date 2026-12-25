@@ -1,4 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
+import { ITEMS } from '../../data/items.js';
 import { follow } from '../anim/ease.js';
 
 // Moves the campers' bodies: friends from what the host says, the own one from the own feet.
@@ -140,6 +141,20 @@ export class Campers {
     return carry;
   }
 
+  // Where the own hands take hold of the load, in the space of the eye: [left, right].
+  grips() {
+    const { game } = this;
+    const [half, low] = loadSize(game.mirror.things.get(game.me.last.carry));
+    const { position } = this.carryPoint(game.index);
+    const { yaw } = game.controls;
+    GRIPS.forEach((g, i) => {
+      const side = i ? half : -half;
+      g.set(position.x + Math.cos(yaw) * side + Math.sin(yaw) * 0.06, position.y - low, position.z - Math.sin(yaw) * side + Math.cos(yaw) * 0.06);
+      g.applyMatrix4(game.stage.camera.matrixWorldInverse);
+    });
+    return GRIPS;
+  }
+
   carryFriend() {
     const { game } = this;
     for (const p of game.mirror.players) {
@@ -165,6 +180,16 @@ export class Campers {
     out.z = at.z;
     return true;
   }
+}
+
+const GRIPS = [new Vector3(), new Vector3()];
+
+// Half the width of what lies in both arms, and how far under its middle one holds it.
+function loadSize(thing) {
+  if (!thing) return [0.26, 0.1]; // a friend
+  if (thing.kind === 'carcass') return [Math.min(0.3, 0.16 + thing.size * 0.1), 0.05];
+  const { shape } = ITEMS[thing.stack.type];
+  return shape.r ? [shape.r, shape.r * 0.4] : [shape[0], shape[1] * 0.45];
 }
 
 const TURN = new Quaternion();

@@ -50,7 +50,7 @@ export class Reach {
     world.tents.forEach((t, i) => {
       const fx = Math.sin(t.yaw);
       const fz = Math.cos(t.yaw);
-      list.push({ kind: 'tent', id: i, x: t.x + fx * 0.6, y: t.y + 0.7, z: t.z + fz * 0.6, r: 0.75, far: 3.6 });
+      list.push({ kind: 'tent', id: i, x: t.x + fx * 0.6, y: t.y + 0.7, z: t.z + fz * 0.6, r: 0.95, far: 3.6 });
       list.push({ kind: 'chest', id: i, x: t.chest.x, y: t.chest.y + 0.28, z: t.chest.z, r: 0.42, far: 3.1 }, { kind: 'cooler', id: i, x: t.cooler.x, y: t.cooler.y + 0.28, z: t.cooler.z, r: 0.38, far: 3.1 });
     });
     return list;

@@ -134,7 +134,7 @@ export class Hud {
       this.nameT = text ? 2.4 : 0;
     });
     this.nameT -= dt;
-    this.set('nameOn', this.nameT > 0 && !g.found, (on) => (this.name.style.opacity = on ? 1 : 0));
+    this.set('nameOn', this.nameT > 0 && !g.found && !g.ui.screen, (on) => (this.name.style.opacity = on ? 1 : 0));
   }
 
   drawSlot(slot, stack, on, busy) {
@@ -183,9 +183,10 @@ export class Hud {
     this.set('find', key, () => {
       const [name, note, act] = this.find.firstChild.children;
       const verb = STR.act[found.act] ?? '';
-      name.textContent = found.title || verb;
+      const taught = this.acts.wants(found.act);
+      name.textContent = found.title || (taught ? '' : verb);
       note.textContent = found.note;
-      act.innerHTML = this.acts.wants(found.act) ? `${keyCap(this.settings, 'interact')}${verb}` : '';
+      act.innerHTML = taught ? `${keyCap(this.settings, 'interact')}${verb}` : '';
     });
     const at = onScreen(g.stage.camera, found.x, found.y, found.z);
     const y = Math.max(window.innerHeight * 0.16, Math.min(window.innerHeight * 0.76, at.y));

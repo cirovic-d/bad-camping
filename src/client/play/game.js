@@ -1,5 +1,4 @@
 import { Group, Vector3 } from 'three';
-import { gunStats } from '../../data/weapons.js';
 import { PLACES } from '../../data/map.js';
 import { BOSSES } from '../../data/bosses.js';
 import { BTN } from '../../sim/movement.js';
@@ -18,6 +17,7 @@ import { HutLife } from '../views/hutlife.js';
 import { Omens } from '../views/omens.js';
 import { ThingsView } from '../views/things.js';
 import { Eye } from './eye.js';
+import { Sight } from './sight.js';
 import { Reach } from './reach.js';
 import { Deeds } from './deeds.js';
 import { Campers } from './campers.js';
@@ -73,6 +73,7 @@ export class Game {
     this.voices = new Voices(this);
     this.ambience = new Ambience(this);
     this.feet = { x: 0, y: 0, z: 0 };
+    this.sight = new Sight(this);
     this.watching = 0; // whom a dead player looks over the shoulder of
     this.nightEyes = false;
     this.mood = { hurt: 0, black: 1, belly: 0, night: 0, pale: 0 };
@@ -163,7 +164,7 @@ export class Game {
     client.predictor.view(alpha, this.feet);
     this.minutes = client.minutesAt(alpha);
     this.deeds.update(dt);
-    this.see(dt);
+    this.sight.update(dt);
     stage.camera.updateMatrixWorld();
     const at = stage.camera.position;
     this.campers.update(dt);
@@ -195,76 +196,6 @@ export class Game {
   get overlay() {
     if (this.ui.planksUp) return this.ui.planks;
     return this.how === 'up' && !this.watchingFriend && this.eye.leaning < 0.35 ? this.hands : null;
-  }
-
-  // Where the camera is depends on what became of the player.
-  see(dt) {
-    const { controls, eye, how, client } = this;
-    const { body } = client.predictor;
-    this.watchingFriend = false;
-    if (how === 'up' || how === 'down') {
-      this.seeStanding(dt, body);
-      eye.lean(dt, this.peek);
-    } else if (how === 'tumble' || (how === 'dead' && this.deadFor < 3.2)) eye.tumble(dt, this.me, this.campers.turnOf(this.index));
-    else if (how === 'dead') this.seeFriend(dt);
-    else if (how === 'bed') eye.bed(dt, this.world.tents[this.bedIn ?? this.index]);
-    else if (how === 'inside') this.seeBelly(dt, controls);
-    this.deadFor = how === 'dead' ? (this.deadFor ?? 0) + dt : 0;
-  }
-
-  seeStanding(dt, body) {
-    const { controls, eye, deeds, how } = this;
-    const speed = Math.hypot(body.vx, body.vz);
-    const aiming = deeds.armed && controls.active && controls.down.has('alt') && deeds.gun.reload <= 0 && how === 'up';
-    const stats = deeds.armed ? gunStats(deeds.held) : null;
-    this.aiming = aiming;
-    this.speed = speed;
-    this.scoped = !!stats?.scope && eye.aim > 0.86;
-    const c = Math.cos(controls.yaw);
-    const s = Math.sin(controls.yaw);
-    eye.own(dt, {
-      feet: this.feet, yaw: controls.yaw, pitch: controls.pitch, state: how, crouch: body.crouch, speed, sprint: body.sprinting, ground: body.ground, swim: body.swimming,
-      strafe: body.vx * c - body.vz * s, turn: controls.turned.x, aim: aiming ? 1 : 0, zoom: stats?.zoom ?? 1, scope: stats?.scope, sway: stats?.sway ?? 0, steady: controls.down.has('sprint'),
-    });
-    const { settings } = this;
-    controls.zoom = this.scoped ? settings.scopeSensitivity * 0.55 : eye.aim > 0.4 ? settings.aimSensitivity : 1;
-    if (this.me.last.lantern) this.stage.lights.ask(this.feet.x + s * -0.3 - c * 0.35, this.feet.y + 1.15, this.feet.z - c * 0.3 + s * 0.35, '#ffb768', 11, 15, 2);
-    if (stats?.scope && aiming) controls.blocked.add('sprint');
-    else controls.blocked.delete('sprint');
-  }
-
-  seeFriend(dt) {
-    const { mirror, eye, controls } = this;
-    const list = mirror.players.filter((p) => p?.last?.online && p.index !== this.index && p.last.state !== 'dead');
-    const friend = list[this.watching % Math.max(1, list.length)] ?? this.me;
-    this.watchingFriend = true;
-    this.friend = friend === this.me ? null : friend;
-    controls.zoom = 1;
-    eye.watch(dt, friend, controls.yaw, controls.pitch, friend.last.state === 'down' || friend === this.me ? 0.7 : 1.5);
-  }
-
-  // The belly is a room of its own, high over the place where she sits.
-  seeBelly(dt, controls) {
-    const { camera } = this.stage;
-    const { boss } = this.mirror;
-    const at = boss ?? this.me;
-    this.eye.own(dt, { feet: { x: at.x, y: at.y + BELLY_HEIGHT, z: at.z }, yaw: controls.yaw, pitch: controls.pitch, state: 'down', speed: 0, strafe: 0, aim: 0, ground: false });
-    camera.rotation.z += Math.sin(this.t * 1.7) * 0.09;
-    camera.rotation.x += Math.sin(this.t * 2.3) * 0.05;
-  }
-
-  // At the mirror the camera steps in front of the own camper.
-  lookAtSelf(yes) {
-    this.crowd.showOwn(this.index, yes);
-    if (!yes) {
-      this.peek = null;
-      return;
-    }
-    const { x, y, z } = this.feet;
-    const { yaw } = this.controls;
-    const right = { x: Math.cos(yaw), z: -Math.sin(yaw) };
-    const at = (ahead, side, up) => new Vector3(x - Math.sin(yaw) * ahead + right.x * side, y + up, z - Math.cos(yaw) * ahead + right.z * side);
-    this.peek = { from: at(2.15, 0.1, 1.45), to: at(0, 0.55, 1.15), fov: 50 };
   }
 
   // ---- the two endings
@@ -330,6 +261,7 @@ export class Game {
     hands.update(dt, {
       speed: this.speed ?? 0, sprint: body.sprinting, ground: body.ground, crouch: body.crouch, aim: this.aiming, turnX: controls.turned.x, turnY: controls.turned.y,
       reload: deeds.reloading, charge: deeds.power, eating: deeds.eating, busy: last.progress > 0 && !deeds.eating, lantern: last.lantern, hidden: body.swimming || this.scoped,
+      grips: deeds.carrying ? this.campers.grips() : null, fov: stage.camera.fov,
     });
     const near = this.nearestGlow();
     hands.light(stage, warm, near);

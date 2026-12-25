@@ -164,6 +164,8 @@ export class CampLife {
       // It darkens little by little, so that a careful cook can see the moment coming.
       const [from, to] = g.st === 'raw' ? [COOK_TIME * 0.25, COOK_TIME] : [COOK_TIME + 3, BURN_TIME];
       piece.mesh.material.color.copy(RAW).lerp(BROWN, g.st === 'burnt' ? 0 : ease(from, to, g.now) * 0.8);
+      // Right under the firelight its colour would drown.
+      piece.mesh.material.color.multiplyScalar(1 / (1 + this.heat * (0.35 + this.evening * 1.6)));
       piece.mesh.position.y = 0.65 + Math.abs(Math.sin(this.t * 13 + i * 2)) * 0.004 * this.heat;
     });
   }

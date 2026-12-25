@@ -23,6 +23,8 @@ const GUN_REST = {
   pistol: { at: [0.15, -0.165, -0.5], turn: [0.02, 0.06, 0] }, uzi: { at: [0.155, -0.17, -0.47], turn: [0.02, 0.07, 0] }, shotgun: { at: [0.14, -0.17, -0.42], turn: [0.03, 0.07, 0] },
   rifle: { at: [0.14, -0.175, -0.42], turn: [0.03, 0.06, 0] }, sniper: { at: [0.15, -0.205, -0.42], turn: [0.03, 0.06, 0] },
 };
+const GRIP_AT = 0.52; // how far from the eye the hands hold a load
+const HALF_DEGREE = Math.PI / 360;
 const ROOM = 0.115; // how far a thing in hand may reach to any side
 const AIM_AHEAD = { pistol: -0.56, uzi: -0.5, shotgun: -0.44, rifle: -0.44, sniper: -0.4 };
 
@@ -156,7 +158,8 @@ export class Hands {
   // ---- every frame
 
   // s: speed, sprint, ground, crouch, aim, turnX, turnY (radians turned this frame), reload
-  // (0 to 1, or -1), charge (0 to 1), eating, busy (cutting or helping), lantern, hidden
+  // (0 to 1, or -1), charge (0 to 1), eating, busy (cutting or helping), lantern, hidden,
+  // grips and fov (see poseCarry)
   update(dt, s) {
     this.t += dt;
     this.shotT += dt;
@@ -186,7 +189,7 @@ export class Hands {
     if (this.kind === 'gun') this.poseGun(s);
     else if (this.kind === 'knife') this.poseKnife(s);
     else if (this.kind === 'thing') this.poseThing(s);
-    else if (this.kind === 'carry') this.poseCarry();
+    else if (this.kind === 'carry') this.poseCarry(s);
     else this.poseEmpty(s);
     this.poseLantern();
     this.place('R', RIGHT_ELBOW, this.rightAt, this.rightTurn);
@@ -295,13 +298,19 @@ export class Hands {
     } else this.restLeft(s);
   }
 
-  poseCarry() {
-    const heave = Math.sin(this.phase) * 0.012;
+  // The load itself is part of the world, which is seen through a wider lens than the hands.
+  // They are put where they cover the same spot of the picture.
+  poseCarry({ grips, fov }) {
     const c = smooth(this.charge);
-    for (const [at, s] of [[this.leftAt, -1], [this.rightAt, 1]]) at.set(0.31 * s, -0.24 + heave + c * 0.12, -0.5 + c * 0.1);
-    this.leftTurn = [0.25 + c * 0.3, -0.42, 0.5];
-    this.rightTurn = [0.25 + c * 0.3, 0.42, -0.5];
-    this.curl.L = this.curl.R = 0.42;
+    const lens = Math.tan(this.camera.fov * HALF_DEGREE) / Math.tan(fov * HALF_DEGREE);
+    [this.leftAt, this.rightAt].forEach((at, i) => {
+      const k = (GRIP_AT / Math.max(0.35, -grips[i].z)) * lens;
+      const s = i ? 1 : -1;
+      at.set(s * Math.min(0.44, Math.abs(grips[i].x) * k + 0.03), Math.max(-0.36, grips[i].y * k), -GRIP_AT + c * 0.05);
+    });
+    this.leftTurn = [0.3 + c * 0.2, -0.12, 0.32];
+    this.rightTurn = [0.3 + c * 0.2, 0.12, -0.32];
+    this.curl.L = this.curl.R = 0.3;
     this.item.position.set(0, -2, 0);
   }
 

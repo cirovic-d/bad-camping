@@ -169,8 +169,8 @@ export class Ui {
   // At the mirror one sees oneself from the front.
   mirror() {
     const { game } = this;
-    game.lookAtSelf(true);
-    return new LookEditor(this, { look: game.state.players[game.index].look, onChange: (look) => this.wear(look), onClose: () => game.lookAtSelf(false) });
+    game.sight.self(true);
+    return new LookEditor(this, { look: game.state.players[game.index].look, onChange: (look) => this.wear(look), onClose: () => game.sight.self(false) });
   }
 
   wear(look) {
