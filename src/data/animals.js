@@ -1,5 +1,6 @@
 // Every ordinary animal. To add one that behaves like an existing one: copy an entry, pick a
-// `brain` from src/sim/animals/, add a name in lang/en.js and a model in src/models/animals/.
+// `brain` from src/sim/animals/, add its name, meat and parts in lang/en.js and items.js, and a
+// model in src/models/animals/. It sounds like the animal whose brain it has.
 //
 // size scales the model. body/head: spheres that bullets test [up, forward, radius].
 // see/hear: metres. hear multiplies the loudness radius. active: when it is about.

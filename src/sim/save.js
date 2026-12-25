@@ -2,8 +2,7 @@ import { SAVE_VERSION } from '../config.js';
 import { Sim } from './sim.js';
 import { cleanName, createPlayer, die, maxHp } from './players.js';
 import { createAnimal } from './animals/index.js';
-import { returnLostLegends } from './legends.js';
-import { spawnItem } from './things.js';
+import { lostLegends } from './legends.js';
 import { makeStack } from './inventory.js';
 import { RIDDLES } from '../data/riddles.js';
 
@@ -25,7 +24,7 @@ const spot = (o) => [round(o.x), round(o.y), round(o.z)];
 const copy = (data) => JSON.parse(JSON.stringify(data));
 
 export function serialize(sim) {
-  return copy({
+  return withoutFight(sim, copy({
     version: SAVE_VERSION,
     ...pick(sim, PLAIN),
     rng: sim.rng.state,
@@ -36,7 +35,24 @@ export function serialize(sim) {
     players: sim.playerList.map(savePlayer),
     things: [...sim.things.values()].map(saveThing),
     animals: [...sim.animals.values()].filter((a) => !a.foe).map((a) => ({ ...pick(a, ANIMAL), at: spot(a) })),
-  });
+  }));
+}
+
+// A fight cannot be saved halfway. In the file the creature is gone and its bait lies there again.
+// After the last one, the three things are back where the legends left them.
+function withoutFight(sim, data) {
+  const lay = (stack, x, y, z) => data.things.push({ id: ++data.lastId, kind: 'item', at: [x, y, z].map(round), q: [0, 0, 0, 1], stack });
+  const b = data.baitTaken;
+  data.baitTaken = null;
+  if (b && !data.riddles[b.id].done) {
+    const extra = RIDDLES[b.id].item === 'spoiled' ? { st: 'spoiled' } : undefined;
+    lay(makeStack(b.type, b.n, extra), b.spot.x, b.spot.y + 0.3, b.spot.z);
+  }
+  if (!data.final.fighting) return data;
+  data.final.fighting = false;
+  data.final.laid = [];
+  for (const { type, x, y, z } of lostLegends(sim, [])) lay(makeStack(type), x, y, z);
+  return data;
 }
 
 function savePlayer(p) {
@@ -73,7 +89,6 @@ export function restore(saved) {
   sim.later = data.later.map((j) => ({ ...j, at: j.at + sim.tick }));
   sim.rng.state = data.rng;
   sim.lastId = data.lastId;
-  undoFight(sim);
   sim.events.length = 0;
   return sim;
 }
@@ -102,18 +117,4 @@ function restoreAnimal(sim, data) {
   sim.animals.delete(a.id);
   Object.assign(a, rest, { id });
   sim.animals.set(id, a);
-}
-
-// A fight cannot be saved halfway. The creature is gone and its bait lies there again.
-function undoFight(sim) {
-  const b = sim.baitTaken;
-  sim.baitTaken = null;
-  if (b && !sim.riddles[b.id].done) {
-    const extra = RIDDLES[b.id].item === 'spoiled' ? { st: 'spoiled' } : undefined;
-    spawnItem(sim, makeStack(b.type, b.n, extra), b.spot.x, b.spot.y + 0.3, b.spot.z);
-  }
-  if (!sim.final.fighting) return;
-  sim.final.fighting = false;
-  sim.final.laid = [];
-  returnLostLegends(sim);
 }

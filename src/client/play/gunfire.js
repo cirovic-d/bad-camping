@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
-import { gunStats } from '../../data/weapons.js';
+import { gunStats, kin } from '../../data/weapons.js';
 import { shotSpread } from '../../sim/gunstate.js';
 import { raycastWorld } from '../../sim/world/raycast.js';
 
@@ -31,7 +31,7 @@ export class Gunfire {
     eye.kick(stats.recoil * (game.aiming ? 0.8 : 1.1));
     controls.pitch = Math.min(1.54, controls.pitch + stats.recoil * 0.0035);
     if (stats.recoil > 3) eye.shake(stats.recoil * 0.05);
-    sound.play(`shot_${stack.type}`);
+    sound.play(`shot_${kin(stack.type)}`);
     if (stats.bolt) sound.play('bolt', { delay: 0.42 });
     if (stack.type !== 'shotgun') sound.play(stats.bolt ? 'shell_big' : 'shell', { delay: (stats.bolt ? 0.95 : 0.4) + Math.random() * 0.12, gain: 0.8 });
     // From the overlay's space into the world, so that streaks start at the barrel.

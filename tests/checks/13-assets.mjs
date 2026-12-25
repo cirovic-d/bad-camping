@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SOUNDS, FILES } from '../../src/data/sounds.js';
 import { ITEMS } from '../../src/data/items.js';
-import { WEAPONS } from '../../src/data/weapons.js';
+import { WEAPONS, kin } from '../../src/data/weapons.js';
 
 // Every sound the code asks for exists, was cut from a recording that is credited, and
 // nothing in the game makes sounds by calculation.
@@ -101,7 +101,7 @@ function firstArgument(text, from) {
 
 // Words that are compared with something are not names of sounds.
 const quoted = (words) => [...words.replace(/[=!]== '[^']*'/g, '').matchAll(/'([a-z]\w*)'/g)].map((m) => m[1]);
-const families = (words) => [...words.matchAll(/`(\w+_)\$\{/g)].flatMap(([, start]) => Object.keys(WEAPONS).map((w) => start + w));
+const families = (words) => [...words.matchAll(/`(\w+_)\$\{/g)].flatMap(([, start]) => Object.keys(WEAPONS).map((w) => start + kin(w)));
 const tableOf = (text, name) => text.match(new RegExp(`const ${name} = \\{([\\s\\S]*?)\\n?\\};`))?.[1] ?? '';
 
 export function judge([r]) {

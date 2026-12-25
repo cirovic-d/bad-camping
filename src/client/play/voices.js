@@ -1,3 +1,5 @@
+import { ANIMALS } from '../../data/animals.js';
+
 // Calls of living animals. They are made up here, on each screen for itself: the rules only
 // report calls that mean something, such as a howl before a hunt.
 
@@ -7,6 +9,8 @@ const CALLS = {
   wolf: { call: 'wolf_breath', every: [6, 14], die: 'wolf_die', reach: 18 }, owl: { call: 'hoot', every: [18, 50], die: 'owl_die', reach: 80 }, bat: { call: 'bat', every: [2, 7], die: 'bat_die', reach: 18 },
   unicorn: { die: 'neigh' }, centaur: { die: 'challenge' }, cerberus: { call: 'growl', every: [4, 11], die: 'wolf_die', reach: 24 },
 };
+// A new animal sounds like the one whose brain it has.
+const callsOf = (type) => CALLS[type] ?? CALLS[ANIMALS[type].brain];
 const QUIET = new Set(['alert', 'flee', 'burrow', 'under']);
 
 export class Voices {
@@ -21,7 +25,7 @@ export class Voices {
     // Nothing sings near Uncle Rade's hut, or when something is about to come.
     const hush = game.hush();
     for (const a of game.mirror.animals.values()) {
-      const def = CALLS[a.type];
+      const def = callsOf(a.type);
       if (!def?.call || a.gone || QUIET.has(a.state)) continue;
       const left = (this.wait.get(a.id) ?? this.roll(def)) - dt;
       this.wait.set(a.id, left);
@@ -37,6 +41,6 @@ export class Voices {
   roll = ({ every: [from, to] }) => from + Math.random() * (to - from);
 
   die(type, at) {
-    this.game.sound.play(CALLS[type].die, { at });
+    this.game.sound.play(callsOf(type).die, { at });
   }
 }

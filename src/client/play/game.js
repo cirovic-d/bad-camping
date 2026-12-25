@@ -296,7 +296,7 @@ export class Game {
     this.hutLight = vendor.open && !vendor.fighting ? 1 : vendor.fighting ? 0.35 : 0;
     this.inHut = nearHut < 4.4;
     hut.update(dt, {
-      here: vendor.open && !vendor.gone && !vendor.fighting, near: nearHut < 45, light: this.hutLight * (0.55 + night * 0.6), folk: this.campers.eyes, loud: this.talk.away ? 0 : this.talk.level, thing: (id) => this.mirror.things.get(id), stage: this.stage,
+      here: vendor.open && !vendor.gone && !vendor.fighting, near: nearHut < 45, light: this.hutLight * (0.55 + night * 0.6), laid: vendor.laid ?? [], folk: this.campers.eyes, loud: this.talk.away ? 0 : this.talk.level, thing: (id) => this.mirror.things.get(id), stage: this.stage,
     });
   }
 

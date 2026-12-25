@@ -6,7 +6,7 @@ import { inWindow, isNightAt } from '../../src/sim/clock.js';
 import { hutToWorld } from '../../src/sim/vendor.js';
 import { isFood } from './body.mjs';
 import { enterHut, leaveHut, goToSpot, leaveSpot, stash, unstash } from './chores.mjs';
-import { nearest, stalk } from './hunt.mjs';
+import { ARM, nearest, stalk } from './hunt.mjs';
 
 // The special errands: waiting for a creature, bringing a friend home, the torn pages, the
 // three legends and the last evening.
@@ -54,7 +54,7 @@ export function* fetch(me, thing) {
     .find((id) => ['tower', 'jetty', 'boat'].includes(id) && Math.hypot(sim.world.baitSpot(id).x - thing.x, sim.world.baitSpot(id).z - thing.z) < 2.6);
   const { type } = thing.stack;
   if (spotId) yield* goToSpot(me, spotId);
-  else if (!(yield* me.walk(thing.x, thing.z, { near: 1.8, patience: 150, until: () => !sim.things.has(thing.id) }))) return me.shun(thing.id, 60);
+  else if (!(yield* me.walk(thing.x, thing.z, { near: 1.8, patience: 150, until: () => !sim.things.has(thing.id) })) && me.dist(thing) > ARM) return me.shun(thing.id, 60);
   if (!sim.things.has(thing.id)) return;
   yield* me.turnTo(thing.x, thing.y, thing.z, 0.2);
   yield* me.wait(me.took(0.1, 1));

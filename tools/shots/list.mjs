@@ -27,13 +27,17 @@ const animal = (type, { x, z, day = 1, hour, minute = 0, yaw, state = 'idle', li
     const { cam } = window;
     if (['unicorn', 'centaur', 'cerberus'].includes(o.type)) cam.readPages();
     cam.time(o.day, o.hour, o.minute);
-    // Behind the camera, for some of them turn their heads to whoever is about.
-    const a0 = o.place.yaw + (o.view.turn ?? 0.6);
-    cam.put(0, o.place.x - Math.sin(a0) * 34, o.place.z - Math.cos(a0) * 34);
+    const { x, z, yaw } = o.place;
+    const stand = (a) => cam.sim.playerList.forEach((_, i) => cam.put(i, x - Math.sin(a) * (34 + i), z - Math.cos(a) * (34 + i)));
+    stand(yaw + (o.view.turn ?? 0.6));
     await cam.live(1);
     const a = await cam.pose(o.type, o.place);
     if (!a) throw new Error(`no ${o.type} to be seen`);
-    cam.portrait(a, o.view);
+    // Behind the camera, for some of them turn their heads to whoever is about.
+    const spot = cam.portrait(a, o.view);
+    const toCamera = Math.atan2(x - spot.x, z - spot.z);
+    stand(toCamera);
+    await cam.pose(o.type, o.place, o.view.gaze && ((it) => cam.faces(it, toCamera)));
   },
 });
 
@@ -77,10 +81,10 @@ export const SHOTS = [
     name: 'vendor',
     async run() {
       const { cam } = window;
-      cam.time(1, 18, 45);
+      cam.time(1, 17, 20);
       cam.put(0, 34, -18);
       await cam.live(1.5);
-      cam.from(cam.at(34.4, -26.4, 1.7), cam.at(41.6, -31, 1.9), 60);
+      cam.from(cam.at(35.3, -25.7, 1.7), cam.at(41.3, -31.3, 1.95), 60);
     },
   },
   {
@@ -111,22 +115,22 @@ export const SHOTS = [
       cam.from(cam.at(124, -120, 4.5), cam.at(142, -146, 1.5), 60);
     },
   },
-  animal('rabbit', { x: -16.9, z: -9.1, yaw: -1.88, hour: 10, far: 1.7, up: 0.35, look: 0.24, turn: 0.5 }),
-  animal('frog', { x: 88, z: 20, yaw: -2.45, hour: 10, far: 0.9, up: 0.22, look: 0.1 }),
-  animal('pheasant', { x: -3.6, z: 59.2, yaw: -2.39, hour: 10, far: 2.1, up: 0.5, look: 0.34, turn: 0.54 }),
-  animal('fox', { x: -6, z: 47, yaw: -2.83, hour: 10, far: 2.7, up: 0.6, look: 0.36, turn: 0.72 }),
-  animal('deer', { x: -4.6, z: 37.1, yaw: -1.92, hour: 10, far: 5, up: 1.3, look: 1, turn: 0.83 }),
-  animal('boar', { x: 74.2, z: -11.6, yaw: -2.46, hour: 10, far: 3.2, up: 0.8, look: 0.45, turn: -0.68 }),
-  animal('wolf', { x: 46.1, z: -93.3, yaw: -2.84, hour: 21, minute: 50, far: 3.2, up: 0.7, look: 0.6, turn: 0.71 }),
-  animal('owl', { x: -60, z: -40, yaw: -2.4, hour: 22, state: 'perch', lift: 0.92, far: 2.4, up: 0.3, look: 0.35, turn: 0.45 }),
-  animal('bat', { x: 1.2, z: 5.6, yaw: -2.6, hour: 21, minute: 30, state: 'fly', lift: 2.1, far: 1.5, up: -0.4, look: 0, turn: 0.4 }),
+  animal('rabbit', { x: -16.9, z: -9.1, yaw: -1.88, hour: 10, far: 1.4, up: 0.32, look: 0.26, turn: 0.5 }),
+  animal('frog', { x: 88, z: 20, yaw: -2.45, hour: 10, far: 0.72, up: 0.18, look: 0.1 }),
+  animal('pheasant', { x: -3.6, z: 59.2, yaw: -2.39, hour: 10, far: 1.7, up: 0.45, look: 0.36, turn: 0.54 }),
+  animal('fox', { x: -6, z: 47, yaw: -2.83, hour: 10, far: 2.2, up: 0.55, look: 0.38, turn: 0.72 }),
+  animal('deer', { x: -4.6, z: 37.1, yaw: -1.92, hour: 10, far: 4.8, up: 1.2, look: 1.2, turn: 0.83 }),
+  animal('boar', { x: 74.2, z: -11.6, yaw: -2.46, hour: 10, far: 2.9, up: 0.75, look: 0.5, turn: -0.68 }),
+  animal('wolf', { x: -73.7, z: -46.7, yaw: -2.5, hour: 22, minute: 20, far: 3, up: 0.7, look: 0.6, turn: 0.71 }),
+  animal('owl', { x: -60, z: -40, yaw: -2.4, hour: 22, state: 'perch', lift: 0.92, far: 1.9, up: 0.3, look: 0.36, turn: 1.6, gaze: true }),
+  animal('bat', { x: 1.2, z: 5.6, yaw: -2.6, hour: 21, minute: 30, state: 'fly', lift: 2.1, far: 1.05, up: -0.35, look: 0, turn: 0.4 }),
   animal('unicorn', { x: 87.6, z: 30.5, yaw: 0.67, day: 2, hour: 6, minute: 5, far: 5.6, up: 1, look: 1.15, turn: 0.9 }),
-  animal('centaur', { x: 33, z: 113, yaw: 0.33, day: 2, hour: 19, far: 6, up: 1.2, look: 1.4, turn: 0.6 }),
-  animal('cerberus', { x: 137, z: -132, yaw: -2.3, day: 2, hour: 23, far: 5.4, up: 0.8, look: 0.9, turn: -0.5 }),
+  animal('centaur', { x: 33, z: 113, yaw: 0.33, day: 2, hour: 18, minute: 35, far: 5.4, up: 1.1, look: 1.45, turn: 0.6 }),
+  animal('cerberus', { x: 132.5, z: -133, yaw: -0.78, day: 2, hour: 23, far: 5, up: 0.9, look: 0.9, turn: 0.45 }),
   creature('rabbit', { spot: 'stump', x: -55.9, z: -37.3, yaw: 3, act: 'hop', far: 10, up: 1.5, look: 1.7 }),
-  creature('frog', { spot: 'jetty', x: 84.7, z: 19.4, yaw: 2.9, act: 'swell', k: 0.7, far: 11, up: 1.7, look: 1.5 }),
-  creature('deer', { spot: 'ridge', x: 48.7, z: -117.6, yaw: 4.12, act: 'pace', time: [6, 40], far: 11, up: 1.5, look: 2.3 }),
+  creature('frog', { spot: 'jetty', x: 84.7, z: 19.4, yaw: 2.3, act: 'gape', k: 0.7, time: [18, 50], far: 10, up: 1.7, look: 1.5 }),
+  creature('deer', { spot: 'ridge', x: 48.7, z: -117.6, yaw: 4.12, act: 'pace', time: [6, 40], far: 10, up: 1.5, look: 2.5 }),
   creature('bear', { spot: 'wreck', x: 148.9, z: 145.5, yaw: 2.1, act: 'roar', far: 10, up: 1.5, look: 1.9 }),
   creature('owl', { spot: 'ruin', x: -62, z: 145.6, yaw: 3.5, act: 'eyes', lift: 6.5, far: 9.5, up: -5, look: -0.7, fov: 56 }),
-  creature('rade', { spot: '', x: 39.4, z: -23.3, yaw: 1.72, act: 'stroll', far: 10, up: 1.5, look: 2.1 }),
+  creature('rade', { spot: '', x: 39.4, z: -23.3, yaw: 1.72, act: 'stroll', time: [19, 20], far: 8.6, up: 1.5, look: 2.2 }),
 ];

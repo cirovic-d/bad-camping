@@ -1,5 +1,6 @@
 import { BackSide, BufferAttribute, BufferGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, Quaternion, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
-import { Mesher, faceNormals } from '../../models/mesher.js';
+import { Mesher } from '../../models/mesher.js';
+import { faceNormals } from '../../models/shapes.js';
 import { hash01 } from '../../sim/rng.js';
 import { noise2 } from '../../sim/world/noise.js';
 import { shared, hazeChunk } from './shared.js';

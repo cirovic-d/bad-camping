@@ -3,8 +3,8 @@ import { Color } from 'three';
 // All model colours in one place: solid, slightly dusty. Teal and purple growth belongs to
 // the creatures and the crater, and is used nowhere else.
 export const PAL = {
-  bark: '#6d5440', barkDark: '#54402f', barkRed: '#9a6144', barkGrey: '#857767', birch: '#e4dccb', birchMark: '#4a4038',
-  wood: '#a98258', woodLight: '#c9a676', woodDark: '#7a5b3e', woodGrey: '#a79a85', woodOld: '#8f8371', plank: '#b8a88c', plankWhite: '#d8cfbb',
+  bark: '#84674f', barkDark: '#745a46', barkRed: '#9a6144', barkGrey: '#857767', birch: '#e4dccb', birchMark: '#4a4038',
+  wood: '#a98258', woodLight: '#c9a676', woodDark: '#7a5b3e', woodGrey: '#a79a85', woodOld: '#8f8371', plank: '#b5ad9d', plankWhite: '#dad5c8',
 
   spruce: '#47705a', spruceTip: '#6b8f63', pine: '#6d8450', birchLeaf: '#b9b454', birchGold: '#d9b04c', oak: '#87994c', oakDark: '#6b8145',
   maple: '#d07f3c', mapleRed: '#bd5a38', mapleGold: '#e0a544', willow: '#93a75a', dead: '#8d7f6e',

@@ -1,6 +1,6 @@
 import { Group, Vector3 } from 'three';
 import { ITEMS } from '../../data/items.js';
-import { WEAPONS } from '../../data/weapons.js';
+import { WEAPONS, kin } from '../../data/weapons.js';
 import { Arm } from './arms.js';
 import { bump, clamp01, follow, lerp, Spring, wave } from './ease.js';
 
@@ -23,7 +23,7 @@ const HOLD = {
 
 export const holdKind = (type) => {
   if (type === 'bayonet') return 'knife';
-  if (type === 'pistol' || type === 'uzi') return 'pistol';
+  if (kin(type) === 'pistol' || kin(type) === 'uzi') return 'pistol';
   if (WEAPONS[type]) return 'long';
   return ITEMS[type]?.size === 'small' ? 'small' : 'medium';
 };

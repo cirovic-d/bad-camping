@@ -69,7 +69,7 @@ const SHAPES = {
 
 export function drawMeat(m, type, state = 'raw') {
   const c = PAINT[state] ?? PAINT.raw;
-  SHAPES[type](m, { flesh: rgb(c.flesh), fat: rgb(c.fat), bone: rgb(c.bone) });
+  (SHAPES[type] ?? SHAPES.fox_meat)(m, { flesh: rgb(c.flesh), fat: rgb(c.fat), bone: rgb(c.bone) });
   if (state !== 'spoiled') return;
   m.color('#5f7340', 0.1);
   for (const [x, y, z] of [[0.04, 0.045, 0.03], [-0.03, 0.05, -0.04], [0.01, 0.05, 0.07], [-0.05, 0.03, 0.04]]) m.blob([x, y, z], [0.016, 0.008, 0.016], { detail: 0 });

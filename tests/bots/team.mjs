@@ -1,11 +1,8 @@
 import { ANIMALS } from '../../src/data/animals.js';
-import { BOSSES } from '../../src/data/bosses.js';
-import { DIFFICULTY, PLAYER_SCALE } from '../../src/data/difficulty.js';
 import { ITEMS, itemPrice } from '../../src/data/items.js';
 import { PLACES } from '../../src/data/map.js';
 import { LEGENDS, LEGEND_IDS, RIDDLES } from '../../src/data/riddles.js';
 import { offerPrice } from '../../src/data/shop.js';
-import { AMMO, WEAPONS } from '../../src/data/weapons.js';
 import { countBait, isBait, nextCall, openRiddles } from '../../src/sim/bait.js';
 import { inWindow, isNightAt, timeOfDay } from '../../src/sim/clock.js';
 import { nextStory } from '../../src/sim/stories.js';
@@ -14,7 +11,8 @@ import { isBig } from '../../src/sim/inventory.js';
 import { Rng } from '../../src/sim/rng.js';
 import { isFood, isMeat } from './body.mjs';
 import * as chores from './chores.mjs';
-import { hunt, sweep, nearest } from './hunt.mjs';
+import { hunt, sweep } from './hunt.mjs';
+import { Purse } from './purse.mjs';
 import { carryHome, fetch, lastEvening, seekLegend, waitFor } from './trips.mjs';
 
 // What a group of friends would agree on: what to keep, what to sell, what to buy next, when
@@ -25,15 +23,10 @@ const NIGHT_RATE = 600 / 360;
 
 // When to set out with the bait, in minutes after midnight, so that the hour is not missed.
 const SET_OUT = { rabbit: [840, 1150], frog: [930, 1165], deer: [900, 1150], bear: [450, 705], owl: [880, 1150] };
-const WISHES = [
-  ['pistol', 'sharpen', 'shotgun', 'sniper', 'up_shotgun', 'sharpen2', 'up_sniper', 'up_pistol'],
-  ['pistol', 'sharpen', 'uzi', 'rifle', 'up_uzi', 'sharpen2', 'up_rifle'],
-];
-const LUXURY = new Set(['up_shotgun', 'up_uzi', 'up_rifle', 'up_sniper', 'up_pistol', 'sharpen2']);
-const POUCH = { nine: 40, shell: 12, fortyfive: 90, threeoheight: 12, fifty: 6 }; // for everyday hunting
 
-export class Team {
+export class Team extends Purse {
   constructor(sim, { human = false } = {}) {
+    super();
     this.sim = sim;
     this.human = human;
     this.campers = [];
@@ -136,13 +129,11 @@ export class Team {
     if (def.keep) return 0;
     if (this.greedy) return stack.n;
     if (stack.st === 'cooked') return this.extraFood(me, stack);
-    for (const r of openRiddles(this.sim)) {
-      if (!this.matches(r, stack)) continue;
-      return Math.max(0, Math.min(stack.n, this.have(r) - r.count));
-    }
-    // A little raw meat is supper.
-    if (isMeat(stack) && stack.st === 'raw') return Math.max(0, Math.min(stack.n, me.count((s) => isMeat(s) && s.st !== 'spoiled') - 3));
-    return stack.n;
+    // A little raw meat is supper, whatever else it might be good for.
+    const eats = isMeat(stack) && stack.st === 'raw' ? 3 - me.count((s) => isMeat(s) && s.st !== 'spoiled' && s !== stack) : 0;
+    const left = Math.max(0, stack.n - Math.max(0, eats));
+    const riddle = openRiddles(this.sim).find((r) => this.matches(r, stack));
+    return riddle ? Math.max(0, Math.min(left, this.have(riddle) - riddle.count)) : left;
   }
 
   // Four pieces in two pockets are enough supper for anybody.
@@ -159,67 +150,6 @@ export class Team {
   // Is there anything a camper with full pockets could get rid of?
   roomy(me) {
     return me.p.slots.some((s) => s && (this.stashable(s) || this.spare(me, s) > 0));
-  }
-
-  // ---- money
-
-  firepower(me) {
-    return me.guns().reduce((n, { s }) => n + me.ammoFor(s) * WEAPONS[s.type].damage * WEAPONS[s.type].pellets, 0);
-  }
-
-  needed(id) {
-    const n = this.campers.length;
-    return (BOSSES[id].hp * PLAYER_SCALE[n] * DIFFICULTY[this.sim.difficulty].health * 0.75 * (1 + 0.25 * (this.lost[id] ?? 0))) / n;
-  }
-
-  // Enough in the pouches, or at least as much as they hold.
-  loaded(me, id) {
-    if (!me.guns().length) return false;
-    return this.firepower(me) >= this.needed(id) || me.guns().every(({ s }) => me.p.ammo[WEAPONS[s.type].ammo] >= AMMO[WEAPONS[s.type].ammo].max * 0.95);
-  }
-
-  ready(id) {
-    const here = this.campers.filter((c) => c.p.online);
-    return here.every((c) => this.loaded(c, id) && c.count(isFood) >= 1) && this.inPockets(isFood) >= here.length * 2 - 1;
-  }
-
-  // Everything they are getting ready for: creatures whose bait is complete, and the last one.
-  due() {
-    if (this.greedy) return [];
-    const ids = openRiddles(this.sim).filter((r) => this.have(r) >= r.count).map((r) => r.id);
-    if (this.sim.final.ready && this.sim.endings.first) ids.push('rade');
-    return ids;
-  }
-
-  // Everybody gets the guns they want first. The smaller things wait while the group saves up.
-  wish(me) {
-    const saving = !this.campers.some((c) => c.slotOf((s) => s.type === 'sniper') >= 0);
-    for (const w of WISHES[me.p.index % 2]) {
-      if (saving && LUXURY.has(w)) continue;
-      if (w === 'sharpen' ? me.p.sharp < 1 : w === 'sharpen2' ? me.p.sharp < 3 : w.startsWith('up_') ? me.slotOf((s) => s.type === w.slice(3) && !s.up) >= 0 : me.slotOf((s) => s.type === w) < 0) return w.replace('2', '');
-    }
-    return null;
-  }
-
-  // The next thing this camper should buy with the common purse, or null.
-  purchase(me) {
-    const { sim } = this;
-    const price = (id) => offerPrice(id, me.p.sharp) ?? Infinity;
-    for (const { s } of me.guns()) {
-      const { ammo } = WEAPONS[s.type];
-      if (me.p.ammo[ammo] < POUCH[ammo] && sim.money >= price(`ammo_${ammo}`)) return `ammo_${ammo}`;
-    }
-    for (const id of this.due()) {
-      if (this.loaded(me, id)) continue;
-      const best = me.guns().map(({ s }) => s.type).filter((g) => me.p.ammo[WEAPONS[g].ammo] < AMMO[WEAPONS[g].ammo].max * 0.95).sort((a, b) => WEAPONS[b].price - WEAPONS[a].price)[0];
-      if (best && sim.money >= price(`ammo_${WEAPONS[best].ammo}`)) return `ammo_${WEAPONS[best].ammo}`;
-    }
-    const mine = this.wish(me);
-    if (!mine || me.free < 1) return null;
-    const cost = price(mine);
-    const others = this.campers.filter((c) => c !== me && c.p.online).map((c) => (this.wish(c) ? offerPrice(this.wish(c), c.p.sharp) ?? Infinity : Infinity));
-    if (others.some((o) => o < cost)) return null; // somebody else's turn
-    return sim.money >= cost ? mine : null;
   }
 
   // ---- where to look
@@ -295,11 +225,9 @@ export class Team {
     if (mistake) return say(`tries a wrong place for ${mistake.id}`, this.tryWrong(me, mistake));
     const bait = openRiddles(sim).find((r) => this.mayLay(me, r, t));
     if (bait) return say(`lays bait for ${bait.id}`, this.layBait(me, bait));
+    if (me.free < 2 && chores.isOpen(sim) && me.p.slots.some((s) => s && this.spare(me, s) > 0)) return say('sells', this.shop(me));
     if (night || t > 1185) return this.evening(me, t, say);
-    if (me.free < 2) {
-      if (chores.isOpen(sim) && me.p.slots.some((s) => s && this.spare(me, s) > 0)) return say('sells', this.shop(me));
-      if (me.slotOf((s) => this.stashable(s)) >= 0) return say('fills the chest', chores.stash(me, (s) => this.stashable(s)));
-    }
+    if (me.free < 2 && me.slotOf((s) => this.stashable(s)) >= 0) return say('fills the chest', chores.stash(me, (s) => this.stashable(s)));
     return this.work(me, say);
   }
 
@@ -372,12 +300,6 @@ export class Team {
       return t;
     }
     return null;
-  }
-
-  // A gun goes to whoever had it in mind, or to anybody when nobody did.
-  forMe(me, type) {
-    const wants = (c) => WISHES[c.p.index % 2].includes(type) && c.slotOf((s) => s.type === type) < 0;
-    return wants(me) || !this.campers.some((c) => c.p.online && wants(c));
   }
 
   dropWorst(me) {
@@ -471,10 +393,6 @@ export class Team {
     if (!place) return say('hunts', hunt(me, ['frog', 'rabbit', 'pheasant'], 90));
     this.swept[place] = this.sim.day;
     return say(`searches ${place}`, sweep(me, place));
-  }
-
-  near(me, types) {
-    return nearest(me, types);
   }
 }
 

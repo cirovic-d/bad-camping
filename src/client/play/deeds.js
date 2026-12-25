@@ -4,7 +4,7 @@ import { newGunState, stepGun } from '../../sim/gunstate.js';
 import { DRAW_TIME } from '../../sim/players.js';
 import { DT } from '../../config.js';
 import { ITEMS } from '../../data/items.js';
-import { BAYONET, WEAPONS, gunStats } from '../../data/weapons.js';
+import { BAYONET, WEAPONS, gunStats, kin } from '../../data/weapons.js';
 import { dirX, dirZ } from '../../sim/math.js';
 
 // Turns keys into deeds: using what one looks at, throwing, dropping, eating, shooting. The
@@ -210,7 +210,7 @@ export class Deeds {
       game.gunfire.own(stack);
     } else if (did === 'reload') {
       this.reloadFor = gunStats(stack).reload;
-      game.sound.play(`reload_${stack.type}`);
+      game.sound.play(`reload_${kin(stack.type)}`);
     } else if (did === 'empty') game.sound.play('empty');
   }
 

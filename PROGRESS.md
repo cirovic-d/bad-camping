@@ -7,16 +7,22 @@ Read this first after a break, then `SPEC.md` and `git log`.
 - **Milestone 2, full game rules.** Every rule was tried by hand in the browser: hunting, cutting, grill, coolers, selling, buying, stories, bait, six creatures, trophies, torn pages, three legends, both endings, dying and coming back, saves, late joiners.
 - **All 14 checks of `npm run verify` are written** (`tests/checks`) and each has passed on its own.
 - **Milestone 3, world and art.** Light for every hour, soft shade, water with a reflected treeline, clouds, a glowing crater, spores, fireflies, falling leaves. `npm run shots` takes every picture for `shots/`.
+- **Milestone 4, sound and UI.** 204 sounds from 264 CC0 recordings, music from sampled instruments, every screen looked at.
+- **Milestone 5, balance and polish.** Twelve whole games by two test campers: all finish, 3.6 to 4.9 hours. Guns cost what the spec says. A trip saved in the middle of a fight goes into the file without the fight. `README.md`, `.github/workflows/deploy.yml`, the model viewer in `tools/viewer/`. The README's recipe for a new animal, gun and item was followed to the letter in a copy, and it works.
 
 ## In progress
-- Milestone 4, sound and UI: a last look at every screen and at the balance of the fight music.
+- Milestone 6: one run of all 14 checks together, review by somebody with fresh eyes, fixes.
 
 ## Next
-- Milestone 5: run the slow balance checks again after all rule changes (3, 4, 5, 6), measure the budget again (14), polish.
-- Milestone 6: fresh-context review against the spec, fixes, `README.md` in Serbian, `.github/workflows/deploy.yml`, remove `dev/`, one last `npm run verify`, all pictures in full size, final report.
+- All pictures in full size, a last `npm run verify` after the last code change, final report in Serbian.
 
 ## Good to know
-- `npm run verify 5 7` runs single checks, `--details` shows what they found. Checks 4, 5 and 7 are the slow ones.
+- `npm run verify 5 7` runs single checks, `-- --details` shows what they found. Checks 4, 5 and 7 are the slow ones.
 - `npm run shots camp animal-fox -- --draft --to=/tmp/x` takes small quick pictures.
-- `dev/` holds pages for looking at models and scenes during development. It is not part of the game.
+- `tools/viewer/` shows one model at a time while `npm run dev` runs.
 - Sounds come from `tools/sounds` (raw files are fetched into `.cache/sounds`, which is not in git).
+- Test campers are allowed to become cleverer when they get stuck, but never slower or luckier to please a check.
+
+## Known problems
+- Nobody has listened to the sounds. They were checked by measurement only.
+- Frame rates on a real graphics card, real microphones and real internet connections are untested here.

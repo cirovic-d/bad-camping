@@ -54,8 +54,15 @@ async function inFiles({ name, players, seed, hours }) {
     same(JSON.parse(file), again, `day ${sim.day}`);
   }
 
-  // Everybody who comes back finds the same camp and the same pockets.
+  // The host of a loaded trip starts exactly where the file ends.
   const file = serialize(sim);
+  const sorted = (ids) => [...ids].sort((a, b) => a - b);
+  const host = new Host({ save: file });
+  same([file.money, file.day, file.trophies], [host.sim.money, host.sim.day, host.sim.trophies], 'what the host loads');
+  same(sorted(file.things.map((t) => t.id)), sorted(host.sim.things.keys()), 'things the host loads');
+
+  // Everybody who comes back finds the same camp and the same pockets. Meanwhile Uncle Rade may
+  // have paid for something on his counter, so the camp is compared with the host's of that moment.
   const party = new Party({ save: file, players: 0 });
   file.players.forEach((p, i) => party.join(p.id, i === 0));
   party.run(0.5);
@@ -63,12 +70,11 @@ async function inFiles({ name, players, seed, hours }) {
   for (const [i, p] of file.players.entries()) {
     const seen = party.campers[i].client.mirror;
     same(ageless(p.slots), ageless(seen.pockets.slots), `pockets of ${p.name}`);
-    same([file.money, file.day, file.trophies], [seen.state.money, seen.state.time.day, now.trophies], `what ${p.name} is told`);
-    same(file.things.map((t) => t.id).sort((a, b) => a - b), [...seen.things.keys()].sort((a, b) => a - b), `things ${p.name} sees`);
+    same([now.money, now.day, now.trophies], [seen.state.money, seen.state.time.day, seen.state.trophies.hung], `what ${p.name} is told`);
+    same(sorted(now.things.keys()), sorted(seen.things.keys()), `things ${p.name} sees`);
   }
 
   // It saves by itself: every morning and when a trophy is hung.
-  const host = new Host({ save: file });
   const saved = [];
   host.onSave = (s) => saved.push(s.day);
   host.start();

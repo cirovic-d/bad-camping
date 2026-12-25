@@ -5,6 +5,7 @@ import { LEGENDS, LEGEND_IDS } from '../../src/data/riddles.js';
 import { ITEMS } from '../../src/data/items.js';
 import { ANIMALS } from '../../src/data/animals.js';
 import { hutToWorld } from '../../src/sim/vendor.js';
+import { restore, serialize } from '../../src/sim/save.js';
 import { newGame, run, put } from '../lib/stage.mjs';
 
 // When something comes for its bait, and when it does not.
@@ -50,6 +51,32 @@ export default [
     assert.equal(sim.boss?.type, 'rabbit');
   }],
   ['more than enough: the rest is not taken', () => assert.equal(feet(night({ laid: 15 }).sim), 3)],
+  ['saved in the middle of a fight: the creature is gone and all its bait lies there again', () => {
+    const { sim } = night();
+    assert.equal(feet(sim), 0);
+    const file = JSON.parse(JSON.stringify(serialize(sim)));
+    const back = restore(file);
+    assert.equal(back.boss, null);
+    assert.equal(feet(back), 12);
+    assert.deepEqual(JSON.parse(JSON.stringify(serialize(back))), file, 'the file says nothing the trip does not');
+  }],
+  ['saved during the last fight: the three things are back where they were earned', () => {
+    const sim = newGame({ at: 1300 });
+    for (const [i, id] of LEGEND_IDS.entries()) {
+      sim.legendDone[id] = true;
+      sim.legendAt[id] = { x: 20 + i * 5, z: 20 };
+    }
+    Object.assign(sim.final, { ready: true, laid: [...LEGEND_IDS] });
+    sim.after(0.1, 'reveal', {});
+    run(sim, 2, () => sim.boss);
+    assert.equal(sim.boss?.type, 'rade');
+    const file = JSON.parse(JSON.stringify(serialize(sim)));
+    const back = restore(file);
+    assert.equal(back.boss, null);
+    assert.equal(back.final.fighting, false);
+    for (const id of LEGEND_IDS) assert.ok(back.itemExists(LEGENDS[id].drop), id);
+    assert.deepEqual(JSON.parse(JSON.stringify(serialize(back))), file, 'the file says nothing the trip does not');
+  }],
   ['a story nobody has heard yet', () => assert.equal(night({ told: 0 }).sim.boss, null)],
   ['three trophies bring three torn pages', () => {
     const sim = newGame();

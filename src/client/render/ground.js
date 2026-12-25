@@ -5,7 +5,7 @@ import { forestDensity, strangeness } from '../../sim/world/scatter.js';
 import { borderRise, basinDistance } from '../../sim/world/height.js';
 import { noise2 } from '../../sim/world/noise.js';
 import { smoothstep, clamp } from '../../sim/math.js';
-import { faceNormals } from '../../models/mesher.js';
+import { faceNormals } from '../../models/shapes.js';
 import { rgb, mix } from '../../models/palette.js';
 import { shared, hazeChunk } from './shared.js';
 
@@ -142,7 +142,7 @@ function groundMaterial(map) {
       .replace('#include <common>', `#include <common>\nvarying vec3 vWorld;\n${hazeChunk}\n${PAINT}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = paint(diffuseColor.rgb, vWorld);')
       .replace('#include <opaque_fragment>', 'outgoingLight += vec3(0.1, 0.95, 0.74) * veins * (0.7 + 0.8 * uStrange);\n#include <opaque_fragment>')
-      .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyHaze(gl_FragColor.rgb, vWorld);');
+      .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyHaze(gl_FragColor.rgb, vWorld);\ngl_FragColor.a = 1.0 - hazed;');
   };
   return material;
 }

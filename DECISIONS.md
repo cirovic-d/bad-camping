@@ -17,3 +17,64 @@ Choices made where the spec left room. Newest at the bottom.
 - **Losing the last fight** returns the three legend items to where they were found. They can be laid down again.
 - **A friend who dies keeps their pockets** until the morning. Then the things fall out where the body lies, unless it was carried home.
 - **Friendly fire is on by default**, at a quarter of the damage, as the spec says. The host can turn it off.
+
+## Playing
+
+- **E is a tap or a hold.** On a carcass a tap lifts it and a hold cuts it. C works the same way: a tap stays crouched, a hold lasts as long as the key is down.
+- **The owl trophy is on N.** Its eyes draw outlines and make living things stand out, because a plain brighter night looked like day.
+- **A pause stops time only when you play alone.** With friends the forest does not wait.
+- **A throw leaves the hand a little higher than one looks**, so that it lands about where one looked.
+- **Big things look smaller in the hands** than they are, or a television would hide the whole forest.
+- **Things in a chest are shown as themselves**, with a camera that leans over the box, not as a grid of icons.
+- **A second window in the same browser is a different camper.** Otherwise testing with yourself would kick you out.
+
+## Animals and creatures
+
+- **Animals flee from creatures too**, so a fight is lonely.
+- **Animals nobody is near walk on after a while.** Otherwise the same three rabbits would stand behind the same tree for days.
+- **Creatures have thick hide outside the weak spot.** Shooting wildly helps a little, looking for the spot helps a lot.
+- **Tempo and openings depend on the size of the party.** Four friends face more attacks but also get more openings, since health alone made big parties slow and small ones hopeless.
+- **One hit per blow.** A blow or a volley can never count twice on the same camper.
+- **Thrown logs and junk fly at the spot where somebody stood when the arm went back.** Whoever keeps moving is safe.
+- **Creatures step out of narrow places** and take a detour round what they cannot knock over.
+- **The owl follows sound until halfway through a dive.** After that a sidestep always helps. She also reaches campers who hide in the watchtower.
+- **Inside the frog is a room of its own**, far away from the map, so that friends outside and the camper inside never see the trick.
+- **A creature leaves** when nobody is in reach for 25 seconds, or nobody hurts it for 80. The bait then follows the rule for a lost fight.
+- **Legends appear only when nobody is within 30 metres**, and they wait 12 seconds for somebody to get up again.
+- **The three-headed hound stays near the crater.** It does not follow anybody home.
+
+## Time, saving and endings
+
+- **A loaded trip goes only into an empty slip.** A file can never replace a trip that is already there.
+- **The game also saves when the page is hidden or closed**, because nobody leaves through the menu.
+- **A trip saved in the middle of a fight opens before the fight.** The bait lies in its place again, so nobody loses a week of hunting to a closed laptop.
+- **Endings stop when everybody has watched them** and the trip goes on the next morning. Meat does not age during the film.
+- **Guns cost what the table says, and what things sell for was tuned with test campers.** A pair buys the pistol on day one and the sniper at about the fourth trophy.
+- **Hard trips are long.** Test campers finish Normal in 4 to 6 hours, and need 8 to 14 on Hard, because they lose more fights and must gather the bait again.
+
+## Look
+
+- **The font is cut from an open one.** Its outlines were roughened and recut by `tools/make-font.mjs`, so it is ours and still has all letters for Serbian.
+- **Icons are pictures of the real models**, drawn once when they are needed. There is no icon set to maintain.
+- **Menu planks are 3D objects** in the same forest, lit by the same sun.
+- **Hands have a scene and a lens of their own**, so they never poke through a wall. What they do is placed through both lenses to meet what the eye sees.
+- **Leaves dissolve close to the eye**, and grass has two layers, a dense near one and a sparse far one.
+- **The morning sun climbs fast** in the first hour. The true angle left the first minutes of every day dark.
+- **Shade in hollows comes from depth**, not from textures, and fades where the haze begins.
+- **The campfire is a big soft light**, not a point, or everybody sitting round it would have a white face.
+- **The crater glows and has a pale column of light at night**, so that it can be seen from the hills and nobody has to be told where to look.
+- **Windows are dark by day** and light up in the evening. That makes the last shot of the first ending work.
+- **All three quality levels stay within the budget** of 300 draw calls and 500k triangles.
+
+## Sound
+
+- **MP3 instead of Ogg**, because every browser plays it.
+- **Music is built from sampled instruments** in CC0 recordings: guitar and thumb piano in the menu, drums and low drones in fights.
+- **Nobody has listened to the sounds.** They were chosen by their pages and checked by measuring level, length and spectrum. A person with ears should go through them once.
+
+## Checks and code
+
+- **Test campers differ in how careful they are** and learn from a lost fight, like people do. They also need time for a riddle and sometimes guess wrong at first.
+- **Check 7 simulates 150 milliseconds each way.** It moves the clock and fills pockets directly to save time, but fights a creature with full health on Relaxed.
+- **There is a page for looking at models**, `tools/viewer/`, because adding content is the owner's next step. It is not part of the built game.
+- **New guns and animals borrow** hands, reloading, voices and behaviour from a known one through `like` and `brain`.

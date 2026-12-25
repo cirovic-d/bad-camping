@@ -108,12 +108,19 @@ export function legendFalls(sim, a, info) {
   sim.wantSave = true;
 }
 
-export function returnLostLegends(sim) {
-  if (sim.final.won || sim.final.fighting) return;
+// Which of the three things are nowhere to be found, and where each was earned.
+export function lostLegends(sim, laid = sim.final.laid) {
+  const lost = [];
   for (const id of LEGEND_IDS) {
     const type = LEGENDS[id].drop;
-    if (!sim.legendDone[id] || sim.final.laid.includes(id) || sim.itemExists(type)) continue;
+    if (!sim.legendDone[id] || laid.includes(id) || sim.itemExists(type)) continue;
     const { x, z } = sim.legendAt[id];
-    spawnItem(sim, makeStack(type), x, sim.world.height(x, z) + 0.8, z);
+    lost.push({ type, x, y: sim.world.height(x, z) + 0.8, z });
   }
+  return lost;
+}
+
+export function returnLostLegends(sim) {
+  if (sim.final.won || sim.final.fighting) return;
+  for (const { type, x, y, z } of lostLegends(sim)) spawnItem(sim, makeStack(type), x, y, z);
 }

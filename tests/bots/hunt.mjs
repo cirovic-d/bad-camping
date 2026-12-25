@@ -20,6 +20,7 @@ const KNOW = {
   unicorn: { see: 70, sneak: 52, shoot: 25 },
 };
 const PULL = 0.28; // seconds between two aimed shots
+export const ARM = 2.8; // metres from which a thing can be picked up, also from between two trees
 
 const round = (c, n, k) => Array.from({ length: n }, (_, i) => ({ x: c.x + Math.cos((i / n) * 6.283) * c.rx * k, z: c.z + Math.sin((i / n) * 6.283) * c.rz * k }));
 const spots = (...ids) => ids.map((id) => PLACES[id]);
@@ -62,6 +63,19 @@ export function gunFor(me, d) {
   return best;
 }
 
+// Nobody shoots at a rabbit with a cannon: for small prey the quietest gun that needs two hits
+// at most, because every shot frightens whatever else is near.
+function huntingGun(me, d, a) {
+  if (a.hp > 40) return gunFor(me, d);
+  let best = null;
+  for (const { s, i } of me.guns()) {
+    const w = WEAPONS[s.type];
+    if (me.ammoFor(s) <= 0 || w.damage * 2 < a.hp || (best && w.noise >= best.noise)) continue;
+    best = { i, noise: w.noise };
+  }
+  return best?.i ?? gunFor(me, d);
+}
+
 export function inSight(me, x, y, z) {
   const eye = me.p.body.y + eyeHeight(me.p);
   const dx = x - me.x;
@@ -87,7 +101,7 @@ export function* stalk(me, a, seconds = 45) {
     if (!sim.animals.has(a.id)) return true;
     const d = me.dist(a);
     if (a.gone || d > k.see * (me.human ? 1.7 : 3.5)) return false;
-    const gun = gunFor(me, d);
+    const gun = huntingGun(me, d, a);
     const long = gun >= 0 && WEAPONS[me.p.slots[gun].type].falloff[0] > 60;
     const reach = gun < 0 ? 1.7 : k.shoot * (long ? 2 : me.p.slots[gun].type === 'shotgun' ? 0.6 : 1);
     const running = Math.hypot(a.vx, a.vz) > 3;
@@ -204,7 +218,7 @@ export function* gather(me, reach) {
       me.shun(t.id, 90); // nowhere to put it
       continue;
     }
-    if (!(yield* me.walk(t.x, t.z, { near: 1.9, patience: 20, until: () => !sim.things.has(t.id) }))) {
+    if (!(yield* me.walk(t.x, t.z, { near: 1.9, patience: 20, until: () => !sim.things.has(t.id) })) && me.dist(t) > ARM) {
       me.skip.add(t.id);
       continue;
     }

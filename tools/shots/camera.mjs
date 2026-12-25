@@ -123,12 +123,11 @@ export function growCamera() {
       sim.playerList.forEach((p) => (p.hp = 100));
     };
     hold();
-    const a = yaw + view.turn;
-    const [dx, dz] = [-Math.sin(a), -Math.cos(a)];
+    const spot = cam.portrait(boss, view);
+    const [dx, dz] = [(spot.x - x) / view.far, (spot.z - z) / view.far];
     const places = folk.map(([share, side]) => [x + dx * view.far * share - dz * side, z + dz * view.far * share + dx * side]);
     sim.playerList.forEach((p, i) => cam.put(i, ...(places[i] ?? [x + dx * (22 + i), z + dz * 22]), boss));
     await cam.live(1.6, hold);
-    cam.portrait(boss, view);
   };
 
   // Sends the last creature away, the way it goes when nobody hurts it for long enough.
@@ -197,16 +196,25 @@ export function growCamera() {
 
   cam.find = (type) => [...sim.animals.values()].find((a) => a.type === type && !a.gone);
 
+  // Whether an animal has turned its face to this side.
+  cam.faces = (a, angle) => Math.cos(a.yaw + game.animals.views.get(a.id).pose.b.head.rotation.y - angle) > 0.96;
+
   // Takes an animal of this kind and lets it stay at a place. yaw: where it faces. up: how far
-  // above the ground, for those that sit on something or fly.
-  cam.pose = async (type, { x, z, yaw, state = 'idle', up = 0 }) => {
-    const a = await hand.until(() => cam.find(type), 9000);
+  // above the ground, for those that sit on something or fly. until: what to wait for.
+  cam.pose = async (type, { x, z, yaw, state = 'idle', up = 0 }, until = null) => {
+    const a = await hand.until(() => cam.find(type), 45000);
     if (!a) return null;
     const hold = () => {
       Object.assign(a, { x, z, y: sim.world.height(x, z) + up, yaw, vx: 0, vz: 0, vy: 0, speed: 0, state, t: 5, foe: null, changed: sim.tick });
     };
     hold();
     await cam.live(1.4, hold);
+    if (until) {
+      await cam.live(30, () => {
+        hold();
+        return until(a);
+      });
+    }
     return a;
   };
 }

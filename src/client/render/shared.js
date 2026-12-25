@@ -45,11 +45,14 @@ float hazeAmount(vec3 from, vec3 dir, float dist) {
   return 1.0 - exp(-(uHaze.x * dist + uHaze.y * thick * max(along, 0.0)));
 }
 
+float hazed = 0.0; // how much of the last point was haze
+
 vec3 applyHaze(vec3 col, vec3 world) {
   vec3 ray = world - cameraPosition;
   float dist = length(ray);
   vec3 dir = ray / max(dist, 1e-4);
-  return mix(col, hazeTint(dir), hazeAmount(cameraPosition, dir, dist));
+  hazed = hazeAmount(cameraPosition, dir, dist);
+  return mix(col, hazeTint(dir), hazed);
 }
 `;
 

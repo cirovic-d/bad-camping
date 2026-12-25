@@ -8,7 +8,8 @@ const cache = new Map();
 
 // options: wind (needs aSway), glow (needs aGlow), leafy, soft (leaves melt away right before
 // the eye), facets (normals from the shape, for anything that bends), see (opacity), own (a
-// uniform of its own that whitens the surface), rim (a line of light round what is alive).
+// uniform of its own that whitens the surface), rim (a line of light round what is alive), airy
+// (neither throws nor catches the soft shade of hollows.js).
 export function worldMaterial(options = {}) {
   const key = JSON.stringify(options);
   if (!options.own && cache.has(key)) return cache.get(key);
@@ -28,7 +29,7 @@ export function worldMaterial(options = {}) {
 }
 
 function patch(material, options) {
-  const flags = ['wind', 'glow', 'leafy', 'soft', 'own', 'ghost', 'dial', 'smoke', 'dust', 'rim'].filter((k) => options[k]);
+  const flags = ['wind', 'glow', 'leafy', 'soft', 'own', 'ghost', 'dial', 'smoke', 'dust', 'rim', 'airy'].filter((k) => options[k]);
   material.customProgramCacheKey = () => `world-${flags.join('-')}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared);
@@ -125,8 +126,8 @@ if (vLeaf > 0.5) {
 #endif
 `;
 
-// The alpha of solid things tells hollows.js where not to put shade: on light, and on leaves
-// that are melting away.
+// The alpha of solid things tells hollows.js where not to put shade: on light, on leaves that
+// are melting away, and on what is half lost in the mist.
 const FRAGMENT_END = /* glsl */ `
 gl_FragColor.rgb = applyHaze(gl_FragColor.rgb, vWorld);
 #ifdef OPAQUE
@@ -136,6 +137,10 @@ gl_FragColor.a = 1.0 - min(vGlow, 1.0);
 #ifdef IS_SOFT
 if (vLeaf > 0.5) gl_FragColor.a = smoothstep(1.8, 3.4, distance(vWorld, cameraPosition));
 #endif
+#ifdef IS_AIRY
+gl_FragColor.a = 0.0;
+#endif
+gl_FragColor.a *= 1.0 - hazed;
 #endif
 `;
 

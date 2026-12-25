@@ -3,6 +3,7 @@ import { Mesher } from '../../models/mesher.js';
 import { plankShape } from '../../models/props/signs.js';
 import { worldMaterial } from '../render/material.js';
 import { Lettering } from '../render/lettering.js';
+import { SMALL } from '../render/lightpool.js';
 import { clamp01, follow, Spring } from '../anim/ease.js';
 
 // Menus made of wood. The planks are real models in a small scene of their own, drawn on top
@@ -28,7 +29,7 @@ export class Planks {
     this.camera.position.z = FAR;
     this.sun = new DirectionalLight(0xffffff, 1);
     this.hemi = new HemisphereLight(0xffffff, 0x888888, 1);
-    this.glow = new PointLight('#ff9a4a', 0, 5, 1.2);
+    this.glow = new PointLight('#ff9a4a', 0, 5, SMALL);
     this.scene.add(this.sun, this.sun.target, this.hemi, this.glow);
     this.root = new Group();
     this.scene.add(this.root);
@@ -237,7 +238,8 @@ export class Planks {
     this.sun.position.copy(sun.position).sub(sun.target.position).normalize().applyQuaternion(q);
     // From the front rather than from behind, where flat wood would stay black.
     this.sun.position.z = Math.abs(this.sun.position.z) + 0.5;
-    this.sun.color.copy(sun.color);
+    // Half as red as the evening, so that weathered wood stays grey.
+    this.sun.color.copy(sun.color).lerp(PLAIN, 0.5);
     this.sun.intensity = Math.max(1.3, sun.intensity * 0.6);
     this.hemi.color.copy(hemi.color);
     this.hemi.groundColor.copy(hemi.groundColor);

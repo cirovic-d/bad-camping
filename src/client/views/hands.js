@@ -1,11 +1,12 @@
 import { DirectionalLight, Group, HemisphereLight, Mesh, PerspectiveCamera, PointLight, Quaternion, Scene, Vector3 } from 'three';
-import { WEAPONS, gunStats } from '../../data/weapons.js';
+import { WEAPONS, gunStats, kin } from '../../data/weapons.js';
 import { ITEMS } from '../../data/items.js';
 import { armRig } from '../../models/camper/arms.js';
 import { spawnRig } from '../../models/rig.js';
 import { itemGeometry, gunPiece } from '../../models/items/index.js';
 import { GUNS } from '../../models/items/guns.js';
 import { worldMaterial } from '../render/material.js';
+import { SMALL } from '../render/lightpool.js';
 import { bump, clamp01, follow, lerp, smooth, Spring } from '../anim/ease.js';
 import { RELOADS, afterShot, clearMoves } from '../anim/gunmoves.js';
 
@@ -34,7 +35,7 @@ export class Hands {
     this.camera = new PerspectiveCamera(56, 1, 0.02, 8);
     this.sun = new DirectionalLight(0xffffff, 1);
     this.hemi = new HemisphereLight(0xffffff, 0x888888, 1);
-    this.glow = new PointLight(0xffa050, 0, 4, 1.4);
+    this.glow = new PointLight(0xffa050, 0, 4, SMALL);
     this.scene.add(this.sun, this.sun.target, this.hemi, this.glow);
     this.skin = worldMaterial({ own: true, glow: true });
     this.root = new Group();
@@ -124,7 +125,7 @@ export class Hands {
       const geometry = gunPiece(type, name, up);
       if (!geometry) continue;
       const pivot = new Group();
-      const [x, y, z] = PIVOTS[type]?.[name] ?? [0, 0, 0];
+      const [x, y, z] = PIVOTS[kin(type)]?.[name] ?? [0, 0, 0];
       pivot.userData.rest = [x, y, z];
       const mesh = this.mesh(geometry);
       mesh.position.set(-x, -y, -z);
@@ -198,16 +199,16 @@ export class Hands {
 
   poseGun(s) {
     const { type, moves: o, gun } = this;
-    const rest = GUN_REST[type];
-    if (s.reload >= 0) RELOADS[type](o, s.reload);
-    else afterShot(o, type, this.shotT, this.rate);
+    const rest = GUN_REST[kin(type)];
+    if (s.reload >= 0) RELOADS[kin(type)](o, s.reload);
+    else afterShot(o, kin(type), this.shotT, this.rate);
     const a = smooth(this.aim);
     const run = this.sprint * (1 - a);
     const k = this.kick.at;
     this.item.position.set(
       lerp(rest.at[0], 0, a) + o.gun[0] - run * 0.05,
       lerp(rest.at[1], -gun.sight, a) + o.gun[1] - run * 0.05 + k * 0.012 * (1 - a * 0.6),
-      lerp(rest.at[2], AIM_AHEAD[type], a) + o.gun[2] + k * 0.055,
+      lerp(rest.at[2], AIM_AHEAD[kin(type)], a) + o.gun[2] + k * 0.055,
     );
     this.item.rotation.set(lerp(rest.turn[0], 0, a) + o.turn[0] - run * 0.32 + k * 0.1 * (1 - a * 0.5), lerp(rest.turn[1], 0, a) + o.turn[1] + run * 0.62, o.turn[2] + run * 0.18);
     this.movePiece('slide', o.slide, o.slideTurn);

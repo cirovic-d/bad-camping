@@ -4,6 +4,9 @@ import { mix, shade } from '../palette.js';
 // and counter must stay where they are. Everything else leans.
 
 const FLOOR = 0.18;
+const RIDGE = 4.75; // the top of the roof, which falls by PITCH for every metre and sags in the middle
+const PITCH = 0.494;
+const EAVES = 3.95;
 const WOODS = ['#8a7257', '#7b654d', '#957c60', '#6f5b47', '#83705a'];
 
 export function hut(m) {
@@ -18,23 +21,28 @@ export function hut(m) {
   outsideClutter(m);
 }
 
-// One wall of upright boards between two points, with holes for a door or windows.
+// One wall of upright boards between two points, with holes for a door or windows. A board on
+// the edge of a hole is sawn along it.
 function boards(m, [x0, z0], [x1, z1], top, out, holes = []) {
   const long = Math.hypot(x1 - x0, z1 - z0);
   const n = Math.round(long / 0.34);
   const ux = (x1 - x0) / long;
   const uz = (z1 - z0) / long;
   const yaw = Math.atan2(-uz, ux);
+  const saw = holes.flatMap((h) => [h.from, h.to]);
   for (let i = 0; i < n; i++) {
-    const t = ((i + 0.5) / n) * long;
-    const w = long / n;
-    const cx = x0 + ux * t;
-    const cz = z0 + uz * t;
-    const high = top(t / long) + m.r(0.05);
-    const spans = cut([[-0.35, high]], holes.filter((h) => t + w * 0.45 > h.from && t - w * 0.45 < h.to));
+    const [from, to] = [(i / n) * long, ((i + 1) / n) * long];
+    const high = top((i + 0.5) / n) + m.r(0.05);
+    const off = m.r(0.02);
+    const lean = m.r(0.012);
+    const edges = [from, ...saw.filter((s) => s > from + 0.02 && s < to - 0.02).sort((a, b) => a - b), to];
     m.color(WOODS[(i * 7 + Math.round(long)) % WOODS.length], 0.07);
-    for (const [a, b] of spans) {
-      m.at([cx + out[0] * m.r(0.02), 0, cz + out[1] * m.r(0.02)], [0, yaw, m.r(0.012)], 1, () => m.box([0, (a + b) / 2, 0], [w * 0.97, b - a, 0.1], { rough: 0.015 }));
+    for (let k = 1; k < edges.length; k++) {
+      const w = edges[k] - edges[k - 1];
+      const t = edges[k - 1] + w / 2;
+      for (const [a, b] of cut([[-0.35, high]], holes.filter((h) => t > h.from && t < h.to))) {
+        m.at([x0 + ux * t + out[0] * off, 0, z0 + uz * t + out[1] * off], [0, yaw, lean], 1, () => m.box([0, (a + b) / 2, 0], [w - 0.01, b - a, 0.1], { rough: 0.015 }));
+      }
     }
   }
 }
@@ -47,10 +55,12 @@ function walls(m) {
   const high = 3.0;
   boards(m, [-4, 3.15], [4, 3.15], () => high, [0, 1], [{ from: 1.85, to: 2.85, y0: -1, y1: 2.5 }, { from: 4.5, to: 6.6, y0: 1.15, y1: 2.15 }]);
   boards(m, [4, -3.15], [-4, -3.15], () => high, [0, -1], [{ from: 1.5, to: 2.7, y0: 1.3, y1: 2.1 }]);
-  boards(m, [-3.95, -3.15], [-3.95, 3.15], (t) => high + 1.7 * (1 - Math.abs(t * 2 - 1)), [-1, 0], [{ from: 2.5, to: 3.8, y0: 1.2, y1: 2.15 }]);
-  boards(m, [3.95, 3.15], [3.95, -3.15], (t) => high + 1.7 * (1 - Math.abs(t * 2 - 1)), [1, 0]);
-  // Corner posts, door frame, window frames.
+  const gable = (t) => RIDGE - 0.14 - PITCH * 3.15 * Math.abs(t * 2 - 1);
+  boards(m, [-3.95, -3.15], [-3.95, 3.15], gable, [-1, 0], [{ from: 2.5, to: 3.8, y0: 1.2, y1: 2.15 }]);
+  boards(m, [3.95, 3.15], [3.95, -3.15], gable, [1, 0]);
+  // Corner posts, a beam on top of the long walls, door frame, window frames.
   m.color('#5b4836', 0.08);
+  for (const z of [-3.12, 3.12]) m.stick([[-4.1, 3.04, z], [0, 2.98, z], [4.1, 3.05, z]], 0.1, 0.1, { sides: 6, rough: 0.05 });
   for (const [x, z] of [[-4, 3.2], [4, 3.2], [-4, -3.2], [4, -3.2]]) m.stick([[x, -0.5, z], [x + m.r(0.08), 3.1, z]], 0.14, 0.12, { sides: 6, rough: 0.07 });
   m.box([-2.2, 1.3, 3.2], [0.14, 2.75, 0.2]).box([-1.1, 1.3, 3.2], [0.14, 2.75, 0.2]).at([-1.65, 2.62, 3.22], [0, 0, 0.03], 1, () => m.box([0, 0, 0], [1.5, 0.16, 0.24]));
   frame(m, [1.55, 1.65, 3.2], 0, 2.1, 1.0);
@@ -66,21 +76,34 @@ function frame(m, [x, y, z], yaw, w, h, shift = 0) {
   });
 }
 
-// The panes glow on their own dial, see scenery.js: he turns his lamp off at night.
+// The panes glow on their own dial, see scenery.js: he turns his lamp off at night. From inside
+// they are plain glass.
 export function hutWindows(m) {
-  m.color('#ffc873', 0.1).emit(1);
   const pane = (x, y, z, yaw, w, h) => m.at([x, y, z], [0, yaw, 0], 1, () => {
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) m.sheet([[0, 0, 0], [(sx * w) / 2, 0, 0], [(sx * w) / 2, (sy * h) / 2, 0], [0, (sy * h) / 2, 0]].slice(0, 4));
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const out = [[0, 0, 0], [(sx * w) / 2, 0, 0], [(sx * w) / 2, (sy * h) / 2, 0], [0, (sy * h) / 2, 0]];
+      if (sx * sy < 0) out.reverse();
+      m.color('#ffc873', 0.1).emit(1).poly(out);
+      m.color('#7d97a0', 0.06).emit(0).poly(out.reverse());
+    }
   });
   pane(1.55, 1.65, 3.14, 0, 2.1, 1.0);
   pane(1.9, 1.7, -3.14, Math.PI, 1.2, 0.8);
   pane(-3.95, 1.68, 0.0, -Math.PI / 2, 1.3, 0.95);
 }
 
+const sag = (x) => 0.16 * (1 - (x / 4.6) ** 2);
+
+// A deck on rafters, shingles on the deck, and a board along each gable that hides their ends.
 function roof(m) {
-  const ridge = 4.75;
-  const sag = (x) => 0.16 * (1 - (x / 4.6) ** 2);
+  const slope = Math.atan(PITCH);
+  const down = Math.hypot(EAVES, EAVES * PITCH);
   for (const s of [-1, 1]) {
+    const under = (x, z, up) => [x, RIDGE - sag(x) - PITCH * z + up, s * z];
+    m.color('#5a4838', 0.05).shell([-4.5, -2.4, 0, 2.4, 4.5].map((x) => [under(x, 0, 0.03), under(x, EAVES - 0.05, 0.03), under(x, EAVES - 0.05, -0.05), under(x, 0, -0.05)]));
+    m.color('#6b543f', 0.08);
+    for (const x of [-3.3, -1.95, -0.6, 0.75, 2.05, 3.35]) m.at(under(x, EAVES / 2, -0.1), [s * slope, 0, 0], 1, () => m.box([0, 0, 0], [0.11, 0.13, down - 0.1], { rough: 0.01 }));
+    for (const x of [-4.62, 4.66]) m.color('#6d5a49', 0.06).at([x, RIDGE - (EAVES * PITCH) / 2 + 0.01, (s * EAVES) / 2 + s * 0.05], [s * slope, 0, 0], 1, () => m.box([0, 0, 0], [0.07, 0.27, down + 0.14], { rough: 0.012 }));
     for (let row = 0; row < 6; row++) {
       const t0 = row / 6;
       const t1 = (row + 1) / 6 + 0.04;
@@ -88,7 +111,7 @@ function roof(m) {
       for (let i = 0; i < n; i++) {
         const x0 = -4.6 + (i / n) * 9.2 + (row % 2) * 0.12;
         const x1 = x0 + 0.82;
-        const at = (x, t, up) => [x, ridge - sag(x) - t * 1.95 + up + 0.02 * Math.sin(i * 3 + row), s * (0.02 + t * 3.95)];
+        const at = (x, t, up) => [x, RIDGE - sag(x) - t * EAVES * PITCH + up + 0.02 * Math.sin(i * 3 + row), s * (0.02 + t * EAVES)];
         const k = 0.8 + ((i * 7 + row * 5) % 9) * 0.045;
         m.color(mix(shade('#6d5a49', k), 'moss', ((i * 3 + row * 7) % 5) * 0.13), 0.06);
         const drop = m.r(0.05);
@@ -96,9 +119,8 @@ function roof(m) {
         m.quad(...order(-s, at(x0, t1 + drop, 0.03), at(x1, t1 + drop, 0.03), at(x1, t1 + drop, 0.1), at(x0, t1 + drop, 0.1)).reverse());
       }
     }
-    m.color('#4c3d31', 0.05).quad(...order(-s, [-4.55, ridge - 0.1, 0], [4.55, ridge - 0.1, 0], [4.55, ridge - 2.05, s * 3.95], [-4.55, ridge - 2.05, s * 3.95]));
   }
-  m.color('#5b4836', 0.08).stick([[-4.75, ridge + 0.02, 0], [0, ridge - 0.12, 0.02], [4.75, ridge + 0.05, 0]], 0.11, 0.11, { sides: 6, rough: 0.07 });
+  m.color('#5b4836', 0.08).stick([[-4.75, RIDGE + 0.08, 0], [0, RIDGE - 0.07, 0.02], [4.75, RIDGE + 0.1, 0]], 0.12, 0.12, { sides: 6, rough: 0.07 });
   // A stove pipe that has been repaired with optimism.
   m.color('metalDark', 0.08).stick([[2.6, 3.0, -1.6], [2.62, 5.0, -1.6]], 0.13, 0.13, { sides: 7 }).stick([[2.62, 4.95, -1.6], [2.85, 5.35, -1.5], [2.8, 5.75, -1.5]], 0.14, 0.13, { sides: 7 });
   m.color('rust', 0.09).lathe([[0.26, 0], [0.05, 0.16]], { sides: 7, at: [2.8, 5.86, -1.5] });
@@ -200,10 +222,10 @@ function outsideClutter(m) {
   m.color('metal', 0.07).at([3.4, 0.6, 3.46], [0.28, 0.2, 0], 1, () => m.lathe([[0.42, -0.05], [0.44, 0.0], [0.4, 0.05]], { sides: 11 }));
   m.color('rust', 0.09).stick([[4.25, 0, -1.2], [4.12, 1.9, -1.1]], 0.03, 0.03, { sides: 5 }).stick([[4.3, 0, -1.7], [4.12, 1.7, -1.5]], 0.03, 0.03, { sides: 5 });
   m.color('#7f6142', 0.08).at([-4.35, 0.45, -1.6], [0, 0.08, 0.1], 1, () => { m.box([0, 0, 0], [0.5, 0.9, 1.2], { rough: 0.02 }); m.box([0, 0.5, 0], [0.62, 0.07, 1.34]); });
-  // Antlers over the door, and one shoe.
-  m.color('fat', 0.05).blob([-1.65, 2.82, 3.32], [0.09, 0.12, 0.08], { detail: 0 });
+  // Antlers on the edge of the porch.
+  m.color('fat', 0.05).blob([-1.65, 2.5, 4.84], [0.09, 0.13, 0.08], { detail: 0 });
   m.color('#b99b73', 0.07);
-  for (const s of [-1, 1]) m.stick([[-1.65 + 0.05 * s, 2.88, 3.32], [-1.65 + 0.32 * s, 3.05, 3.4], [-1.65 + 0.42 * s, 3.36, 3.38]], 0.025, 0.006, { sides: 5 }).stick([[-1.65 + 0.28 * s, 3.02, 3.39], [-1.65 + 0.2 * s, 3.3, 3.44]], 0.017, 0.005, { sides: 5 });
+  for (const s of [-1, 1]) m.stick([[-1.65 + 0.05 * s, 2.57, 4.84], [-1.65 + 0.32 * s, 2.72, 4.92], [-1.65 + 0.42 * s, 3.02, 4.9]], 0.028, 0.008, { sides: 5 }).stick([[-1.65 + 0.28 * s, 2.69, 4.91], [-1.65 + 0.2 * s, 2.96, 4.96]], 0.02, 0.006, { sides: 5 });
 }
 
 // Hangs on its left edge, which is the origin.

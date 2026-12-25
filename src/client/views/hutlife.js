@@ -1,5 +1,6 @@
 import { Group, Mesh, Matrix4, Vector3 } from 'three';
-import { OFFERS, VENDOR_SPOT, FLOOR } from '../../data/shop.js';
+import { LEGENDS, LEGEND_IDS } from '../../data/riddles.js';
+import { COUNTER, OFFERS, VENDOR_SPOT, FLOOR } from '../../data/shop.js';
 import { WEAPONS, AMMO, BAYONET } from '../../data/weapons.js';
 import { creatureRig } from '../../models/creatures/index.js';
 import { itemGeometry } from '../../models/items/index.js';
@@ -26,6 +27,7 @@ export class HutLife {
     this.solid = worldMaterial({ glow: true });
     this.hangGoods();
     this.addTags();
+    this.addRelics();
     this.rig = spawnRig(creatureRig('rade'), this.solid);
     this.rig.mesh.position.set(VENDOR_SPOT.x, FLOOR, VENDOR_SPOT.z);
     this.root.add(this.rig.mesh);
@@ -55,6 +57,20 @@ export class HutLife {
       this.goods[id] = mesh;
       this.root.add(mesh);
     }
+  }
+
+  // What the last evening asks for, side by side on the counter once it has been laid there.
+  addRelics() {
+    this.relics = LEGEND_IDS.map((id, i) => {
+      const geometry = itemGeometry(LEGENDS[id].drop);
+      const mesh = new Mesh(geometry, this.solid);
+      mesh.position.set(-1.75 + i * 0.85, FLOOR + COUNTER.y0 + 0.02 - geometry.boundingBox.min.y, -0.38);
+      mesh.rotation.y = 0.5 - i * 0.6;
+      mesh.castShadow = true;
+      mesh.visible = false;
+      this.root.add(mesh);
+      return { id, mesh };
+    });
   }
 
   // Paper tags on strings. The price of sharpening depends on the knife, so its tag has none.
@@ -90,7 +106,7 @@ export class HutLife {
     return { x: at.x - VENDOR_SPOT.x, y: p.y - this.hut.y - FLOOR, z: at.z - VENDOR_SPOT.z };
   }
 
-  // s: here (he is in), light (0..1), loud, folk (eyes of the campers), thing(id), stage
+  // s: here (he is in), light (0..1), loud, laid (ids of legends), folk (eyes of the campers), thing(id), stage
   update(dt, s) {
     this.t += dt;
     this.sinceHit += dt;
@@ -99,6 +115,7 @@ export class HutLife {
     this.tale = Math.max(0, this.tale - dt);
     const { mesh } = this.rig;
     mesh.visible = s.here;
+    for (const r of this.relics) r.mesh.visible = s.here && s.laid.includes(r.id);
     if (s.near) {
       const warm = s.light;
       this.lamp(s.stage, -1.2, 2.55, 0.8, 9 * warm, 9);

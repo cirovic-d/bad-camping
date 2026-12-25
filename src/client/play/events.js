@@ -1,7 +1,7 @@
 import { STR, fill } from '../../data/strings.js';
 import { ITEMS } from '../../data/items.js';
 import { ANIMALS } from '../../data/animals.js';
-import { WEAPONS } from '../../data/weapons.js';
+import { WEAPONS, kin } from '../../data/weapons.js';
 import { PLACES } from '../../data/map.js';
 import { dirX, dirZ } from '../../sim/math.js';
 import { tellStory } from '../../sim/riddles.js';
@@ -138,7 +138,7 @@ export const EVENTS = {
     const way = { x: dirX(d.yaw) * c, y: Math.sin(d.pitch), z: dirZ(d.yaw) * c };
     const muzzle = { x: from.x + way.x * 0.7, y: from.y + way.y * 0.7, z: from.z + way.z * 0.7 };
     g.gunfire.muzzleFlash(muzzle, way, d.w === 'shotgun' ? 1.7 : 1.1);
-    g.sound.play(`shot_${d.w}`, { at: muzzle });
+    g.sound.play(`shot_${kin(d.w)}`, { at: muzzle });
     g.crowd.act(d.p, 'shot', WEAPONS[d.w].recoil);
     const marks = d.at.length ? d.at : [[from.x + way.x * 90, from.y + way.y * 90, from.z + way.z * 90, '']];
     for (const [x, y, z, mat] of marks) {
@@ -146,7 +146,7 @@ export const EVENTS = {
       if (mat && mat !== 'flesh') g.bursts.chips(x, y, z, -way.x, 0.6, -way.z, mat, 4);
     }
   },
-  reload: (g, d) => !me(g, d) && g.sound.play(`reload_${d.w}`, { at: bodyOf(g, d.p) }),
+  reload: (g, d) => !me(g, d) && g.sound.play(`reload_${kin(d.w)}`, { at: bodyOf(g, d.p) }),
   empty: (g, d) => !me(g, d) && g.sound.play('empty', { at: bodyOf(g, d.p) }),
   stab(g, d) {
     if (me(g, d)) return;
