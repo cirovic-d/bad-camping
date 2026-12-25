@@ -3,7 +3,7 @@ import { DIFFICULTY } from '../data/difficulty.js';
 import { TENT_SPOTS } from '../data/layout.js';
 import { ITEMS } from '../data/items.js';
 import { AMMO } from '../data/weapons.js';
-import { PLACES } from '../data/map.js';
+import { PLACES, SOUTH_END } from '../data/map.js';
 import { clamp, dirX, dirZ } from './math.js';
 import { newBody, stepBody, moveMods, BTN, MOVE } from './movement.js';
 import { SLOTS, KNIFE } from './inventory.js';
@@ -222,7 +222,7 @@ function followLimp(p) {
   const q = p.limp.rotation();
   p.body.x = clamp(at.x, -194, 194);
   p.body.y = at.y - 0.24;
-  p.body.z = clamp(at.z, -194, 186);
+  p.body.z = clamp(at.z, -194, SOUTH_END);
   p.body.vx = v.x;
   p.body.vy = v.y;
   p.body.vz = v.z;
@@ -282,8 +282,8 @@ export function die(sim, p) {
 
 // Back on their feet, by a friend's hands, the campfire, or the morning.
 export function getUp(sim, p, hp) {
+  if (p.carriedBy) sim.releaseBody(p); // which lets the body fall, so this comes first
   dropLimp(sim, p);
-  if (p.carriedBy) sim.releaseBody(p);
   p.state = 'up';
   p.hp = Math.min(maxHp(sim), hp);
   p.timer = 0;

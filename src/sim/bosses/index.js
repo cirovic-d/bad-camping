@@ -21,7 +21,9 @@ const KINDS = { rabbit: lucky, frog: croak, deer: crown, bear: rotgut, owl: quie
 
 const INTRO = 2.6;
 const DYING = 3.4;
-const GIVE_UP = 25; // seconds alone before it leaves
+const GIVE_UP = 25; // seconds with nobody within its reach before it leaves
+const BORED = 80; // seconds in which neither it nor any camper got hurt
+const TOO_HIGH = 3.2; // metres above the ground: on a tower or a roof
 
 export function startBoss(sim, type, spot) {
   const def = BOSSES[type];
@@ -30,7 +32,7 @@ export function startBoss(sim, type, spot) {
   const boss = {
     id: sim.newId(), type, x: spot.x, y: sim.world.height(spot.x, spot.z), z: spot.z, vx: 0, vz: 0, yaw: sim.rng.range(-3, 3),
     hp, maxHp: hp, radius: def.radius, phase: 1, act: 'intro', t: INTRO, dur: INTRO, acts: 0, weak: false, hidden: false, stance: 1,
-    target: null, home: { x: spot.x, z: spot.z }, alone: 0, shots: [], zones: [], minions: [], plan: 0, clock: 0, crew: new Map(), keepsDark: false, tempo: TEMPO[players - 1], opening: def.openings[players - 1], crowd: players, exit: spot.exit ?? null,
+    target: null, home: { x: spot.x, z: spot.z }, alone: 0, idle: 0, strength: 0, shots: [], zones: [], minions: [], plan: 0, clock: 0, crew: new Map(), keepsDark: false, tempo: TEMPO[players - 1], opening: def.openings[players - 1], crowd: players, exit: spot.exit ?? null,
   };
   sim.boss = boss;
   sim.touch('boss');
@@ -68,11 +70,17 @@ function comeOut(boss) {
   boss.yaw = yawTo(home.x, home.z, exit.x, exit.z);
 }
 
+const inReach = (sim, boss, p) => distTo(boss, p) < 80 && p.body.y - sim.world.height(p.body.x, p.body.z) < TOO_HIGH;
+
+// It does not wait below a tower, nor for somebody who has nothing left to fight with.
 function leaveIfAlone(sim, boss) {
-  const near = fighters(sim).some((p) => distTo(boss, p) < 80) || sim.playerList.some((p) => p.state === 'inside');
+  const near = fighters(sim).some((p) => inReach(sim, boss, p)) || sim.playerList.some((p) => p.state === 'inside');
   boss.alone = near ? 0 : boss.alone + DT;
+  const strength = sim.playerList.reduce((n, p) => n + p.hp, boss.hp);
+  boss.idle = strength < boss.strength ? 0 : boss.idle + DT;
+  boss.strength = strength;
   // While everybody lies on the ground it waits, and the wipe rule takes over.
-  if (boss.alone < GIVE_UP || sim.playerList.some((p) => p.online && p.state === 'down')) return false;
+  if ((boss.alone < GIVE_UP && boss.idle < BORED) || sim.playerList.some((p) => p.online && p.state === 'down')) return false;
   bossLeaves(sim);
   return true;
 }

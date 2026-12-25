@@ -11,6 +11,7 @@ import { inWindow, isNightAt, timeOfDay } from '../../src/sim/clock.js';
 import { nextStory } from '../../src/sim/stories.js';
 import { countTrophies } from '../../src/sim/trophies.js';
 import { isBig } from '../../src/sim/inventory.js';
+import { Rng } from '../../src/sim/rng.js';
 import { isFood, isMeat } from './body.mjs';
 import * as chores from './chores.mjs';
 import { hunt, sweep, nearest } from './hunt.mjs';
@@ -25,9 +26,10 @@ const NIGHT_RATE = 600 / 360;
 // When to set out with the bait, in minutes after midnight, so that the hour is not missed.
 const SET_OUT = { rabbit: [840, 1150], frog: [930, 1165], deer: [900, 1150], bear: [450, 705], owl: [880, 1150] };
 const WISHES = [
-  ['pistol', 'sharpen', 'shotgun', 'rifle', 'up_shotgun', 'sniper', 'sharpen2', 'up_pistol'],
+  ['pistol', 'sharpen', 'shotgun', 'sniper', 'up_shotgun', 'sharpen2', 'up_sniper', 'up_pistol'],
   ['pistol', 'sharpen', 'uzi', 'rifle', 'up_uzi', 'sharpen2', 'up_rifle'],
 ];
+const LUXURY = new Set(['up_shotgun', 'up_uzi', 'up_rifle', 'up_sniper', 'up_pistol', 'sharpen2']);
 const POUCH = { nine: 40, shell: 12, fortyfive: 90, threeoheight: 12, fifty: 6 }; // for everyday hunting
 
 export class Team {
@@ -40,10 +42,50 @@ export class Team {
     this.lost = {}; // creature: fights lost
     this.diary = []; // what happened when
     this.taken = new Map(); // thing: camper who fetches it
+    this.rng = new Rng(sim.seed + 17);
+    this.guesses = {}; // story or page: when it will make sense, and whether the first idea is wrong
+    this.milestones = []; // money earned and hours played when a trophy went up
+    this.purchases = []; // what was bought when, and how many trophies hung on the post by then
   }
 
   note(what) {
     this.diary.push({ what, tick: this.sim.tick, minutes: this.sim.minutes, money: this.sim.money });
+  }
+
+  // ---- what the stories mean
+
+  // People need a few minutes to work out a story, and three times in ten they get it wrong
+  // at first and find out in the evening, in the wrong place.
+  guess(id) {
+    return (this.guesses[id] ??= { from: this.sim.tick + this.rng.range(60, 240) * 30, wrong: this.rng.chance(0.3) });
+  }
+
+  // A torn page read wrongly costs a day as well.
+  readPage(id) {
+    if (this.guesses[id]) return;
+    const g = this.guess(id);
+    if (g.wrong) g.from += 18 * 60 * 30;
+    g.wrong = false;
+  }
+
+  understood(id) {
+    if (!this.human) return true;
+    const g = this.guess(id);
+    return !g.wrong && this.sim.tick >= g.from;
+  }
+
+  // Somebody is about to waste an evening.
+  mistaken(me, t) {
+    if (!this.human || this.campers.some((c) => c !== me && c.doing.startsWith('tries'))) return null;
+    return openRiddles(this.sim).find((r) => this.guess(r.id).wrong && this.sim.tick >= this.guess(r.id).from && this.have(r) >= r.count && t >= SET_OUT[r.id][0] && t <= SET_OUT[r.id][1]);
+  }
+
+  *tryWrong(me, riddle) {
+    const places = Object.keys(PLACES).filter((id) => id !== riddle.spot && !['camp', 'vendor', 'lake', 'swamp'].includes(id));
+    const at = PLACES[places[this.rng.int(0, places.length - 1)]];
+    yield* me.walk(at.x, at.z, { near: Math.max(3, at.r * 0.6), patience: 120 });
+    yield* me.wait(this.rng.range(90, 180));
+    this.guesses[riddle.id] = { from: this.sim.tick + 60 * 30, wrong: false };
   }
 
   // ---- what the stories ask for
@@ -90,7 +132,7 @@ export class Team {
     const def = ITEMS[stack.type];
     if (def.kind === 'weapon' && me.guns().filter(({ s }) => s.type === stack.type).length > 1) return 1; // a second one of the same
     if (def.keep) return 0;
-    if (stack.st === 'cooked') return Math.max(0, me.count(isFood) - 4);
+    if (stack.st === 'cooked') return this.extraFood(me, stack);
     for (const r of openRiddles(this.sim)) {
       if (!this.matches(r, stack)) continue;
       return Math.max(0, Math.min(stack.n, this.have(r) - r.count));
@@ -98,6 +140,12 @@ export class Team {
     // A little raw meat is supper.
     if (isMeat(stack) && stack.st === 'raw') return Math.max(0, Math.min(stack.n, me.count((s) => isMeat(s) && s.st !== 'spoiled') - 3));
     return stack.n;
+  }
+
+  // Four pieces in two pockets are enough supper for anybody.
+  extraFood(me, stack) {
+    const plates = me.p.slots.filter((s) => s && isFood(s)).sort((a, b) => b.n - a.n);
+    return plates.indexOf(stack) > 1 ? stack.n : Math.max(0, me.count(isFood) - 4);
   }
 
   // What waits in the chest until its hour comes.
@@ -139,8 +187,11 @@ export class Team {
     return ids;
   }
 
+  // Everybody gets the guns they want first. The smaller things wait while the group saves up.
   wish(me) {
+    const saving = !this.campers.some((c) => c.slotOf((s) => s.type === 'sniper') >= 0);
     for (const w of WISHES[me.p.index % 2]) {
+      if (saving && LUXURY.has(w)) continue;
       if (w === 'sharpen' ? me.p.sharp < 1 : w === 'sharpen2' ? me.p.sharp < 3 : w.startsWith('up_') ? me.slotOf((s) => s.type === w.slice(3) && !s.up) >= 0 : me.slotOf((s) => s.type === w) < 0) return w.replace('2', '');
     }
     return null;
@@ -183,7 +234,7 @@ export class Team {
     let best = null;
     for (const at of list) {
       const since = (tick - (this.looked.get(at) ?? -99999)) / 30;
-      const score = me.dist(at) + (since < 260 ? 400 - since : 0) + (this.campers.some((c) => c !== me && c.dist(at) < 30) ? 80 : 0) + me.rng.range(0, 30);
+      const score = me.dist(at) + (me.dist(at) < 12 ? 500 : 0) + (since < 260 ? 400 - since : 0) + (this.campers.some((c) => c !== me && c.dist(at) < 30) ? 80 : 0) + me.rng.range(0, 30);
       if (!best || score < best.score) best = { at, score };
     }
     this.looked.set(best.at, tick);
@@ -236,6 +287,8 @@ export class Team {
     const legend = this.legend(me);
     if (legend) return say(`seeks ${legend}`, seekLegend(me, legend));
     if (chores.isOpen(sim) && t < 1185 && this.shouldShop(me, t)) return say('shops', this.shop(me));
+    const mistake = this.mistaken(me, t);
+    if (mistake) return say(`tries a wrong place for ${mistake.id}`, this.tryWrong(me, mistake));
     const bait = openRiddles(sim).find((r) => this.mayLay(me, r, t));
     if (bait) return say(`lays bait for ${bait.id}`, this.layBait(me, bait));
     if (night || t > 1185) return this.evening(me, t, say);
@@ -269,6 +322,7 @@ export class Team {
       const id = this.purchase(me);
       if (!id || !(yield* chores.buy(me, id))) break;
       this.note(`buys ${id}`);
+      this.purchases.push({ id, day: sim.day, minutes: sim.minutes, trophies: countTrophies(sim), tick: sim.tick });
     }
     me.shopped = sim.minutes;
     yield* chores.leaveHut(me);
@@ -285,7 +339,7 @@ export class Team {
 
   mayLay(me, r, t) {
     const [from, to] = SET_OUT[r.id];
-    if (t < from || t > to || !this.ready(r.id)) return false;
+    if (t < from || t > to || !this.ready(r.id) || !this.understood(r.id)) return false;
     const fits = (s) => isBait(r, s);
     if (this.have(r, fits) < r.count || countBait(this.sim, r) >= r.count) return false;
     if (me.slotOf(fits) >= 0) return true;
@@ -303,7 +357,7 @@ export class Team {
     for (const t of this.sim.things.values()) {
       if (t.kind !== 'item' || t.holder || t.body || me.skip.has(t.id) || this.liesRight(t)) continue;
       const def = ITEMS[t.stack.type];
-      if (def.kind === 'weapon' && me.slotOf((s) => s.type === t.stack.type) >= 0) continue;
+      if (def.kind === 'weapon' && (me.slotOf((s) => s.type === t.stack.type) >= 0 || !this.forMe(me, t.stack.type))) continue;
       if (!def.keep && !(this.wants(t.stack) && this.sim.day > 1 && me.dist(t) < 90)) continue;
       if (def.kind === 'legend' && this.sim.final.laid.length && !this.sim.final.ready) continue;
       const other = this.taken.get(t.id);
@@ -313,6 +367,12 @@ export class Team {
       return t;
     }
     return null;
+  }
+
+  // A gun goes to whoever had it in mind, or to anybody when nobody did.
+  forMe(me, type) {
+    const wants = (c) => WISHES[c.p.index % 2].includes(type) && c.slotOf((s) => s.type === type) < 0;
+    return wants(me) || !this.campers.some((c) => c.p.online && wants(c));
   }
 
   dropWorst(me) {
@@ -326,8 +386,9 @@ export class Team {
   legend(me) {
     const { sim } = this;
     if (!sim.pages.out || sim.final.ready || sim.final.won) return null;
+    for (const id of LEGEND_IDS) if (sim.pages.found[id]) this.readPage(id);
     for (const id of LEGEND_IDS) {
-      if (sim.legendDone[id] || !sim.pages.found[id] || sim.legendGone[id] === Math.floor(sim.minutes / 1440)) continue;
+      if (sim.legendDone[id] || !sim.pages.found[id] || !this.understood(id) || sim.legendGone[id] === Math.floor(sim.minutes / 1440)) continue;
       const { from, to } = LEGENDS[id];
       if (!inWindow(sim.minutes, (from + 1440 - 50) % 1440, to)) continue;
       if (id === 'cerberus' && this.inPockets(isFood) < 3) continue;

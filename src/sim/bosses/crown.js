@@ -1,4 +1,5 @@
 import { DT } from '../../config.js';
+import { SOUTH_END } from '../../data/map.js';
 import { DIFFICULTY } from '../../data/difficulty.js';
 import { clamp, dirX, dirZ, yawTo } from '../math.js';
 import { hurtPlayer } from '../players.js';
@@ -141,7 +142,7 @@ function stepGhosts(sim, boss, def) {
       continue;
     }
     g.x = clamp(g.x + dirX(g.yaw) * def.call.speed * DT, -184, 184);
-    g.z = clamp(g.z + dirZ(g.yaw) * def.call.speed * DT, -184, 178);
+    g.z = clamp(g.z + dirZ(g.yaw) * def.call.speed * DT, -184, SOUTH_END);
     g.y = sim.world.height(g.x, g.z);
     for (const p of fighters(sim)) {
       if (g.hit === p || Math.hypot(p.body.x - g.x, p.body.z - g.z) > 1.0) continue;

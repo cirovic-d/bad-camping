@@ -254,10 +254,8 @@ export function* hunt(me, types, seconds = 150, done = () => false) {
     const at = team.lookout(me, list, types);
     const near = Math.min(9, at.r ?? 9);
     const seen = () => sim.tick > limit || (sim.tick % 5 === 0 && (nearest(me, types, sight) || carcassNear(me, 20) || somethingLies(me, 14)));
-    if (!(yield* me.walk(at.x, at.z, { near, patience: 60, until: seen }))) {
-      if (at.id) me.shun(at.id, 40);
-      yield;
-    }
+    if (!(yield* me.walk(at.x, at.z, { near, patience: 60, until: seen })) && at.id) me.shun(at.id, 40);
+    yield;
   }
   return got > 0;
 }

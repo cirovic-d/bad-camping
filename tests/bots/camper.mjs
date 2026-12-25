@@ -82,8 +82,9 @@ export class Camper extends Body {
         yield;
         if (this.sim.tick > from + 600 * 30) break;
       }
-      // Nothing came of it. Take a breath before the next idea.
-      yield* this.wait(this.sim.tick < from + 10 ? 1 : 0.1);
+      // People stop between two things to talk and look around. And when nothing came of an
+      // idea, everybody takes a breath before the next one.
+      yield* this.wait(this.took(0.1, 5) + (this.sim.tick < from + 10 ? 1 : 0));
     }
   }
 

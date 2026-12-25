@@ -9,6 +9,8 @@ import { createAnimal } from './index.js';
 // Keeps the forest full. New animals appear where no player can see it happen.
 
 const OUT_OF_SIGHT = 58;
+const ROAM = 85; // an animal this far from everybody may turn up somewhere else
+const ROAM_CHANCE = 0.3; // every two seconds: the whole forest changes places in some seven minutes
 const TRIES = 14;
 
 const farFromPlayers = (sim, x, z, d) => sim.playerList.every((p) => !p.online || Math.hypot(p.body.x - x, p.body.z - z) > d);
@@ -109,7 +111,19 @@ export function stepPopulation(sim) {
     const urgent = missing > wanted(sim, type) * 0.4 && neededNow(sim, type);
     if (urgent || sim.rng.chance(0.3)) spawnGroup(sim, type, OUT_OF_SIGHT);
   }
+  if (sim.rng.chance(ROAM_CHANCE)) moveOn(sim);
   sendHome(sim);
+}
+
+// Without this only the shy ones in the far corners would be left after a few days of hunting.
+// A group nobody is near leaves, and others of its kind come from somewhere else.
+function moveOn(sim) {
+  const all = [...sim.animals.values()];
+  if (!all.length) return;
+  const { type, herd } = all[sim.rng.int(0, all.length - 1)];
+  const group = all.filter((a) => a.herd === herd && a.type === type);
+  if (ANIMALS[type].legend || group.some((a) => a.foe || a.prey || a.gone || !farFromPlayers(sim, a.x, a.z, ROAM))) return;
+  for (const a of group) sim.animals.delete(a.id);
 }
 
 // Night animals slip away at dawn once nobody is looking.

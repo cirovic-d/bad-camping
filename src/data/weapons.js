@@ -26,28 +26,28 @@ export const WEAPONS = {
   },
   uzi: {
     ammo: 'fortyfive', damage: 11, pellets: 1, mag: 30, rate: 0.075, auto: true, reload: 1.9, perShell: false,
-    spread: 2.3, aimSpread: 1.4, falloff: [16, 45, 0.4], recoil: 0.9, kick: 0.15, noise: 90, zoom: 1.2, price: 650,
+    spread: 2.3, aimSpread: 1.4, falloff: [16, 45, 0.4], recoil: 0.9, kick: 0.15, noise: 90, zoom: 1.2, price: 600,
     upgrade: { price: 340, mag: 48 },
   },
   rifle: {
     ammo: 'threeoheight', damage: 70, pellets: 1, mag: 5, rate: 0.95, auto: false, reload: 2.6, perShell: false, bolt: true,
-    spread: 1.6, aimSpread: 0.08, falloff: [70, 160, 0.7], recoil: 4, kick: 0.8, noise: 120, zoom: 1.7, price: 900,
+    spread: 1.6, aimSpread: 0.08, falloff: [70, 160, 0.7], recoil: 4, kick: 0.8, noise: 120, zoom: 1.7, price: 800,
     upgrade: { price: 420, mag: 8 },
   },
   sniper: {
     ammo: 'fifty', damage: 170, pellets: 1, mag: 1, rate: 1.7, auto: false, reload: 2.3, perShell: false, bolt: true, scope: true,
-    spread: 4.5, aimSpread: 0.0, falloff: [150, 300, 0.85], recoil: 9, kick: 2.2, noise: 160, zoom: 5.5, sway: 1, price: 1800,
+    spread: 4.5, aimSpread: 0.0, falloff: [150, 300, 0.85], recoil: 9, kick: 2.2, noise: 160, zoom: 5.5, sway: 1, price: 1600,
     upgrade: { price: 700, sway: 0.45 },
   },
 };
 
 // Calibres in the pouch: how many come in a box, what a box costs, how many a pouch holds.
 export const AMMO = {
-  nine: { box: 24, price: 12, max: 144 },
-  shell: { box: 8, price: 16, max: 48 },
-  fortyfive: { box: 60, price: 24, max: 300 },
-  threeoheight: { box: 10, price: 26, max: 60 },
-  fifty: { box: 5, price: 34, max: 30 },
+  nine: { box: 24, price: 10, max: 144 },
+  shell: { box: 8, price: 13, max: 48 },
+  fortyfive: { box: 60, price: 19, max: 300 },
+  threeoheight: { box: 10, price: 21, max: 60 },
+  fifty: { box: 5, price: 28, max: 30 },
 };
 
 export const FRIENDLY_FIRE = 0.25;

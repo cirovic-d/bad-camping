@@ -1,5 +1,6 @@
 import { DT } from '../../config.js';
 import { DIFFICULTY } from '../../data/difficulty.js';
+import { SOUTH_END } from '../../data/map.js';
 import { clamp, turnToward, yawTo, dirX, dirZ } from '../math.js';
 import { pushOut } from '../world/colliders.js';
 import { borderRise } from '../world/height.js';
@@ -85,7 +86,7 @@ export function moveBoss(sim, boss, vx, vz) {
     bz = boss.z;
   }
   boss.x = clamp(bx, -184, 184);
-  boss.z = clamp(bz, -184, 178);
+  boss.z = clamp(bz, -184, SOUTH_END);
   boss.vx = vx;
   boss.vz = vz;
   return struck;
@@ -244,7 +245,7 @@ export function lead(p, seconds, share = 0.5) {
 // A leap through the air to a point, then a slam. Returns true on the tick it lands.
 export function startLeap(boss, x, z, air) {
   boss.from = { x: boss.x, y: boss.y, z: boss.z };
-  boss.to = { x: clamp(x, -178, 178), z: clamp(z, -178, 172) };
+  boss.to = { x: clamp(x, -178, 178), z: clamp(z, -178, SOUTH_END) };
   boss.air = air;
 }
 

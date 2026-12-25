@@ -1,4 +1,5 @@
 import { DT } from '../config.js';
+import { SOUTH_END } from '../data/map.js';
 import { clamp, dirX, dirZ } from './math.js';
 import { pushOut, insideOutline } from './world/colliders.js';
 import { waterLevel } from './world/world.js';
@@ -141,7 +142,7 @@ function slide(body, world, mods) {
   world.colliders.forNear(nx, nz, radius + 0.1, pushFromSolid);
   keepSpeedAlongWalls(body, wantX, wantZ);
   body.x = clamp(nx, -194, 194);
-  body.z = clamp(nz, -194, 186);
+  body.z = clamp(nz, -194, SOUTH_END);
   land(body, world);
 }
 

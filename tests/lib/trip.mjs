@@ -30,6 +30,7 @@ export function playTrip({ players = 1, difficulty = 'normal', seed = 1, human =
 
 function record(sim, team, e, bosses) {
   if (e.type === 'bossUp') bosses.push({ type: e.data.type, from: sim.tick, won: false });
+  if (e.type === 'trophy') team.milestones.push({ trophies: e.data.n, hours: sim.tick / 108000, earned: sim.stats.earned });
   if (e.type === 'bossDown' || e.type === 'trophy' || e.type === 'legend' || e.type === 'page') team.note(`${e.type} ${e.data.id ?? e.data.type ?? ''}`);
   if (e.type !== 'wipeWake') return;
   team.note('everybody down, next morning');

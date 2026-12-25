@@ -4,6 +4,7 @@
 export const MAP_SIZE = 400;
 export const HALF = MAP_SIZE / 2;
 export const MAP_SEED = 7741;
+export const SOUTH_END = 179; // the road goes on, but nobody gets further
 
 // r: radius kept clear of trees. flat: radius levelled for building. h: ground height there.
 export const PLACES = {
