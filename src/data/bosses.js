@@ -23,7 +23,7 @@ export const BOSSES = {
     storm: { windup: 0.9, shots: 9, speed: 12, damage: 11 },
   },
   frog: {
-    hp: 4400, radius: 1.7, phases: 2, speed: 2.0, openings: [1, 0.7, 0.51, 0.34],
+    hp: 4400, radius: 1.7, phases: 2, speed: 2.0, openings: [1.25, 0.72, 0.5, 0.31],
     spheres: [[1.2, -0.3, 0, 1.45, 'body'], [1.9, 0.7, 0, 0.85, 'head'], [0.9, 1.3, 0, 0.75, 'weak']],
     tongue: { windup: 1.0, range: 15, width: 0.75, damage: 8, out: 1.7 },
     belly: { dps: 3.5, time: 13, free: 0.05, gag: 3.4 },

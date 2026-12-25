@@ -123,9 +123,8 @@ export class Campers {
 
   lantern(s) {
     const { x, y, z } = s;
-    const { stage, darkArea } = this.game;
-    if (darkArea?.(x, z)) return;
-    stage.lights.ask(x, y + 0.95, z, '#ffb768', 9, 13, 1.4);
+    if (this.game.darkArea(x, z)) return;
+    this.game.stage.lights.ask(x, y + 0.95, z, '#ffb768', 9, 13, 1.4);
   }
 
   // ---- things in both arms

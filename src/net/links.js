@@ -38,6 +38,7 @@ export function loopback() {
 // reliable message comes later instead, as it would after being sent again.
 export function slowLink(link, { delay = 0, jitter = 0, loss = 0, random = Math.random, later = setTimeout, now = () => performance.now() } = {}) {
   let lastArrival = 0;
+  const queue = []; // timers are not exact, but these must never overtake each other
   const wrapped = {
     onMessage: null, onFast: null, onClose: null,
     get open() {
@@ -47,7 +48,8 @@ export function slowLink(link, { delay = 0, jitter = 0, loss = 0, random = Math.
       const lost = random() < loss ? delay * 2 : 0;
       const at = Math.max(lastArrival, now() + delay + random() * jitter + lost);
       lastArrival = at;
-      later(() => link.send(text), at - now());
+      queue.push(text);
+      later(() => link.send(queue.shift()), at - now());
     },
     sendFast(buffer) {
       if (random() < loss) return;

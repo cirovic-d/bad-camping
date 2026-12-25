@@ -222,7 +222,7 @@ export class Mesher {
   }
 
   // A straight or bent stick between points, thinner at the end.
-  stick(points, r0, r1, options = {}) {
+  stick(points, r0, r1 = r0, options = {}) {
     const n = points.length - 1;
     return this.loft(points.map((p, i) => ({ p, r: r0 + (r1 - r0) * (i / n) })), { sides: 5, ...options });
   }

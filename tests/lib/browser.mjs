@@ -52,13 +52,16 @@ export const launch = (more = []) => chromium.launch({
 export async function openGame(browser, url, { query = '', name = 'Ana', look = null, size = [640, 360], scale = 1, blind = false, settings = {} } = {}) {
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, acceptDownloads: true });
   await context.addInitScript(({ name, look, settings }) => {
+    // Say where an error came from, not only what it was.
+    const { error } = console;
+    console.error = (...a) => error(...a, `\n${new Error().stack.split('\n').slice(2, 7).map((l) => l.trim().replace(/https?:.*\/assets\//, '')).join(' < ')}`);
     const known = JSON.parse(localStorage.getItem('bad-camping') ?? '{}');
     if (!known.name) localStorage.setItem('bad-camping', JSON.stringify({ ...known, name, ...(look ? { look } : null), ...settings }));
   }, { name, look, settings });
   const page = await context.newPage();
   const complaints = [];
   page.on('console', (m) => {
-    if (m.type() === 'error' || m.type() === 'warning') complaints.push(m.text().slice(0, 400));
+    if (m.type() === 'error' || m.type() === 'warning') complaints.push(m.text().slice(0, 700));
   });
   page.on('pageerror', (e) => complaints.push(`${e.message} ${e.stack?.split('\n')[1]?.trim() ?? ''}`));
   await page.goto(`${url}?test${query}`);
