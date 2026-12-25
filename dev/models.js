@@ -48,3 +48,11 @@ window.geos = async (path, names, options, call = null) => {
 };
 window.drawGrid = drawGrid;
 window.ready = true;
+window.animals = async (names, options) => {
+  const { animalRig } = await import('../src/models/animals/index.js');
+  return drawGrid(names.map((n) => animalRig(n, options?.look ?? 0).geometry), options).map((t, i) => `${names[i]} ${t}`).join(', ');
+};
+window.campers = async (list, options) => {
+  const { camperRig } = await import('../src/models/camper/index.js');
+  return drawGrid(list.map(([color, outfit, hat, face]) => camperRig({ color, outfit, hat, face }).geometry), options).join(', ');
+};
