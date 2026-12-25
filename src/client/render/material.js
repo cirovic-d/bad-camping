@@ -172,8 +172,9 @@ const FRAGMENT_LEAF = /* glsl */ `
 }
 #endif
 #ifdef IS_SMOKE
-// Smoke is mostly the colour of the air behind it.
-outgoingLight = mix(outgoingLight, hazeTint(normalize(vWorld - cameraPosition)) * (0.75 + diffuseColor.r * 0.6), 0.62);
+// Smoke is mostly the colour of the air behind it, also right above the fire.
+vec3 air = hazeTint(normalize(vWorld - cameraPosition)) * (0.8 + diffuseColor.r * 0.6);
+outgoingLight = mix(min(outgoingLight, air * 1.8), air, 0.6);
 #endif
 `;
 

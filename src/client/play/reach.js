@@ -151,8 +151,15 @@ export class Reach {
     if (score >= this.best) return;
     this.offer(score, () => {
       const find = SPOTS[s.kind]?.(this, s, mirror.state, mirror);
-      return find ? { kind: s.kind, id: s.id, x: s.x, y: s.y + Math.min(s.r, 0.5), z: s.z, title: '', note: '', ...find } : null;
+      return find ? { kind: s.kind, id: s.id, ...(s.r > 1 ? this.aimedAt(s) : { x: s.x, y: s.y + Math.min(s.r, 0.5), z: s.z }), title: '', note: '', ...find } : null;
     });
+  }
+
+  // On a long counter or a van the label stands where one looks, not in the middle.
+  aimedAt(s) {
+    const { ray } = this;
+    const t = Math.max(0.6, Math.min(this.sight - 0.4, (s.x - ray.x) * ray.dx + (s.y - ray.y) * ray.dy + (s.z - ray.z) * ray.dz));
+    return { x: ray.x + ray.dx * t, y: ray.y + ray.dy * t + 0.16, z: ray.z + ray.dz * t };
   }
 }
 

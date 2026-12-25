@@ -42,6 +42,7 @@ export const FOE_EVENTS = {
     g.bursts.leaves(d.x, d.y + 0.5, d.z, 60, 2.6, 3.4);
     g.sound.play('vanish', { at: at(d) });
     g.talk.away = false;
+    if (d.type === 'rade') g.hut.gloveOn();
   },
 
   bossShot(g, d) {
