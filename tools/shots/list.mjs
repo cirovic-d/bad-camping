@@ -120,7 +120,7 @@ export const SHOTS = [
   animal('frog', { x: 88, z: 20, yaw: -2.45, hour: 10, far: 0.72, up: 0.18, look: 0.1 }),
   animal('pheasant', { x: -3.6, z: 59.2, yaw: -2.39, hour: 10, far: 1.7, up: 0.45, look: 0.36, turn: 0.54, gaze: -0.95 }),
   animal('fox', { x: -6, z: 47, yaw: -2.83, hour: 10, far: 2.2, up: 0.55, look: 0.38, turn: 0.72 }),
-  animal('deer', { x: -4.6, z: 37.1, yaw: -1.92, hour: 10, far: 4.8, up: 1.2, look: 1.2, turn: 0.83 }),
+  animal('deer', { x: -4.6, z: 37.1, yaw: -1.92, hour: 10, far: 4.8, up: 1.2, look: 1.2, turn: 0.83, gaze: -1.3 }),
   animal('boar', { x: 74.2, z: -11.6, yaw: -2.46, hour: 10, far: 2.9, up: 0.75, look: 0.5, turn: -0.68 }),
   animal('wolf', { x: -73.7, z: -46.7, yaw: -2.5, hour: 22, minute: 20, far: 3, up: 0.7, look: 0.6, turn: 0.71 }),
   animal('owl', { x: -60, z: -40, yaw: -2.4, hour: 22, state: 'perch', lift: 0.92, far: 1.9, up: 0.3, look: 0.36, turn: 1.6, gaze: 0 }),

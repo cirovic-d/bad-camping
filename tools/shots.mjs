@@ -57,7 +57,7 @@ if (want('lobby') || inForest.length) {
   await meet([host, ...guests], {
     beforeStart: async () => {
       if (!want('lobby')) return;
-      await page.waitForTimeout(3000);
+      await page.waitForTimeout(4600);
       await click(page, 'lobby');
     },
   });
