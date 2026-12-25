@@ -255,7 +255,10 @@ export const EVENTS = {
     g.talk.say([intro, ...sentences(tellStory(riddle).text)], true);
     if (d.fresh) g.ui.journalGrew();
   },
-  hutOpens: (g) => g.sound.play('door_open', { at: doorOf(g) }),
+  hutOpens: (g) => {
+    g.sound.play('door_open', { at: doorOf(g) });
+    g.sound.play('bell', { at: doorOf(g), delay: 0.5 });
+  },
   hutShuts: (g) => g.sound.play('door_shut', { at: doorOf(g) }),
   inspect: (g, d) => g.hut.inspect(d.id),
   sold(g, d) {

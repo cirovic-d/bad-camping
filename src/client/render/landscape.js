@@ -69,7 +69,7 @@ export class Landscape {
     this.stage.apply(settings);
     const { quality } = this.stage;
     this.view = quality.view * (settings.viewDistance ?? 1);
-    this.grass.resize(quality.grass, quality.grassArea);
+    this.grass.resize(quality);
     for (const s of [this.forest, this.rocks, this.decor]) s.last.x = 1e9;
   }
 
@@ -128,8 +128,7 @@ export class Landscape {
     this.forest.update(camera, this.levels(quality.trees, this.view), reach);
     this.rocks.update(camera, [this.view * 0.6], reach);
     this.decor.update(camera, [quality.decor], reach * 0.55);
-    const ahead = quality.grassArea * 0.55;
-    this.grass.follow(x + fx * ahead, z + fz * ahead);
+    this.grass.follow(x, z, fx, fz);
     this.stage.lights.settle({ x, y, z });
     this.nearCrater = Math.max(0, 1 - Math.hypot(x - CRATER.x, z - CRATER.z) / 95);
   }

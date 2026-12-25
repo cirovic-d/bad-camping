@@ -90,6 +90,7 @@ export class Game {
     const { client } = this;
     client.on('*', (type, data) => EVENTS[type]?.(this, data ?? {}));
     client.on('state', ({ key, value, old }) => onState(this, key, value, old));
+    client.on('pockets', (pockets) => this.controls.follow(pockets));
     this.controls.on('nightEyes', () => {
       if (this.controls.active && this.state.trophies?.hung.owl) this.nightEyes = !this.nightEyes;
     });

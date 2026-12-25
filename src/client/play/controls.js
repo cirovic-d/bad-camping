@@ -154,6 +154,11 @@ export class Controls {
     this.selN = (this.selN + 1) & 255;
   }
 
+  // The host may put a gun in the hand that just took it. An own choice made meanwhile wins.
+  follow({ sel, selN }) {
+    if (selN === this.selN) this.sel = sel;
+  }
+
   // ---- once per tick
 
   gather(out) {

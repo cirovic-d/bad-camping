@@ -54,9 +54,12 @@ export class Deeds {
   // ---- pockets
 
   choose(slot) {
-    if (!this.playing) return;
+    const { controls, sound, pockets } = this.game;
+    if (!this.playing || slot === controls.sel) return;
     this.cancel();
-    this.game.controls.choose(slot);
+    controls.choose(slot);
+    const blade = slot === KNIFE || WEAPONS[pockets.slots[slot]?.type];
+    sound.play(blade ? 'draw' : 'slot', { gain: blade ? 0.8 : 0.6 });
   }
 
   scroll(way) {

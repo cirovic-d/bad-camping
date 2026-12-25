@@ -1,10 +1,10 @@
 import { DT } from '../../config.js';
-
 import { DIFFICULTY } from '../../data/difficulty.js';
 import { ITEMS } from '../../data/items.js';
 import { dirX, dirZ, yawTo, angleDelta } from '../math.js';
 import { hurtPlayer, shove } from '../players.js';
 import { removeThing, thingMass } from '../things.js';
+import { KNIFE } from '../inventory.js';
 import { setAct, pause, open, warn, pickTarget, faceTarget, areaHit, startLeap, stepLeap, standBoss, distTo, lead, shoot, aimShot, firstOnLine, walkTo } from './moves.js';
 
 // Mother Croak. Tongue, belly, and a very bad temper about things thrown at her.
@@ -96,7 +96,8 @@ export function swallow(sim, boss, p, def) {
   if (p.state !== 'up') return setAct(boss, 'sit', 1);
   sim.dropCarried(p);
   p.state = 'inside';
-  p.sel = 6;
+  p.sel = KNIFE;
+  sim.touchInv(p);
   boss.guest = p;
   boss.grip = boss.maxHp * def.belly.free;
   boss.belly = def.belly.time;
