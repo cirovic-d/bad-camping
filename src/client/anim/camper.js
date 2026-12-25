@@ -57,6 +57,8 @@ export class CamperPose {
     this.gaze = { x: 0, y: 0, at: 0 };
     this.squash = new Spring(260, 16, 0);
     this.recoil = new Spring(300, 20, 0);
+    this.leanX = new Spring(58, 6.5);
+    this.leanZ = new Spring(58, 6.5);
   }
 
   // s: state, speed, forward (-1 to 1, walking backward or forward), pitch, crouch, ground,
@@ -77,6 +79,7 @@ export class CamperPose {
     this.legs(dt, s);
     this.body(s);
     this.arms(s);
+    this.balance(dt, s);
     if (this.lie > 0.01) this.crawl();
     this.face(dt, s);
   }
@@ -201,6 +204,33 @@ export class CamperPose {
     }
   }
 
+  // Hit by something light: they sway where it sent them, one foot goes after the weight, and
+  // the arms look for something to hold on to.
+  balance(dt, s) {
+    const x = this.leanX.update(0, dt);
+    const z = this.leanZ.update(0, dt);
+    const much = clamp01(Math.hypot(x, z) * 3.4);
+    if (much < 0.02) return;
+    const { b, t } = this;
+    b.root.rotation.x += x;
+    b.root.rotation.z += z;
+    b.chest.rotation.x += x * 0.9;
+    b.chest.rotation.z += z * 0.9;
+    b.head.rotation.x -= x * 1.5;
+    b.head.rotation.z -= z * 1.4;
+    const [near, far, k] = z < 0 ? ['L', 'R', 1] : ['R', 'L', -1];
+    b[`leg${near}`].rotation.x -= x * 1.7;
+    b[`leg${near}`].rotation.z += k * Math.abs(z) * 1.5;
+    b[`leg${far}`].rotation.x += x * 1.1;
+    b[`leg${far}2`].rotation.x += much * 0.35;
+    for (const [side, m] of [['L', 1], ['R', -1]]) {
+      if (s.carry || (side === 'R' && s.held)) continue;
+      b[`arm${side}`].rotation.z = lerp(b[`arm${side}`].rotation.z, m * 1.35, much);
+      b[`arm${side}`].rotation.x += Math.sin(t * 17 + m) * 0.75 * much;
+      b[`arm${side}2`].rotation.x += Math.cos(t * 15 + m) * 0.3 * much;
+    }
+  }
+
   // On their knees, busy with something on the ground.
   work() {
     const { b, t, kneel } = this;
@@ -296,6 +326,13 @@ export class CamperPose {
 
   landed(speed) {
     this.squash.kick(Math.min(4, speed * 0.32));
+  }
+
+  // x, z: the way the blow went, as this body sees it.
+  staggered({ x, z, power }) {
+    const v = 2.6 + power * 1.8;
+    this.leanX.kick(z * v);
+    this.leanZ.kick(-x * v);
   }
 
   settle(dt) {

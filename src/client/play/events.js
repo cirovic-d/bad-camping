@@ -67,7 +67,8 @@ export const EVENTS = {
     g.sound.play(soundOf(d.type), { at: me(g, d) ? null : where });
     g.sound.play('bonk', { at: me(g, d) ? null : where, gain: 0.5 + d.v * 0.5 });
     g.bursts.dust(where.x, where.y, where.z, 5, { size: 0.2 });
-    if (me(g, d)) g.eye.shake(0.3 + d.v * 0.5);
+    g.crowd.stagger(d.p, d.dx, d.dz, d.v);
+    if (me(g, d)) g.eye.stagger(d.dx, d.dz, g.controls.yaw, d.v);
   },
   bed(g, d) {
     g.sound.play('cloth', { at: me(g, d) ? null : bodyOf(g, d.p) });

@@ -10,6 +10,8 @@ import { shove, tumble } from './players.js';
 import { makeNoise } from './noise.js';
 import { hitVendor } from './vendor.js';
 
+const round2 = (v) => Math.round(v * 100) / 100;
+
 // Loose things on the ground or in the air: items and carcasses. A thing has a Rapier body
 // only while it moves. Once it settles, the body is thrown away and the thing just lies there.
 
@@ -239,7 +241,8 @@ function hitPlayers(sim, t, speed, mass) {
     const from = [t.x - t.vx, t.z - t.vz];
     shove(sim, p, from[0], from[1], clamp(force * 0.35, 1.2, 6), force > 16 ? 2.5 : 0);
     if (force > 16) tumble(sim, p, 1.5, from[0], from[1], clamp(force * 0.2, 3, 8));
-    sim.event('bonk', { p: p.index, by: t.thrower?.index ?? -1, v: clamp(force / 40, 0.2, 1), type: t.stack?.type ?? t.animal });
+    const flat = Math.hypot(t.vx, t.vz) || 1;
+    sim.event('bonk', { p: p.index, by: t.thrower?.index ?? -1, v: clamp(force / 40, 0.2, 1), type: t.stack?.type ?? t.animal, dx: round2(t.vx / flat), dz: round2(t.vz / flat) });
     if (t.thrower && t.thrower !== p) sim.stat(t.thrower, 'friendsHitThrown', 1);
     bounceBack(t, 0.3);
     return;

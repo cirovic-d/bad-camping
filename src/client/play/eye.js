@@ -56,6 +56,17 @@ export class Eye {
     this.kickY.kick(side);
   }
 
+  // Hit by something that flew along dx, dz: the head goes with it and then finds its way back.
+  stagger(dx, dz, yaw, v) {
+    const side = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+    const ahead = -dx * Math.sin(yaw) - dz * Math.cos(yaw);
+    const power = 0.6 + v;
+    this.shake(0.25 + v * 0.4);
+    this.tilt.kick(-side * 1.9 * power);
+    this.kick(-ahead * 38 * power, -side * 26 * power);
+    this.dip.kick(-1.7 * power);
+  }
+
   landed(speed) {
     this.dip.kick(-Math.min(3.2, speed * 0.3));
   }

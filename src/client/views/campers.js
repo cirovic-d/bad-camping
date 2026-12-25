@@ -196,6 +196,15 @@ export class CampersView {
     if (this.list[i]) this.list[i].scared = 1;
   }
 
+  // Hit by something light that flew along dx, dz.
+  stagger(i, dx, dz, power) {
+    const view = this.list[i];
+    if (!view) return;
+    const [c, n] = [Math.cos(view.yaw + Math.PI), Math.sin(view.yaw + Math.PI)];
+    this.fright(i);
+    this.act(i, 'staggered', { x: dx * c - dz * n, z: dx * n + dz * c, power });
+  }
+
   act(i, name, value) {
     this.list[i]?.pose[name](value);
     this.list[i]?.belowPose?.[name](value);
