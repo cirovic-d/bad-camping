@@ -48,7 +48,8 @@ export class Host {
     if (client.player) return;
     if (msg.v !== PROTOCOL) return this.deny(client, 'version');
     const twin = this.clients.find((c) => c !== client && c.player?.id === msg.id);
-    if (twin) this.drop(twin); // the same person came back before the old line was noticed dead
+    if (twin?.local) msg.id += '-guest'; // a second window in the host's own browser
+    else if (twin) this.drop(twin); // the same person came back before the old line was noticed dead
     const known = this.sim.playerList.some((p) => p.id === msg.id);
     if (!known && this.sim.playerList.length >= MAX_PLAYERS) return this.deny(client, 'full');
     client.player = this.sim.join({ id: String(msg.id), name: cleanName(msg.name), look: msg.look ?? {} });

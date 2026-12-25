@@ -1,4 +1,4 @@
-import { WEAPONS, AMMO } from './weapons.js';
+import { WEAPONS, AMMO, BAYONET } from './weapons.js';
 
 // Everything for sale hangs or lies somewhere in the hut. Positions are in the hut's own
 // space: x to the right, z toward the door, y above the floor boards.
@@ -32,8 +32,11 @@ export const OPEN_FROM = 390; // 06:30
 export const OPEN_TO = 1200; // 20:00
 export const START_MONEY = 15;
 
-export function offerPrice(offer, sharp) {
+// What an offer costs somebody whose knife was sharpened `sharp` times. null: nothing to buy.
+export function offerPrice(id, sharp) {
+  const offer = OFFERS[id];
+  if (offer.kind === 'weapon') return WEAPONS[id].price;
   if (offer.kind === 'ammo') return AMMO[offer.ammo].price;
-  if (offer.kind === 'upgrade') return WEAPONS[offer.weapon].upgrade.price;
-  return sharp;
+  if (offer.kind === 'sharpen') return BAYONET.sharpenPrice[sharp] ?? null;
+  return WEAPONS[offer.weapon].upgrade.price;
 }

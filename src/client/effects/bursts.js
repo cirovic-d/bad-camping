@@ -93,6 +93,28 @@ export class Bursts {
     this.p.add('chunk', { x: x + r(0.16), y: y + 0.08 + Math.random() * 0.2, z: z + r(0.16), vx: r(0.5), vy: r(0.3), vz: r(0.5), color: '#1f1c1c', size: 0.016, life: 0.6 + Math.random() * 0.5, flutter: 1.6, spin: 20, curve: 2 });
   }
 
+  goo(x, y, z, n, color = '#58d0b4') {
+    for (let i = 0; i < n; i++) this.p.add('glow', { x: x + r(0.1), y: y + r(0.08), z: z + r(0.1), vx: r(1.6), vy: 0.6 + Math.random() * 2, vz: r(1.6), color, bright: 1.2, size: 0.05 + Math.random() * 0.07, life: 0.6 + Math.random() * 0.5, fall: 9, spin: r(8) });
+  }
+
+  // A thread of cold light.
+  wisp(x, y, z, power = 0.6) {
+    this.p.add('glow', { x: x + r(0.5), y: y + r(0.7), z: z + r(0.7), vx: r(power), vy: 0.3 + Math.random() * power, vz: r(power), color: '#8ff0e0', bright: 1.5, size: 0.03 + Math.random() * 0.04, stretch: 2, life: 0.7 + Math.random() * 0.7, drag: 1.4, flutter: 0.4 });
+  }
+
+  // Earth thrown up from below.
+  soil(x, y, z, n, power = 1, spread = 0.6) {
+    for (let i = 0; i < n; i++) this.p.add('chunk', { x: x + r(spread), y: y + 0.05, z: z + r(spread), vx: r(2) * power, vy: (2 + Math.random() * 3) * power, vz: r(2) * power, color: pick(['#5a4433', '#6b523c', '#4a382b', '#7d8f4a']), size: 0.08 + Math.random() * 0.17, life: 1 + Math.random() * 1.3, fall: 13, spin: r(9), floor: true, curve: 2 });
+  }
+
+  // A circle of dust that runs outward along the ground.
+  ring(x, y, z, n, speed, color = '#b6a283') {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.283;
+      this.p.add('puff', { x: x + Math.cos(a) * 0.8, y, z: z + Math.sin(a) * 0.8, vx: Math.cos(a) * speed, vy: 0.5, vz: Math.sin(a) * speed, color, size: 0.42, grow: 0.8, life: 0.62, drag: 2.4, spin: r(3), curve: 1 });
+    }
+  }
+
   coins(x, y, z, n) {
     for (let i = 0; i < Math.min(12, n); i++) this.p.add('glow', { x: x + r(0.1), y, z: z + r(0.1), vx: r(0.8), vy: 1.4 + Math.random() * 1.2, vz: r(0.8), color: '#f0c04a', bright: 1.15, size: 0.045, stretch: 0.35, life: 0.5 + Math.random() * 0.3, fall: 8, spin: r(20) });
   }

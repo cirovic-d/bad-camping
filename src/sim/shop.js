@@ -1,5 +1,5 @@
-import { OFFERS, FLOOR } from '../data/shop.js';
-import { WEAPONS, AMMO, BAYONET } from '../data/weapons.js';
+import { OFFERS, FLOOR, offerPrice } from '../data/shop.js';
+import { WEAPONS, AMMO } from '../data/weapons.js';
 import { addToSlots, roomFor, makeStack } from './inventory.js';
 import { heldStack } from './players.js';
 import { hutToWorld, say, shopOpen } from './vendor.js';
@@ -12,19 +12,10 @@ export const offerPosition = (sim, id) => {
   return { ...hutToWorld(sim, o.x, o.z), y: sim.world.hut.y + FLOOR + o.y };
 };
 
-// What the price tag shows this player. null means there is nothing to buy.
-export function priceFor(p, id) {
-  const offer = OFFERS[id];
-  if (offer.kind === 'weapon') return WEAPONS[id].price;
-  if (offer.kind === 'ammo') return AMMO[offer.ammo].price;
-  if (offer.kind === 'sharpen') return BAYONET.sharpenPrice[p.sharp] ?? null;
-  return WEAPONS[offer.weapon].upgrade.price;
-}
-
 export function buy(sim, p, id) {
   const offer = OFFERS[id];
   if (!offer || !shopOpen(sim)) return false;
-  const price = priceFor(p, id);
+  const price = offerPrice(id, p.sharp);
   if (price === null) return refuseSale(sim, p, 'done');
   if (offer.kind === 'upgrade' && !upgradable(p, offer.weapon)) return refuseSale(sim, p, 'needGun');
   if (offer.kind === 'ammo' && p.ammo[offer.ammo] >= AMMO[offer.ammo].max) return refuseSale(sim, p, 'noRoom');
