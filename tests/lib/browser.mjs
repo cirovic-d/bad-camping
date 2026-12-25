@@ -80,3 +80,20 @@ export async function enter(page, blind = false) {
 
 // Presses the plank of the signpost that carries this name.
 export const plank = (page, id) => page.waitForFunction((id) => window.app.planks.list.some((p) => p.id === id && !p.off), id, { timeout: 30000 }).then(() => page.evaluate((id) => window.app.planks.onPress(id), id));
+
+// The first page opens a party, the others type its code, and everybody sets off.
+export async function meet(party) {
+  const [host, ...guests] = party;
+  await plank(host.page, 'host');
+  await host.page.waitForFunction(() => window.app.mode.session?.code, null, { timeout: 30000 });
+  const code = await host.page.evaluate(() => window.app.mode.session.code);
+  for (const g of guests) {
+    await plank(g.page, 'join');
+    await g.page.keyboard.type(code);
+    await g.page.keyboard.press('Enter');
+    await g.page.waitForFunction(() => window.app.mode.session?.client.index >= 1, null, { timeout: 30000 });
+  }
+  await plank(host.page, 'start');
+  await Promise.all(party.map((p) => p.page.waitForFunction(() => window.app.mode.game?.begun && window.app.mode.game.me, null, { timeout: 60000 })));
+  return code;
+}

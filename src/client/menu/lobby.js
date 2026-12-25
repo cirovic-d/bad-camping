@@ -176,14 +176,22 @@ export class Lobby {
     this.pack();
   }
 
+  // Goes into this slip if it is empty, or else into another empty one. A trip is never
+  // written over.
   async bringSave() {
+    const free = this.slots[this.slot] ? this.slots.indexOf(null) : this.slot;
+    if (free < 0) {
+      this.app.ui.slip(STR.errors.noSlot);
+      return;
+    }
     const save = await importSave();
     if (save === undefined || this.gone) return;
     if (!save) {
       this.app.ui.slip(STR.errors.badSave);
       return;
     }
-    await writeSlot(this.slot, save);
+    await writeSlot(free, save);
+    this.slot = free;
     await this.reread();
   }
 

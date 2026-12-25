@@ -2,7 +2,7 @@ import { ITEMS } from '../data/items.js';
 import { PLACES } from '../data/map.js';
 import { OFFERS, STORY_BOOK, VENDOR_SPOT } from '../data/shop.js';
 import { moveBetween, takeFrom, isBig } from './inventory.js';
-import { canAct, heldStack, updateMods } from './players.js';
+import { canAct, cleanName, heldStack, updateMods } from './players.js';
 import { pickUp, dropHeld, throwHeld } from './hands.js';
 import { putOnGrill, takeOffGrill, lightFire } from './fire.js';
 import { lieDown, leaveBed } from './sleep.js';
@@ -81,7 +81,7 @@ const COMMANDS = {
   wake: (sim, p) => leaveBed(sim, p),
   look: (sim, p, c) => {
     p.look = c.look;
-    if (typeof c.name === 'string') p.name = c.name.slice(0, 16);
+    if (typeof c.name === 'string') p.name = cleanName(c.name);
     sim.touch('players');
     return true;
   },

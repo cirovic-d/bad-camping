@@ -95,7 +95,10 @@ export class Session {
     this.clock = new TickClock(tick);
     this.stopPump = startWorkerPump(() => this.clock.pump());
     this.goodbye = () => this.leave();
+    this.hidden = () => document.hidden && this.host?.started && this.host.save();
     window.addEventListener('pagehide', this.goodbye);
+    // A closing page may not get another chance to write.
+    document.addEventListener('visibilitychange', this.hidden);
   }
 
   // Called for every drawn frame. Returns how far between two ticks the picture is.
@@ -126,6 +129,7 @@ export class Session {
     if (this.over) return;
     this.over = true;
     window.removeEventListener('pagehide', this.goodbye);
+    document.removeEventListener('visibilitychange', this.hidden);
     this.stopPump?.();
     if (this.host) {
       if (this.host.started) this.host.save();

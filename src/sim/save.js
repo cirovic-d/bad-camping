@@ -1,6 +1,6 @@
 import { SAVE_VERSION } from '../config.js';
 import { Sim } from './sim.js';
-import { createPlayer, die, maxHp } from './players.js';
+import { cleanName, createPlayer, die, maxHp } from './players.js';
 import { createAnimal } from './animals/index.js';
 import { returnLostLegends } from './legends.js';
 import { spawnItem } from './things.js';
@@ -80,7 +80,7 @@ export function restore(saved) {
 
 function restorePlayer(sim, data, index) {
   const p = createPlayer(sim, data.id, data.name, data.look, index);
-  Object.assign(p, pick(data, PLAYER));
+  Object.assign(p, pick(data, PLAYER), { name: cleanName(data.name) });
   [p.body.x, p.body.y, p.body.z] = data.at;
   p.online = false;
   sim.playerList.push(p);

@@ -19,8 +19,8 @@ export const LOOK_PARTS = { color: SKINS.length, outfit: OUTFITS.length, hat: HA
 
 const pick = (v, n) => (Number.isInteger(v) ? ((v % n) + n) % n : 0);
 
-export function cleanLook(look = {}) {
-  return Object.fromEntries(Object.entries(LOOK_PARTS).map(([k, n]) => [k, pick(look[k], n)]));
+export function cleanLook(look) {
+  return Object.fromEntries(Object.entries(LOOK_PARTS).map(([k, n]) => [k, pick(look?.[k], n)]));
 }
 
 export const randomLook = (random = Math.random) => Object.fromEntries(Object.entries(LOOK_PARTS).map(([k, n]) => [k, Math.floor(random() * n)]));

@@ -4,6 +4,7 @@ import { encodeSnapshot } from './snapshot.js';
 import { decodeInputs } from './inputs.js';
 import { Sim } from '../sim/sim.js';
 import { serialize, restore } from '../sim/save.js';
+import { cleanName } from '../sim/players.js';
 
 export const PROTOCOL = 1;
 const SILENCE = 12 * TICK_RATE; // ticks without a word before a guest counts as gone
@@ -163,4 +164,3 @@ export class Host {
   }
 }
 
-const cleanName = (name) => String(name ?? '').replace(/[<>&"]/g, '').trim().slice(0, 14) || 'Camper';

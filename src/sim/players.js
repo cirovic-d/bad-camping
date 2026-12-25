@@ -20,6 +20,9 @@ const MAX_QUEUE = 6;
 export const emptyInput = () => ({ seq: 0, mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0, view: 0, sel: KNIFE, selN: 0 });
 const emptyAmmo = () => Object.fromEntries(Object.keys(AMMO).map((k) => [k, 0]));
 
+// Names come from other people and from files, so nothing that could be read as HTML gets in.
+export const cleanName = (name) => String(name ?? '').replace(/[<>&"]/g, '').trim().slice(0, 14) || 'Camper';
+
 export function createPlayer(sim, id, name, look, index) {
   const spot = bedSide(sim, index);
   return {

@@ -1,4 +1,5 @@
-import { isSave } from '../sim/save.js';
+import { isSave, restore } from '../sim/save.js';
+import { loadPhysics } from '../sim/physics.js';
 
 // Three trips are kept in the browser's own database, and can be carried away as files.
 
@@ -56,16 +57,19 @@ export function importSave() {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.json,application/json';
-    input.onchange = async () => done(parseSave(await input.files[0]?.text()));
+    input.onchange = async () => done(await parseSave(await input.files[0]?.text()));
     input.oncancel = () => done(undefined);
     input.click();
   });
 }
 
-export function parseSave(text) {
+// A file from outside must prove that a trip can be made of it before it replaces anything.
+export async function parseSave(text) {
   try {
     const save = JSON.parse(text);
-    return isSave(save) ? save : null;
+    await loadPhysics();
+    restore(save);
+    return save;
   } catch {
     return null;
   }

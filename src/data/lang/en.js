@@ -101,7 +101,7 @@ export default {
     failed: 'The connection did not hold. Try again, or ask your friend to host once more.', noServer: 'The party line is not answering. Check your internet and try again.',
     hostLeft: 'The host packed up and left. Your things are safe in their save.', version: 'Your friend has a different version of the game. Reload the page, both of you.',
     webgl: 'This browser cannot draw the forest. Try a newer Chrome, Edge or Firefox with hardware acceleration on.',
-    broken: 'Something did not unpack. Reload the page to try again.', badSave: 'That file is not a trip from this game.',
+    broken: 'Something did not unpack. Reload the page to try again.', badSave: 'That file is not a trip from this game.', noSlot: 'All three trips are taken. Forget one of them first.',
     micDenied: 'The browser would not share your microphone. You can still hear everyone. Allow it next to the address bar, then try again in Settings.', ok: 'Right',
   },
   ending: {
