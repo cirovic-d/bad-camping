@@ -126,7 +126,9 @@ export class Camper extends Body {
     this.wayToBattle = null;
     this.eating = null;
     if (!this.fighter) {
-      this.fighter = new Fighter(this, { care: this.care });
+      // After every lost fight people know a creature's habits a little better.
+      const learned = 0.08 * (this.team.lost[this.sim.boss.type] ?? 0);
+      this.fighter = new Fighter(this, { care: Math.min(0.98, this.care + learned) });
       this.fighter.crew = this.team.campers.map((c) => c.fighter).filter(Boolean);
       for (const f of this.fighter.crew) f.crew = [...this.fighter.crew, this.fighter];
       this.fighter.startCounting();

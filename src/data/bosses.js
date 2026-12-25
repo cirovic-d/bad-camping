@@ -32,7 +32,7 @@ export const BOSSES = {
     spit: { delay: 0.7, speed: 17, damage: 14 },
   },
   deer: {
-    hp: 5800, radius: 1.15, phases: 2, speed: 4.2, openings: [1, 0.82, 0.68, 0.58],
+    hp: 5800, radius: 1.15, phases: 2, speed: 4.2, openings: [1, 0.91, 0.81, 0.72],
     spheres: [[1.7, -0.3, 0, 0.95, 'body'], [2.9, 1.15, 0, 0.5, 'head'], [2.25, 0.75, 0, 0.55, 'weak']],
     charge: { windup: 1.15, speed: 14.2, time: 2.5, damage: 42, stuck: 3.3, turn: 0.2 },
     sweep: { windup: 0.7, r: 3.9, damage: 22 },
@@ -51,6 +51,7 @@ export const BOSSES = {
     vomit: { windup: 1.4, r: 2.1, time: 7, dps: 5, lock: 0.5 },
   },
   owl: {
+    flies: true,
     hp: 4200, radius: 1.2, phases: 2, speed: 9, openings: [1, 0.78, 0.64, 0.53],
     spheres: [[1.2, 0, 0, 1.05, 'body'], [2.1, 0.25, 0, 0.75, 'head'], [2.15, 0.75, 0, 0.55, 'weak']],
     dive: { windup: 1.35, speed: 22, r: 2.1, damage: 32, grounded: 3.2, home: 0.5 },

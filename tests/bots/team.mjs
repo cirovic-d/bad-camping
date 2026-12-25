@@ -37,6 +37,7 @@ export class Team {
     this.sim = sim;
     this.human = human;
     this.campers = [];
+    this.greedy = false; // turns everything into money and has no ear for stories
     this.swept = {}; // place: day it was searched
     this.looked = new Map(); // point: tick somebody was there
     this.lost = {}; // creature: fights lost
@@ -109,7 +110,7 @@ export class Team {
   }
 
   wants(stack) {
-    return openRiddles(this.sim).some((r) => this.matches(r, stack) && this.have(r) < r.count);
+    return !this.greedy && openRiddles(this.sim).some((r) => this.matches(r, stack) && this.have(r) < r.count);
   }
 
   // Bait that already lies where it should.
@@ -122,6 +123,7 @@ export class Team {
 
   species() {
     const list = [];
+    if (this.greedy) return list;
     for (const r of openRiddles(this.sim)) if (this.have(r) < r.count) list.push(r.item === 'spoiled' ? 'boar' : RIDDLES[r.id].species);
     return list;
   }
@@ -132,6 +134,7 @@ export class Team {
     const def = ITEMS[stack.type];
     if (def.kind === 'weapon' && me.guns().filter(({ s }) => s.type === stack.type).length > 1) return 1; // a second one of the same
     if (def.keep) return 0;
+    if (this.greedy) return stack.n;
     if (stack.st === 'cooked') return this.extraFood(me, stack);
     for (const r of openRiddles(this.sim)) {
       if (!this.matches(r, stack)) continue;
@@ -182,6 +185,7 @@ export class Team {
 
   // Everything they are getting ready for: creatures whose bait is complete, and the last one.
   due() {
+    if (this.greedy) return [];
     const ids = openRiddles(this.sim).filter((r) => this.have(r) >= r.count).map((r) => r.id);
     if (this.sim.final.ready && this.sim.endings.first) ids.push('rade');
     return ids;
@@ -301,7 +305,7 @@ export class Team {
 
   // Something a story asked for, no matter how much of it there is already.
   asked(stack) {
-    return openRiddles(this.sim).some((r) => this.matches(r, stack));
+    return !this.greedy && openRiddles(this.sim).some((r) => this.matches(r, stack));
   }
 
   *layBait(me, riddle) {
@@ -339,6 +343,7 @@ export class Team {
 
   mayLay(me, r, t) {
     const [from, to] = SET_OUT[r.id];
+    if (this.greedy) return false;
     if (t < from || t > to || !this.ready(r.id) || !this.understood(r.id)) return false;
     const fits = (s) => isBait(r, s);
     if (this.have(r, fits) < r.count || countBait(this.sim, r) >= r.count) return false;

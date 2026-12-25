@@ -46,6 +46,7 @@ export function noteSound(boss, x, z, radius, kind, by) {
   const ear = boss.ears.get(by.index) ?? { v: 0, x, z };
   ear.v = Math.max(ear.v, radius);
   ear.x = x;
+  ear.y = by.body.y;
   ear.z = z;
   boss.ears.set(by.index, ear);
 }
@@ -71,12 +72,12 @@ export function loudest(sim, boss) {
   let best = null;
   for (const p of fighters(sim)) {
     const ear = boss.ears.get(p.index);
-    if (ear && ear.v > 5 && (!best || ear.v > best.v)) best = { v: ear.v, x: ear.x, z: ear.z, p };
+    if (ear && ear.v > 5 && (!best || ear.v > best.v)) best = { v: ear.v, x: ear.x, y: ear.y, z: ear.z, p };
   }
   if (best) return best;
   const p = pickTarget(sim, boss);
   // Silence. It guesses, and not very well.
-  return p ? { x: p.body.x + sim.rng.range(-3, 3), z: p.body.z + sim.rng.range(-3, 3), p } : null;
+  return p ? { x: p.body.x + sim.rng.range(-3, 3), y: p.body.y, z: p.body.z + sim.rng.range(-3, 3), p } : null;
 }
 
 function choose(sim, boss, def) {
@@ -95,8 +96,12 @@ function followSound(boss, aim) {
   const ear = aim.p && boss.ears.get(aim.p.index);
   if (!ear || ear.v <= 6) return;
   aim.x = ear.x;
+  aim.y = ear.y;
   aim.z = ear.z;
 }
+
+// The floor its target stands on. Up on the watchtower nobody is safe from something that flies.
+const floorOf = (sim, aim) => Math.max(aim.y ?? -99, sim.world.height(aim.x, aim.z));
 
 // Two huge eyes open in the dark, some way off, and look at what it heard.
 export function startEyes(sim, boss, def) {
@@ -154,7 +159,7 @@ export const ACTS = {
     if (k < def.dive.home) followSound(boss, aim);
     boss.x = start.x + (aim.x - start.x) * k;
     boss.z = start.z + (aim.z - start.z) * k;
-    boss.y = start.y + (sim.world.height(aim.x, aim.z) + 0.2 - start.y) * k * k;
+    boss.y = start.y + (floorOf(sim, aim) + 0.2 - start.y) * k * k;
     boss.yaw = yawTo(start.x, start.z, aim.x, aim.z);
     if (boss.t > 0) return;
     if (areaHit(sim, boss, boss.x, boss.z, def.dive.r, def.dive.damage, { knock: 8, lift: 6, limp: 1.4 })) {
@@ -195,7 +200,7 @@ export const ACTS = {
     faceTarget(boss, boss.aim.x, boss.aim.z, 6);
     if (boss.t > 0) return;
     const d = Math.max(4, Math.hypot(boss.aim.x - boss.x, boss.aim.z - boss.z));
-    const drop = (boss.y - sim.world.height(boss.aim.x, boss.aim.z)) / (d / def.darts.speed);
+    const drop = (boss.y - floorOf(sim, boss.aim)) / (d / def.darts.speed);
     fan(sim, boss, 'feather', def.darts.shots, 0.7, def.darts.speed, def.darts.damage, { g: 0, y: boss.y + 1, vy: -drop + 0.6, r: 0.4 });
     pause(boss, 'glide', 1.4);
   },

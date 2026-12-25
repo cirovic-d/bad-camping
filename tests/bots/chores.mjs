@@ -162,6 +162,7 @@ export function* cook(me, n = 4) {
   const spot = { x: PLACES.camp.x + 1.75, z: PLACES.camp.z + 1.75 };
   if (!(yield* me.walk(spot.x, spot.z, { near: 0.8 }))) return false;
   if (!sim.fire.lit) me.say({ c: 'use', on: 'fire' });
+  yield* clearGrill(me);
   const raw = () => me.slotOf((s) => isMeat(s) && s.st === 'raw');
   const mine = [];
   for (let k = 0; k < Math.min(n, 4) && raw() >= 0; k++) {
@@ -181,6 +182,15 @@ export function* cook(me, n = 4) {
     yield* me.wait(0.15);
   }
   return mine.length > 0;
+}
+
+// Takes off whatever somebody forgot there.
+function* clearGrill(me) {
+  for (const [i, piece] of me.sim.fire.grill.entries()) {
+    if (!piece || piece.stack.st === 'raw') continue;
+    me.say({ c: 'use', on: 'ungrill', a: i });
+    yield* me.wait(0.15);
+  }
 }
 
 export function* hang(me) {

@@ -36,10 +36,8 @@ export function loopback() {
 
 // Wraps a link so that packets arrive late, and fast ones sometimes not at all. A lost
 // reliable message comes later instead, as it would after being sent again.
-export function slowLink(link, { delay = 0, jitter = 0, loss = 0, random = Math.random, later = setTimeout } = {}) {
+export function slowLink(link, { delay = 0, jitter = 0, loss = 0, random = Math.random, later = setTimeout, now = () => performance.now() } = {}) {
   let lastArrival = 0;
-  let clock = 0;
-  const now = () => (globalThis.performance ? performance.now() : (clock += 1));
   const wrapped = {
     onMessage: null, onFast: null, onClose: null,
     get open() {

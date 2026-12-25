@@ -70,7 +70,7 @@ function comeOut(boss) {
   boss.yaw = yawTo(home.x, home.z, exit.x, exit.z);
 }
 
-const inReach = (sim, boss, p) => distTo(boss, p) < 80 && p.body.y - sim.world.height(p.body.x, p.body.z) < TOO_HIGH;
+const inReach = (sim, boss, p) => distTo(boss, p) < 80 && (BOSSES[boss.type].flies || p.body.y - sim.world.height(p.body.x, p.body.z) < TOO_HIGH);
 
 // It does not wait below a tower, nor for somebody who has nothing left to fight with.
 function leaveIfAlone(sim, boss) {
