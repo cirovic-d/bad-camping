@@ -32,7 +32,9 @@ float hazeAmount(vec3 from, vec3 dir, float dist) {
   float fall = uHaze.z;
   float slope = dir.y * fall;
   float thick = exp(-max(from.y - uHaze.w, 0.0) * fall);
-  float along = abs(slope) > 1e-4 ? (1.0 - exp(-clamp(slope * dist, -12.0, 12.0))) / slope : dist;
+  // Mist hangs between the trees, never right in front of the eye.
+  float far = max(dist - 9.0, 0.0);
+  float along = abs(slope) > 1e-4 ? (1.0 - exp(-clamp(slope * far, -12.0, 12.0))) / slope : far;
   return 1.0 - exp(-(uHaze.x * dist + uHaze.y * thick * max(along, 0.0)));
 }
 

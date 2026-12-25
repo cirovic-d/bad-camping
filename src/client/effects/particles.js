@@ -4,7 +4,7 @@ import { worldMaterial } from '../render/material.js';
 // All small flying bits. Each shape is one instanced mesh with a fixed number of places;
 // when they run out, the oldest bit gives up its place.
 
-const MAX = { puff: 260, chunk: 220, leaf: 260, glow: 420, shell: 40 };
+const MAX = { puff: 200, smoke: 160, chunk: 220, leaf: 260, glow: 420, shell: 40 };
 const tint = new Color();
 const m = new Matrix4();
 const p = new Vector3();
@@ -163,6 +163,7 @@ function colorOf(name) {
 
 const GEOMETRY = {
   puff: () => new IcosahedronGeometry(0.5, 1),
+  smoke: () => new IcosahedronGeometry(0.5, 1),
   chunk: () => new TetrahedronGeometry(0.62, 0),
   leaf: leafShape,
   glow: () => new OctahedronGeometry(0.5, 0),
@@ -180,5 +181,6 @@ function leafShape() {
 
 function material(shape) {
   if (shape === 'glow') return new MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+  if (shape === 'smoke') return worldMaterial({ plain: true, facets: true, own: true, smoke: true, see: 0.34 });
   return worldMaterial({ plain: true, facets: true, side: DoubleSide, own: true });
 }

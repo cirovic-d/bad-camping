@@ -80,7 +80,7 @@ export class Stage {
     shared.uHazeColor.value.copy(d.hazeC);
     shared.uHazeSun.value.copy(d.hazeS);
     shared.uHazeTop.value.lerpColors(d.horizonC, d.topC, 0.35);
-    shared.uHaze.value.set(d.hazeD, d.mist, 0.16, 3.2);
+    shared.uHaze.value.set(d.hazeD, d.mist, 0.2, 3.2);
     const { mood } = this.post;
     mood.uGrade.value.set(...d.grade);
     mood.uCool.value.copy(d.coolC);

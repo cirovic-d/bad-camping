@@ -78,7 +78,7 @@ export class Bursts {
   }
 
   smoke(x, y, z, color = '#8d8a88', size = 0.28) {
-    this.p.add('puff', { x: x + r(0.12), y, z: z + r(0.12), vx: r(0.12) + 0.12, vy: 0.55 + Math.random() * 0.4, vz: r(0.12) + 0.05, color, size, grow: 1.6, life: 2.2 + Math.random() * 1.3, spin: r(0.8), curve: 1 });
+    this.p.add('smoke', { x: x + r(0.12), y, z: z + r(0.12), vx: r(0.12) + 0.12, vy: 0.55 + Math.random() * 0.4, vz: r(0.12) + 0.05, color, size, grow: 2.4, life: 2.4 + Math.random() * 1.6, spin: r(0.8), curve: 1 });
   }
 
   spore(x, y, z) {

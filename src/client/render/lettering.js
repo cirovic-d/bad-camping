@@ -7,7 +7,9 @@ const ROW = 96; // pixels
 const WIDTH = 1024;
 
 export class Lettering {
-  constructor(words) {
+  // carved: cut into the wood, with light on the lower edge of every letter.
+  constructor(words, { carved = false } = {}) {
+    this.carved = carved;
     this.words = [...new Set(words)];
     this.canvas = document.createElement('canvas');
     this.canvas.width = WIDTH;
@@ -34,6 +36,11 @@ export class Lettering {
       g.font = `${size}px 'Camp Cut'`;
       const x = (i % 2) * (WIDTH / 2) + WIDTH / 4;
       const y = Math.floor(i / 2) * ROW + ROW / 2 + 4;
+      if (this.carved) {
+        g.fillStyle = '#f3e6cc';
+        g.fillText(word, x + 1.5, y + 3);
+        g.fillStyle = '#3a2c24';
+      }
       g.fillText(word, x, y);
     });
     this.texture.needsUpdate = true;

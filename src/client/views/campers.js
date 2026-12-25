@@ -1,5 +1,6 @@
 import { Group, Mesh, Quaternion, Vector3 } from 'three';
 import { camperRig } from '../../models/camper/index.js';
+import { cleanLook } from '../../models/camper/looks.js';
 import { itemGeometry } from '../../models/items/index.js';
 import { spawnRig, Loose } from '../../models/rig.js';
 import { ITEMS } from '../../data/items.js';
@@ -27,10 +28,11 @@ export class CampersView {
   // looks: from the shared state, by index. me: own index or -1.
   setLooks(players, me) {
     players.forEach((p, i) => {
-      const key = JSON.stringify(p.look) + (i === me ? 'me' : '');
+      const look = cleanLook(p.look);
+      const key = JSON.stringify(look) + (i === me ? 'me' : '');
       if (this.list[i]?.key === key) return;
       if (this.list[i]) this.remove(this.list[i]);
-      this.list[i] = this.make(p.look, i, key, i === me);
+      this.list[i] = this.make(look, i, key, i === me);
     });
     while (this.list.length > players.length) this.remove(this.list.pop());
   }
@@ -57,12 +59,24 @@ export class CampersView {
 
   // The full body only casts a shadow. A second one without head and arms is what one sees.
   splitOwn(view, look) {
-    view.rig.mesh.layers.set(SHADOW_LAYER);
-    view.held.layers.set(SHADOW_LAYER);
     view.below = spawnRig(camperRig(look), view.material);
     view.below.mesh.castShadow = false;
     view.belowPose = new CamperPose(view.below, view.i * 0.29 + 0.1);
     view.root.add(view.below.mesh);
+    this.dress(view);
+  }
+
+  dress(view) {
+    for (const mesh of [view.rig.mesh, view.held]) {
+      mesh.layers.set(SHADOW_LAYER);
+      if (this.wholeOwn) mesh.layers.enable(0);
+    }
+  }
+
+  // At the mirror one sees the whole own camper instead of the headless half.
+  showOwn(i, yes) {
+    this.wholeOwn = yes;
+    if (this.list[i]?.below) this.dress(this.list[i]);
   }
 
   remove(view) {
@@ -114,7 +128,7 @@ export class CampersView {
     bones.armR.scale.setScalar(0.0001);
     // Stands a little behind the eye, or the chest would fill the view.
     below.mesh.position.set(0, 0, -0.2 - Math.max(0, belowPose.crouch) * 0.12);
-    below.mesh.visible = s.state === 'up' && !s.asleep && !s.swim;
+    below.mesh.visible = s.state === 'up' && !s.asleep && !s.swim && !this.wholeOwn;
   }
 
   goLimp(dt, view, s) {

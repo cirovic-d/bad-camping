@@ -12,18 +12,27 @@ export class TickClock {
     this.now = now;
     this.next = now();
     this.busy = false;
+    this.resting = null; // a question: does time stand still now?
   }
 
   pump() {
     if (this.busy) return;
-    this.busy = true;
     const now = this.now();
-    if (now - this.next > STEP * MAX_CATCH_UP) this.next = now - STEP;
-    while (this.next <= now) {
-      this.next += STEP;
-      this.tick();
+    if (this.resting?.()) {
+      this.next = now + STEP;
+      return;
     }
-    this.busy = false;
+    this.busy = true;
+    if (now - this.next > STEP * MAX_CATCH_UP) this.next = now - STEP;
+    // One bad tick must not stop the clock for everybody.
+    try {
+      while (this.next <= now) {
+        this.next += STEP;
+        this.tick();
+      }
+    } finally {
+      this.busy = false;
+    }
   }
 
   // How far the moment lies between the last tick and the next one, from 0 to 1.

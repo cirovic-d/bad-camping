@@ -39,11 +39,24 @@ export function tent(m, { player = 0 } = {}) {
   m.color(trim, 0.06).at([0.62, 0.72, -0.62], [0, 0, -0.95], 1, () => m.sheet([[-0.16, 0.035, -0.14], [-0.15, 0.035, 0.15], [0.15, 0.035, 0.16], [0.16, 0.035, -0.13]]));
 }
 
+// Where things lie inside: columns, rows, width, depth and height of the floor.
+export const BOX_INSIDE = {
+  chest: { cols: 4, rows: 3, w: 0.84, d: 0.45, y: 0.13 },
+  cooler: { cols: 3, rows: 2, w: 0.68, d: 0.42, y: 0.15 },
+};
+
+// Four walls round a hollow, so that one can look in when the lid is up.
+function hollow(m, w, d, y, h, thick, options) {
+  for (const s of [-1, 1]) m.box([0, y, (s * (d - thick)) / 2], [w, h, thick], options).box([(s * (w - thick)) / 2, y, 0], [thick, h, d - thick * 2], options);
+}
+
 export function chest(m, { player = 0 } = {}) {
   m.color('wood', 0.09);
-  for (let i = 0; i < 3; i++) m.box([0, 0.075 + i * 0.13, 0], [0.98, 0.124, 0.58], { rough: 0.02, top: 'woodLight' });
+  for (let i = 0; i < 3; i++) hollow(m, 0.98, 0.58, 0.075 + i * 0.13, 0.124, 0.055, { rough: 0.02, top: 'woodLight' });
+  m.color('#5a4434', 0.1);
+  for (let i = 0; i < 4; i++) m.box([0, 0.06, -0.18 + i * 0.12], [0.88, 0.06, 0.115], { rough: 0.015 });
   m.color('metalDark', 0.06);
-  for (const x of [-0.36, 0.36]) m.box([x, 0.2, 0], [0.07, 0.41, 0.605], { rough: 0.01 });
+  for (const x of [-0.36, 0.36]) for (const s of [-1, 1]) m.box([x, 0.2, 0.288 * s], [0.07, 0.41, 0.03], { rough: 0.02 });
   m.color(TENT_COLORS[player].cloth, 0.05).box([0, 0.23, 0.292], [0.2, 0.13, 0.02]);
 }
 
@@ -56,8 +69,13 @@ export function chestLid(m, { player = 0 } = {}) {
 }
 
 export function cooler(m, { player = 0 } = {}) {
-  m.color(TENT_COLORS[player].cloth, 0.05).box([0, 0.2, 0], [0.82, 0.36, 0.54], { rough: 0.02, taper: 1.03 });
-  m.color('white', 0.04).box([0, 0.37, 0], [0.85, 0.05, 0.57], { rough: 0.01 });
+  m.color(TENT_COLORS[player].cloth, 0.05);
+  hollow(m, 0.83, 0.55, 0.18, 0.36, 0.05, { rough: 0.015 });
+  m.color('white', 0.04);
+  hollow(m, 0.85, 0.57, 0.37, 0.05, 0.065, { rough: 0.01 });
+  hollow(m, 0.74, 0.46, 0.2, 0.34, 0.02, { rough: 0.004 });
+  m.color('#dfeaf0', 0.05).box([0, 0.06, 0], [0.72, 0.08, 0.44], { rough: 0.01 });
+  for (let i = 0; i < 16; i++) m.color(i % 3 ? '#cfe2ea' : '#eaf4f7', 0.05).at([-0.31 + (i % 6) * 0.124 + m.r(0.02), 0.115, -0.16 + Math.floor(i / 6) * 0.15 + m.r(0.03)], [m.r(1.4), m.r(3), m.r(1.4)], 1, () => m.box([0, 0, 0], [0.055, 0.055, 0.055], { rough: 0.006 }));
   m.color('metal', 0.04).stick([[-0.44, 0.27, -0.15], [-0.49, 0.25, 0], [-0.44, 0.27, 0.15]], 0.016, 0.016, { sides: 5 }).stick([[0.44, 0.27, -0.15], [0.49, 0.25, 0], [0.44, 0.27, 0.15]], 0.016, 0.016, { sides: 5 });
   m.color('white', 0.03).box([0.0, 0.19, 0.272], [0.3, 0.14, 0.012], { rough: 0.02 });
   m.color('blue', 0.03);

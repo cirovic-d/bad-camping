@@ -114,7 +114,7 @@ export class CampLife {
     this.smokeT -= dt;
     if (this.smokeT > 0) return;
     this.smokeT = 0.085;
-    this.puff(state.far);
+    this.puff(state.far, state.calm);
   }
 
   licks() {
@@ -174,11 +174,12 @@ export class CampLife {
     h.mesh.rotation.z = Math.sin(this.t * 1.1 + h.y * 5) * 0.03 + Math.sin(h.t * 7) * 0.5 * Math.exp(-h.t * 1.6);
   }
 
-  puff(far) {
+  // calm: no smoke in front of the faces in the lobby.
+  puff(far, calm) {
     const { bursts, at, heat } = this;
     if (heat > 0.4) {
       if (Math.random() < 0.5) bursts.ember(at.x, at.y + 0.5, at.z);
-      if (Math.random() < 0.3) bursts.smoke(at.x, at.y + 1.15, at.z, '#77736f', 0.22);
+      if (!calm && Math.random() < 0.3) bursts.smoke(at.x, at.y + 1.15, at.z, '#77736f', 0.22);
     } else if (heat > 0.03 || Math.random() < 0.12) bursts.smoke(at.x, at.y + 0.3, at.z, '#6e6a68', 0.3);
     if (far > 25) return;
     this.grill?.forEach((g, i) => {

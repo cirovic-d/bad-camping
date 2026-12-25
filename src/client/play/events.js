@@ -112,7 +112,7 @@ export const EVENTS = {
   },
   moved: (g) => g.sound.play('move', { gain: 0.8 }),
   toot(g, d) {
-    g.sound.play(soundOfKind(d.s), { at: me(g, d) ? null : at(d) });
+    g.sound.play(d.s ?? 'thud', { at: me(g, d) ? null : at(d) });
     g.crowd.act(d.p, 'stabbed');
     if (me(g, d)) g.hands.threw();
   },
@@ -277,7 +277,6 @@ export const EVENTS = {
   },
   noSale(g, d) {
     g.ui.refuse(STR.act[d.why] ?? '');
-    g.sound.play('refuse');
   },
 };
 
@@ -299,8 +298,7 @@ function nearestTent(g) {
 }
 
 // Every item names the kind of noise it makes. See `sound` in data/items.js.
-const soundOf = (type) => soundOfKind(ITEMS[type]?.sound);
-const soundOfKind = (kind) => (kind ? `item_${kind}` : 'thud');
+const soundOf = (type) => ITEMS[type]?.sound ?? 'thud';
 // A story is told a sentence or two at a time, so that the subtitles keep pace.
 function sentences(text) {
   const out = [];

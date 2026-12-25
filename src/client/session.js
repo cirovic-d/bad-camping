@@ -111,6 +111,11 @@ export class Session {
     this.host.start();
   }
 
+  // Whoever is alone may stop the time to look at the signpost. With friends it runs on.
+  rest(yes) {
+    this.clock.resting = yes && this.host ? () => this.host.clients.length < 2 : null;
+  }
+
   end(reason) {
     if (this.over) return;
     this.leave();

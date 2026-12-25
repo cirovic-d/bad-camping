@@ -32,6 +32,8 @@ export class Gunfire {
     controls.pitch = Math.min(1.54, controls.pitch + stats.recoil * 0.0035);
     if (stats.recoil > 3) eye.shake(stats.recoil * 0.05);
     sound.play(`shot_${stack.type}`);
+    if (stats.bolt) sound.play('bolt', { delay: 0.42 });
+    if (stack.type !== 'shotgun') sound.play(stats.bolt ? 'shell_big' : 'shell', { delay: (stats.bolt ? 0.95 : 0.4) + Math.random() * 0.12, gain: 0.8 });
     // From the overlay's space into the world, so that streaks start at the barrel.
     hands.muzzle(point);
     const from = camera.localToWorld(point.clone().multiplyScalar(game.scoped ? 1.5 : 1));

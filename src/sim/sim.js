@@ -32,7 +32,7 @@ const START_AT = 7 * 60 + 30; // the van arrives at half past seven
 
 // The whole game without a screen. The host steps it 30 times a second.
 export class Sim {
-  constructor({ seed = 1, difficulty = 'normal', friendlyFire = true, mods = {}, empty = false } = {}) {
+  constructor({ seed = 1, difficulty = 'normal', friendlyFire = true, mods = {}, golden = false, empty = false } = {}) {
     this.seed = seed;
     this.rng = new Rng(seed);
     this.difficulty = difficulty;
@@ -72,7 +72,7 @@ export class Sim {
     this.legendAt = {};
     this.legendGone = {};
     this.final = newFinal();
-    this.golden = false;
+    this.golden = golden;
     this.endings = {};
     this.ending = null;
     this.paused = false;

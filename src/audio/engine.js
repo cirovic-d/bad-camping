@@ -1,4 +1,4 @@
-import { SOUNDS, FILES } from '../data/sounds.js';
+import { AWAY, FILES, SOUNDS } from '../data/sounds.js';
 import { Loop } from './loop.js';
 import { echoes, FOREST, CLOSE } from './echo.js';
 
@@ -6,6 +6,7 @@ import { echoes, FOREST, CLOSE } from './echo.js';
 // they are loud, come back from the trees. All sounds are listed in data/sounds.js.
 
 const MAX_VOICES = 44;
+const AT_ONCE = 20; // files fetched side by side
 const BUSES = ['effects', 'nature', 'music', 'voices', 'ui'];
 
 export class AudioEngine {
@@ -36,7 +37,7 @@ export class AudioEngine {
         onStep(++done / FILES.length);
       }
     };
-    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    await Promise.all(Array.from({ length: AT_ONCE }, worker));
   }
 
   // Browsers only allow sound after a click or a key.
@@ -132,6 +133,7 @@ export class AudioEngine {
     if (!ctx || ctx.state !== 'running' || this.voices >= MAX_VOICES) return null;
     const far = at ? Math.hypot(at.x - this.ear.x, at.y - this.ear.y, at.z - this.ear.z) : 0;
     if (far > def.far) return null;
+    if (def.away && far > AWAY) return this.play(def.away, { at, gain, rate, delay });
     const file = this.choose(name, def);
     const buffer = this.buffers.get(file);
     if (!buffer) return null;

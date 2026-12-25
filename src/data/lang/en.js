@@ -41,7 +41,7 @@ export default {
   act: {
     pick: 'pick up', carry: 'carry', harvest: 'cut', harvestNeedKnife: 'needs the knife', open: 'open', sleep: 'lie down', wake: 'get up', talk: 'talk',
     buy: 'buy', sharpen: 'sharpen', upgrade: 'fit to', needGun: 'needs the gun in your hands', done: 'already done', help: 'help up', revive: 'bring back',
-    grill: 'put on the grill', grillTake: 'take off', light: 'light the fire', trophy: 'hang up', mirror: 'change clothes', radio: 'turn the dial',
+    sell: 'sell', grill: 'put on the grill', grillTake: 'take off', light: 'light the fire', trophy: 'hang up', mirror: 'change clothes', radio: 'turn the dial',
     van: 'drive home', vanBlocked: 'the road is blocked', door: 'locked', lift: 'lift', page: 'pick up', noMoney: 'not enough money', noRoom: 'no room', tent: 'tent',
     swallowed: 'cut your way out', extinguished: 'dead ashes',
   },
@@ -100,7 +100,8 @@ export default {
     title: 'Hm.', wrongCode: 'No camp answers to that code. Check the letters with your friend.', full: 'That camp already has four people in it.',
     failed: 'The connection did not hold. Try again, or ask your friend to host once more.', noServer: 'The party line is not answering. Check your internet and try again.',
     hostLeft: 'The host packed up and left. Your things are safe in their save.', version: 'Your friend has a different version of the game. Reload the page, both of you.',
-    webgl: 'This browser cannot draw the forest. Try a newer Chrome, Edge or Firefox with hardware acceleration on.', badSave: 'That file is not a trip from this game.',
+    webgl: 'This browser cannot draw the forest. Try a newer Chrome, Edge or Firefox with hardware acceleration on.',
+    broken: 'Something did not unpack. Reload the page to try again.', badSave: 'That file is not a trip from this game.',
     micDenied: 'The browser would not share your microphone. You can still hear everyone. Allow it next to the address bar, then try again in Settings.', ok: 'Right',
   },
   ending: {
@@ -116,6 +117,6 @@ export default {
   },
   credits: {
     title: 'Credits', body: ['Bad Camping', 'Models, map and lettering were made in code for this game.', 'Every sound is a real recording that its author gave away for free.', 'The full list is in CREDITS.md.'],
-    fonts: 'Lettering cut from', code: 'Built with three.js, Rapier, PeerJS and Vite.',
+    recorded: 'Recorded by', fonts: 'Lettering cut from', code: 'Built with three.js, Rapier, PeerJS and Vite.',
   },
 };

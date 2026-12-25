@@ -27,7 +27,7 @@ export function worldMaterial(options = {}) {
 }
 
 function patch(material, options) {
-  const flags = ['wind', 'glow', 'leafy', 'own', 'ghost', 'dial'].filter((k) => options[k]);
+  const flags = ['wind', 'glow', 'leafy', 'own', 'ghost', 'dial', 'smoke'].filter((k) => options[k]);
   material.customProgramCacheKey = () => `world-${flags.join('-')}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared);
@@ -126,6 +126,10 @@ const FRAGMENT_LEAF = /* glsl */ `
   float rim = 1.0 - abs(dot(toEye, normalize(vNormal)));
   outgoingLight = vec3(0.45, 0.95, 0.88) * (0.35 + rim * 1.4);
 }
+#endif
+#ifdef IS_SMOKE
+// Smoke is mostly the colour of the air behind it.
+outgoingLight = mix(outgoingLight, hazeTint(normalize(vWorld - cameraPosition)) * (0.75 + diffuseColor.r * 0.6), 0.62);
 #endif
 `;
 

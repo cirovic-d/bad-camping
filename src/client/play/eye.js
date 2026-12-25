@@ -1,4 +1,4 @@
-import { Euler, Quaternion, Vector3 } from 'three';
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { raycastWorld } from '../../sim/world/raycast.js';
 import { clamp01, follow, followAngle, lerp, Spring } from '../anim/ease.js';
 
@@ -10,6 +10,8 @@ const v = new Vector3();
 const w = new Vector3();
 const q = new Quaternion();
 const e = new Euler(0, 0, 0, 'YXZ');
+const look = new Matrix4();
+const UP = new Vector3(0, 1, 0);
 const facing = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI);
 
 export class Eye {
@@ -32,7 +34,7 @@ export class Eye {
     this.scope = 0;
     this.sway = { x: 0, y: 0 };
     this.breath = 1;
-    this.lie = 0;
+    this.leaning = 0;
     this.orbit = { yaw: 0, d: 3.4 };
     this.feet = { x: 0, y: 0, z: 0 };
   }
@@ -174,6 +176,21 @@ export class Eye {
     camera.quaternion.slerp(q, leap ? 1 : 1 - Math.exp(-dt * 16));
     this.shudder(dt);
     this.setFov(dt, this.settings.fov);
+  }
+
+  // Bends over something and back again. to: { from, to, fov } or null.
+  lean(dt, to) {
+    if (to) this.leanTo = to;
+    this.leaning = follow(this.leaning, to ? 1 : 0, 7, dt);
+    if (this.leaning < 0.003 || !this.leanTo) return;
+    const k = this.leaning * this.leaning * (3 - 2 * this.leaning);
+    const { camera, leanTo } = this;
+    look.lookAt(leanTo.from, leanTo.to, UP);
+    q.setFromRotationMatrix(look);
+    camera.position.lerp(leanTo.from, k);
+    camera.quaternion.slerp(q, k);
+    camera.fov = lerp(this.fov, leanTo.fov, k);
+    camera.updateProjectionMatrix();
   }
 
   // Back behind the own eyes at once, after the world moved the player somewhere else.

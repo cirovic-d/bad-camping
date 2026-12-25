@@ -1,0 +1,565 @@
+/* What is on the screen while playing: white, small, drawn by hand. */
+
+.hud {
+  inset: 0;
+}
+
+.hud > * {
+  position: absolute;
+}
+
+.hud-clock {
+  right: 1.5em;
+  top: 1.2em;
+  text-align: right;
+  font-size: 1.05em;
+}
+
+.hud-clock .icon {
+  display: inline-block;
+  vertical-align: -0.28em;
+  margin-right: 0.3em;
+  width: 1.35em;
+  height: 1.35em;
+}
+
+.hud-clock b {
+  font-weight: normal;
+  font-size: 1.35em;
+}
+
+.hud-money {
+  right: 1.5em;
+  top: 4.2em;
+  font-size: 1.15em;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.hud-money .icon {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.hud-money.pop,
+.pop {
+  animation: pop 0.4s ease-out;
+}
+
+@keyframes pop {
+  30% {
+    transform: scale(1.28) rotate(-3deg);
+  }
+}
+
+.hud-health {
+  left: 1.5em;
+  bottom: 1.25em;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 1.55em;
+}
+
+.hud-health .hearts {
+  position: relative;
+  width: 1.45em;
+  height: 1.45em;
+}
+
+.hud-health svg {
+  position: absolute;
+  fill: currentColor;
+  stroke: rgb(38 30 34 / 62%);
+  stroke-width: 1.6;
+  paint-order: stroke fill;
+  overflow: visible;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hud-health .full {
+  color: #f4eddd;
+}
+
+.hud-health .empty {
+  color: rgb(38 30 34 / 55%);
+}
+
+.hud-health.low .full {
+  color: #e8553a;
+}
+
+.hud-health.low .hearts {
+  animation: beat 0.9s infinite;
+}
+
+@keyframes beat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.18);
+  }
+  26% {
+    transform: scale(1.1);
+  }
+}
+
+.hud-mic {
+  left: 1.6em;
+  bottom: 4.1em;
+  display: flex;
+  gap: 0.3em;
+  align-items: center;
+  font-size: 0.95em;
+  opacity: 0.85;
+}
+
+/* ---- pockets */
+
+.pockets {
+  left: 50%;
+  bottom: 0.7em;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 0.2em;
+}
+
+.slot {
+  position: relative;
+  width: 3.9em;
+  height: 3.9em;
+  transition: transform 0.12s;
+}
+
+.slot::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 6%;
+  bottom: 0.12em;
+  height: 0.24em;
+  background: var(--chalk);
+  opacity: 0.62;
+  clip-path: polygon(0 40%, 22% 8%, 55% 30%, 100% 0, 97% 72%, 60% 100%, 30% 74%, 3% 100%);
+  filter: drop-shadow(0 0 1px rgb(38 30 34 / 70%));
+}
+
+.slot:nth-child(2n)::after {
+  transform: scaleX(-1) rotate(1deg);
+}
+
+.slot img {
+  position: absolute;
+  inset: 0.15em 0.15em 0.45em;
+  width: calc(100% - 0.3em);
+  height: calc(100% - 0.6em);
+  object-fit: contain;
+  filter: drop-shadow(0 0.1em 0.12em rgb(28 20 22 / 45%));
+}
+
+.slot i {
+  position: absolute;
+  left: 0.3em;
+  top: 0;
+  font-style: normal;
+  font-size: 0.68em;
+  opacity: 0.75;
+}
+
+.slot em {
+  position: absolute;
+  right: 0.15em;
+  bottom: 0.35em;
+  font-style: normal;
+  font-size: 0.95em;
+  z-index: 1;
+}
+
+.slot.on {
+  transform: translateY(-0.55em) scale(1.12);
+}
+
+.slot.on::after {
+  background: var(--fire);
+  opacity: 1;
+  height: 0.34em;
+}
+
+.slot.off img {
+  opacity: 0.4;
+}
+
+.slot.spare {
+  width: 3em;
+  margin-left: 0.5em;
+}
+
+.pocket-name {
+  left: 50%;
+  bottom: 5.9em;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  transition: opacity 0.35s;
+}
+
+.pocket-name small {
+  display: block;
+  font-size: 0.78em;
+  opacity: 0.85;
+}
+
+.hud-ammo {
+  right: 1.6em;
+  bottom: 1.2em;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3em;
+}
+
+.hud-ammo b {
+  font-weight: normal;
+  font-size: 2.5em;
+  line-height: 0.85;
+}
+
+.hud-ammo span {
+  font-size: 1.15em;
+  opacity: 0.9;
+}
+
+.hud-ammo .icon {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.hud-ammo.none b {
+  color: #f08a6a;
+}
+
+/* ---- the middle of the screen */
+
+.aim {
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.aim .dot {
+  position: absolute;
+  left: -0.17em;
+  top: -0.17em;
+  width: 0.36em;
+  height: 0.34em;
+  background: var(--chalk);
+  clip-path: polygon(20% 0, 80% 8%, 100% 55%, 70% 100%, 15% 88%, 0 40%);
+  filter: drop-shadow(0 0 1px rgb(20 14 16 / 90%));
+  opacity: 0.85;
+}
+
+.aim svg {
+  position: absolute;
+  left: -2em;
+  top: -2em;
+  width: 4em;
+  height: 4em;
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 1px rgb(20 14 16 / 80%));
+}
+
+.aim svg.charge {
+  stroke: var(--fire);
+}
+
+.aim .hitmark {
+  opacity: 0;
+}
+
+.aim .hitmark.show {
+  animation: hitmark 0.22s ease-out;
+}
+
+@keyframes hitmark {
+  from {
+    opacity: 1;
+    transform: scale(0.7);
+  }
+}
+
+.aim .no {
+  position: absolute;
+  top: 1.5em;
+  left: -10em;
+  width: 20em;
+  text-align: center;
+  opacity: 0;
+}
+
+.aim .no.show {
+  animation: refuse 1.4s;
+}
+
+@keyframes refuse {
+  0% {
+    opacity: 1;
+    transform: translateX(-0.5em);
+  }
+  8% {
+    transform: translateX(0.5em);
+  }
+  16% {
+    transform: translateX(-0.35em);
+  }
+  24% {
+    transform: translateX(0.2em);
+  }
+  32% {
+    transform: none;
+  }
+  75% {
+    opacity: 1;
+  }
+}
+
+.find {
+  left: 0;
+  top: 0;
+  text-align: center;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.find > div {
+  transform: translate(-50%, -100%);
+}
+
+.find .name {
+  font-size: 1.12em;
+}
+
+.find .note,
+.find .act {
+  font-size: 0.86em;
+}
+
+.find .act {
+  margin-top: 0.25em;
+}
+
+.key {
+  display: inline-block;
+  padding: 0.05em 0.42em 0.1em;
+  margin-right: 0.3em;
+  color: var(--ink);
+  -webkit-text-stroke: 0;
+  background: var(--chalk);
+  clip-path: polygon(3% 10%, 50% 0, 97% 7%, 100% 55%, 96% 95%, 48% 100%, 4% 93%, 0 45%);
+  letter-spacing: 0;
+}
+
+.words,
+.tags {
+  inset: 0;
+}
+
+.words span,
+.tags > div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.words .hurt {
+  font-size: 1.15em;
+}
+.words .crit {
+  font-size: 1.75em;
+  color: #ffc24a;
+}
+.words .money {
+  font-size: 1.4em;
+  color: #ffd777;
+}
+.words .got {
+  font-size: 0.98em;
+}
+
+.tags > div {
+  text-align: center;
+  font-size: 0.92em;
+}
+
+.tags .inner {
+  transform: translate(-50%, -100%);
+}
+
+.tags .inner .icon {
+  margin: 0 auto 0.1em;
+}
+
+.tags .down .icon {
+  color: #ff8a5c;
+  width: 1.9em;
+  height: 1.9em;
+  animation: beat 1s infinite;
+}
+
+/* ---- words from the game */
+
+.big {
+  left: 0;
+  right: 0;
+  top: 17%;
+  text-align: center;
+  font-size: 4.2em;
+  opacity: 0;
+}
+
+.big.show {
+  animation: big 4.2s ease-out;
+}
+
+@keyframes big {
+  0% {
+    opacity: 0;
+    transform: translateY(0.25em) rotate(-1.2deg);
+  }
+  12%,
+  70% {
+    opacity: 1;
+    transform: rotate(-1.2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-1.2deg);
+  }
+}
+
+.notes {
+  left: 1.6em;
+  top: 1.3em;
+  max-width: 24em;
+}
+
+.notes p {
+  margin: 0 0 0.35em;
+  transition: opacity 0.5s;
+  animation: slip 0.25s ease-out;
+}
+
+@keyframes slip {
+  from {
+    transform: translateX(-1.2em);
+    opacity: 0;
+  }
+}
+
+.subs {
+  left: 50%;
+  bottom: 8.2em;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 34em;
+  text-align: center;
+  font-family: var(--hand);
+  font-size: 1.42em;
+  line-height: 1.18;
+}
+
+.state {
+  left: 0;
+  right: 0;
+  top: 58%;
+  text-align: center;
+  font-size: 1.35em;
+}
+
+.state small {
+  display: block;
+  font-size: 0.74em;
+  opacity: 0.88;
+  margin-top: 0.25em;
+}
+
+.state b {
+  display: block;
+  font-weight: normal;
+  font-size: 2em;
+}
+
+.hints {
+  right: 1.6em;
+  bottom: 6em;
+  text-align: right;
+  font-size: 0.95em;
+}
+
+.hints p {
+  margin: 0.35em 0;
+  animation: slip 0.3s ease-out;
+}
+
+.hurts {
+  left: 50%;
+  top: 50%;
+}
+
+.hurts svg {
+  position: absolute;
+  left: -11em;
+  top: -11em;
+  width: 22em;
+  height: 22em;
+  fill: #d8432b;
+  opacity: 0;
+}
+
+.hurts svg.show {
+  animation: hurt 0.9s ease-out;
+}
+
+@keyframes hurt {
+  from {
+    opacity: 0.95;
+  }
+}
+
+.fps {
+  left: 50%;
+  top: 0.5em;
+  transform: translateX(-50%);
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.scope {
+  inset: 0;
+}
+
+.scope svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300vmax;
+  height: 300vmax;
+  margin: -150vmax 0 0 -150vmax;
+}
+
+.dim {
+  inset: 0;
+  background: rgb(18 14 22 / 34%);
+  transition: opacity 0.25s;
+}

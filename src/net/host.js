@@ -50,6 +50,13 @@ export class Host {
     const twin = this.clients.find((c) => c !== client && c.player?.id === msg.id);
     if (twin?.local) msg.id += '-guest'; // a second window in the host's own browser
     else if (twin) this.drop(twin); // the same person came back before the old line was noticed dead
+    client.hello = msg;
+    this.seat(client);
+    this.tellSeats();
+  }
+
+  seat(client) {
+    const msg = client.hello;
     const known = this.sim.playerList.some((p) => p.id === msg.id);
     if (!known && this.sim.playerList.length >= MAX_PLAYERS) return this.deny(client, 'full');
     client.player = this.sim.join({ id: String(msg.id), name: cleanName(msg.name), look: msg.look ?? {} });
@@ -59,6 +66,19 @@ export class Host {
     this.flush(client);
     client.link.send(JSON.stringify({ ...this.replicator.full(client.player), started: this.started, seats: this.seats() }));
     client.ready = true;
+  }
+
+  // Packs for another trip while everybody still sits in the lobby.
+  setup({ options = {}, save = null } = {}) {
+    if (this.started) return;
+    const there = this.clients.filter((c) => c.player);
+    for (const c of there) Object.assign(c, { player: null, ready: false, turn: 0, sentTick: 0 });
+    this.sim = save ? restore(save) : new Sim(options);
+    this.replicator = new Replicator(this.sim);
+    for (const c of there) {
+      c.heard = this.sim.tick;
+      this.seat(c);
+    }
     this.tellSeats();
   }
 

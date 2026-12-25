@@ -81,6 +81,7 @@ export class Client {
   }
 
   begin(msg) {
+    if (this.index >= 0) this.forget();
     this.index = msg.index;
     this.started = msg.started;
     this.seats = msg.seats;
@@ -91,6 +92,14 @@ export class Client {
     for (const key in msg.s) this.setState(key, msg.s[key]);
     this.lead = msg.t - this.clock;
     this.emit('ready', {});
+  }
+
+  // The host packed for another trip while everybody was still in the lobby.
+  forget() {
+    this.mirror = new Mirror();
+    this.waiting = [];
+    this.lastSnapshot = undefined;
+    this.world.tents.forEach((_, i) => this.world.setTent(i, false));
   }
 
   // Own pockets and money change at once. What happens in the world waits for its moment,

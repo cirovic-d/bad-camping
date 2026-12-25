@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Group, Vector3 } from 'three';
 import { gunStats } from '../../data/weapons.js';
 import { PLACES } from '../../data/map.js';
 import { BOSSES } from '../../data/bosses.js';
@@ -25,6 +25,7 @@ import { Steps } from './steps.js';
 import { Gunfire } from './gunfire.js';
 import { Talk } from './talk.js';
 import { Voices } from './voices.js';
+import { Ambience } from './ambience.js';
 import { EVENTS, onState } from './events.js';
 
 // The trip as one player sees it. Takes what the client knows and turns it into pictures,
@@ -43,7 +44,11 @@ export class Game {
     this.mirror = this.client.mirror;
     this.world = this.client.world;
     this.stage = land.stage;
-    const { scene, camera } = this.stage;
+    const { camera } = this.stage;
+    // Everything this trip adds to the world hangs in one place, and is gone with it.
+    const scene = new Group();
+    this.layer = scene;
+    this.stage.scene.add(scene);
     this.particles = new Particles(scene, this.world);
     this.bursts = new Bursts(this.particles, settings);
     this.tracers = new Tracers(scene);
@@ -65,6 +70,7 @@ export class Game {
     this.gunfire = new Gunfire(this);
     this.talk = new Talk(this);
     this.voices = new Voices(this);
+    this.ambience = new Ambience(this);
     this.feet = { x: 0, y: 0, z: 0 };
     this.watching = 0; // whom a dead player looks over the shoulder of
     this.nightEyes = false;
@@ -72,6 +78,8 @@ export class Game {
     this.wasYaw = 0;
     this.t = 0;
     this.sudden = true;
+    this.peek = null; // { from, to, fov }: the head leans over something
+    this.film = null; // takes the camera away: (dt, eye) => void
     session.gather = (out) => controls.gather(out);
     session.afterTick = (input) => this.tick(input);
     this.listen();
@@ -174,9 +182,15 @@ export class Game {
     this.updateLand(dt);
     this.hear(dt);
     this.ui.frame(dt, this);
-    this.land.render(dt, this.how === 'up' && !this.watchingFriend ? this.hands : null);
+    this.land.render(dt, this.overlay);
     this.controls.turned.x = this.controls.turned.y = 0;
     this.sudden = false;
+  }
+
+  // What is drawn on top of the world: the signpost, the own hands, or nothing.
+  get overlay() {
+    if (this.ui.planksUp) return this.ui.planks;
+    return this.how === 'up' && !this.watchingFriend && !this.film && this.eye.leaning < 0.35 ? this.hands : null;
   }
 
   // Where the camera is depends on what became of the player.
@@ -185,7 +199,10 @@ export class Game {
     const { body } = client.predictor;
     this.watchingFriend = false;
     if (this.film) return this.film(dt, eye);
-    if (how === 'up' || how === 'down') this.seeStanding(dt, body);
+    if (how === 'up' || how === 'down') {
+      this.seeStanding(dt, body);
+      eye.lean(dt, this.peek);
+    }
     else if (how === 'tumble' || (how === 'dead' && this.deadFor < 3.2)) eye.tumble(dt, this.me, this.campers.turnOf(this.index));
     else if (how === 'dead') this.seeFriend(dt);
     else if (how === 'bed') eye.bed(dt, this.world.tents[this.bedIn ?? this.index]);
@@ -233,6 +250,35 @@ export class Game {
     this.eye.own(dt, { feet: { x: at.x, y: at.y + BELLY_HEIGHT, z: at.z }, yaw: controls.yaw, pitch: controls.pitch, state: 'down', speed: 0, strafe: 0, aim: 0, ground: false });
     camera.rotation.z += Math.sin(this.t * 1.7) * 0.09;
     camera.rotation.x += Math.sin(this.t * 2.3) * 0.05;
+  }
+
+  // At the mirror the camera steps in front of the own camper.
+  lookAtSelf(yes) {
+    this.crowd.showOwn(this.index, yes);
+    if (!yes) {
+      this.peek = null;
+      return;
+    }
+    const { x, y, z } = this.feet;
+    const { yaw } = this.controls;
+    const right = { x: Math.cos(yaw), z: -Math.sin(yaw) };
+    const at = (ahead, side, up) => new Vector3(x - Math.sin(yaw) * ahead + right.x * side, y + up, z - Math.cos(yaw) * ahead + right.z * side);
+    this.peek = { from: at(2.15, 0.1, 1.45), to: at(0, 0.55, 1.15), fov: 50 };
+  }
+
+  // Takes everything this trip brought out of the world again.
+  end() {
+    this.ambience.end();
+    this.controls.handlers.clear();
+    this.controls.active = false;
+    this.controls.unlock();
+    this.stage.scene.remove(this.layer);
+    this.layer.traverse((o) => o.isInstancedMesh && o.dispose());
+    const { scenery } = this.land;
+    for (const name in scenery.lids) scenery.openLid(name, false);
+    Object.assign(this.stage.post.mood.uBlack, { value: 0 });
+    for (const k of ['uHurt', 'uBelly', 'uNightEyes', 'uPale']) this.stage.post.mood[k].value = 0;
+    this.sound.muffle(0);
   }
 
   lookAround() {
@@ -335,6 +381,7 @@ export class Game {
     const { sound, voice, how } = this;
     sound.listen(this.stage.camera, how === 'inside' ? BELLY_HEIGHT : 0);
     sound.muffle(how === 'inside' ? 0.8 : how === 'dead' ? 0.35 : this.mood.black * 0.5);
+    this.ambience.update(dt);
     voice.update((i, out) => this.campers.mouthOf(i, out));
     sound.update(dt);
   }
