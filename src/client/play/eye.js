@@ -5,7 +5,7 @@ import { clamp01, follow, followAngle, lerp, Spring } from '../anim/ease.js';
 // The camera. Standing on two feet it is the player's own head: it bobs, dips after a jump,
 // leans, is kicked by guns and shaken by anything large. After death it looks after friends.
 
-const HEIGHT = { stand: 1.58, crouch: 1.05, down: 0.45, swim: 1.18 };
+const HEIGHT = { stand: 1.58, crouch: 1.05, down: 0.45, swim: 1.54 };
 const v = new Vector3();
 const w = new Vector3();
 const q = new Quaternion();

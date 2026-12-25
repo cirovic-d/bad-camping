@@ -1,4 +1,5 @@
-import { Color, HalfFloatType, LinearFilter, Mesh, NearestFilter, OrthographicCamera, PlaneGeometry, RGBAFormat, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderTarget } from 'three';
+import { Color, DepthTexture, HalfFloatType, LinearFilter, Mesh, NearestFilter, OrthographicCamera, PlaneGeometry, RGBAFormat, Scene, ShaderMaterial, UnsignedIntType, Vector2, Vector3, WebGLRenderTarget } from 'three';
+import { Hollows } from './hollows.js';
 
 // Everything between the drawn world and the screen: soft bloom, a colour grade for the
 // hour, a vignette, and the few full-screen moods (hurt, asleep, swallowed, night eyes).
@@ -103,9 +104,9 @@ void main() {
   gl_FragColor = vec4(s + (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) / 160.0, 1.0);
 }`;
 
-const target = (w, h, options) => new WebGLRenderTarget(Math.max(1, w), Math.max(1, h), { format: RGBAFormat, type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false, ...options });
+export const target = (w, h, options) => new WebGLRenderTarget(Math.max(1, w), Math.max(1, h), { format: RGBAFormat, type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false, ...options });
 
-const pass = (fragmentShader, uniforms) => new ShaderMaterial({ vertexShader: FULL, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false });
+export const pass = (fragmentShader, uniforms) => new ShaderMaterial({ vertexShader: FULL, fragmentShader, uniforms, depthTest: false, depthWrite: false, toneMapped: false });
 
 export class Post {
   constructor(renderer) {
@@ -124,17 +125,22 @@ export class Post {
     });
     this.bloom = true;
     this.black = target(1, 1);
-    this.sizes = [];
+    this.hollows = new Hollows();
   }
 
   get mood() {
     return this.finish.uniforms;
   }
 
-  resize(width, height, { samples, bloom }) {
+  resize(width, height, { samples, bloom, hollows }) {
     this.dispose();
     this.bloom = bloom;
+    this.shaded = hollows;
     this.main = target(width, height, { samples, depthBuffer: true, magFilter: LinearFilter, minFilter: samples ? LinearFilter : NearestFilter });
+    if (hollows) {
+      this.main.depthTexture = new DepthTexture(width, height, UnsignedIntType);
+      this.hollows.resize(width, height);
+    }
     this.steps = [];
     this.sums = [];
     for (let i = 1; i <= LEVELS; i++) {
@@ -147,7 +153,9 @@ export class Post {
   }
 
   dispose() {
+    this.main?.depthTexture?.dispose();
     this.main?.dispose();
+    this.hollows.dispose();
     for (const t of [...(this.steps ?? []), ...(this.sums ?? [])]) t.dispose();
   }
 
@@ -162,12 +170,14 @@ export class Post {
     const { renderer, main, steps, sums } = this;
     renderer.setRenderTarget(main);
     renderer.render(scene, camera);
+    renderer.autoClear = false;
+    if (this.shaded) this.hollows.draw((material, to) => this.run(material, to), main, camera);
     if (overlay) {
-      renderer.autoClear = false;
+      renderer.setRenderTarget(main);
       renderer.clearDepth();
       renderer.render(overlay.scene, overlay.camera);
-      renderer.autoClear = true;
     }
+    renderer.autoClear = true;
     if (this.bloom) {
       let from = main;
       steps.forEach((to, i) => {

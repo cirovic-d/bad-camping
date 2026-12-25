@@ -44,7 +44,7 @@ export class AnimalsView {
       this.scene.add(spare.rig.mesh);
       return spare;
     }
-    const material = worldMaterial({ own: true, glow: true });
+    const material = worldMaterial({ own: true, glow: true, rim: true });
     const rig = spawnRig(animalRig(a.type, a.look), material);
     this.scene.add(rig.mesh);
     const limbs = Object.fromEntries(Object.entries(rig.rig.limbs).filter(([, l]) => !l.dead));

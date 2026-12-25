@@ -63,7 +63,7 @@ export class Stage {
     this.renderer.setSize(pw, ph, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.post.resize(pw, ph, { samples: this.quality.samples, bloom: this.quality.bloom });
+    this.post.resize(pw, ph, this.quality);
   }
 
   // Sets sun, sky light, haze and grade for a moment of the day.
@@ -81,6 +81,7 @@ export class Stage {
     shared.uHazeSun.value.copy(d.hazeS);
     shared.uHazeTop.value.lerpColors(d.horizonC, d.topC, 0.35);
     shared.uHaze.value.set(d.hazeD, d.mist, 0.2, 3.2);
+    shared.uRim.value = 0.3 + d.night * 0.75;
     const { mood } = this.post;
     mood.uGrade.value.set(...d.grade);
     mood.uCool.value.copy(d.coolC);

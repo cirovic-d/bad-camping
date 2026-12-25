@@ -123,7 +123,7 @@ class Carpet {
         .replace('#include <opaque_fragment>', `
           outgoingLight += diffuseColor.rgb * uSunColor * pow(max(dot(normalize(vWorld - cameraPosition), uSunDir), 0.0), 3.0) * uLeafLight * vTip;
           #include <opaque_fragment>`)
-        .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyHaze(gl_FragColor.rgb, vWorld);');
+        .replace('#include <fog_fragment>', 'gl_FragColor = vec4(applyHaze(gl_FragColor.rgb, vWorld), 0.0);');
     };
     return material;
   }

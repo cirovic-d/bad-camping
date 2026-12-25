@@ -40,7 +40,7 @@ export class FoeView {
   // Models are built once, the first time a creature comes.
   take(type) {
     if (!this.rigs.has(type)) {
-      const material = worldMaterial({ own: true, glow: true });
+      const material = worldMaterial({ own: true, glow: true, rim: true });
       const rig = spawnRig(creatureRig(type, type === 'rade' ? { bare: true } : null), material);
       rig.mesh.frustumCulled = false;
       this.rigs.set(type, { rig, material, loose: new Loose(rig, rig.rig.limbs) });

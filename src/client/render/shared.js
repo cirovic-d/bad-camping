@@ -1,4 +1,4 @@
-import { Color, Vector3, Vector4 } from 'three';
+import { Color, CustomBlending, OneMinusSrcAlphaFactor, SrcAlphaFactor, Vector3, Vector4, ZeroFactor } from 'three';
 
 // Uniforms that every material shares. Change a value here and the whole world follows.
 export const shared = {
@@ -13,6 +13,13 @@ export const shared = {
   uLeafLight: { value: 0.5 }, // light coming through leaves
   uWalkers: { value: Array.from({ length: 8 }, () => new Vector4(0, -999, 0, 0)) }, // x, y, z, radius of what bends grass
   uStrange: { value: 0.35 }, // pulse of the glowing growth
+  uRim: { value: 0.4 }, // light round the outline of living things
+};
+
+// For see-through surfaces. The alpha of the picture says how solid the thing at a point is, and
+// the soft shade in hollows (hollows.js) stays off everything that is not.
+export const clearBlend = {
+  transparent: true, blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
 };
 
 export const hazeChunk = /* glsl */ `

@@ -100,6 +100,8 @@ void main() {
   gl_FragColor = vec4(mix(c, hazeTint(vec3(dir.x, dir.y * 0.35, dir.z)), uMist), 1.0);
 }`;
 
+const UP = new Vector3(0, 1, 0);
+
 // Sky dome, sun, moon, stars, slow clouds and the mountains behind the valley.
 export class Sky {
   constructor(scene) {
@@ -172,11 +174,12 @@ export class Sky {
       for (let i = 0; i < mesh.count; i++) {
         const h = hash01(c, i, 5);
         const angle = h * 6.28 + time * 0.0016 * (0.6 + hash01(c, i, 6));
-        const r = 250 + hash01(c, i, 7) * 330;
-        const size = 13 + hash01(c, i, 8) * 17 + cover * 16;
-        this.v.set(Math.cos(angle) * r, 118 + hash01(c, i, 9) * 80 - cover * 26, Math.sin(angle) * r);
-        this.q.setFromAxisAngle(new Vector3(0, 1, 0), h * 20);
-        this.s.set(size * 1.5, size * (0.62 + cover * 0.2), size);
+        const r = 330 + hash01(c, i, 7) * 330;
+        const size = 20 + hash01(c, i, 8) * 26 + cover * 18;
+        this.v.set(Math.cos(angle) * r, r * (0.2 + hash01(c, i, 9) * 0.34) - cover * 20, Math.sin(angle) * r);
+        // Always shows its broad side.
+        this.q.setFromAxisAngle(UP, Math.atan2(-Math.cos(angle), -Math.sin(angle)) + (hash01(c, i, 4) - 0.5) * 0.7);
+        this.s.set(size * 1.25, size * (0.95 + cover * 0.1), size);
         mesh.setMatrixAt(i, this.m.compose(this.v, this.q, this.s));
       }
       mesh.instanceMatrix.needsUpdate = true;
@@ -184,15 +187,18 @@ export class Sky {
   }
 }
 
+// A heap of round lumps on a flat bottom, the highest one a little off the middle.
 function cloudShape(seed) {
   const m = new Mesher(seed);
   m.color('#ffffff', 0.02);
-  const n = 5 + (seed % 3);
+  const n = 6 + (seed % 3);
+  const peak = m.r(0.22);
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1) - 0.5;
-    const r = 0.62 * (1 - Math.abs(t) * 1.1) + 0.2;
-    m.blob([t * 2.5, r * 0.35 + m.r(0.08), m.r(0.28)], [r * 1.05, r * 0.85, r * 0.9], { detail: 1, lump: 0.1, squash: 0.62 });
+    const r = 0.16 + 0.42 * Math.max(0, 1 - Math.abs(t - peak) * 1.7);
+    m.blob([t * 2.6, r * 0.5, m.r(0.2)], [r * 1.2, r, r * 1.05], { detail: 1, lump: 0.09, squash: 0.5 });
   }
+  m.blob([peak * 2.6 + 0.16, 0.62, 0.05], [0.42, 0.4, 0.4], { detail: 1, lump: 0.09 });
   return m.build();
 }
 

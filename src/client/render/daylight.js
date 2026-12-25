@@ -8,14 +8,14 @@ import { clamp, lerp, smoothstep } from '../../sim/math.js';
 // top/horizon: the sky. grade: [exposure, saturation, contrast], cool: tint of the shadows,
 // warm: tint of the lights. night: 0 to 1, for stars, windows and lamps.
 const NIGHT = {
-  sun: ['#a9c2f2', 1.15], sky: ['#5a74a8', 1.05], ground: ['#343c50', 0.7], haze: ['#22324f', '#3b557c', 0.0062], mist: 0.01,
+  sun: ['#a9c2f2', 1.15], sky: ['#6480b6', 1.35], ground: ['#3b4560', 0.95], haze: ['#22324f', '#3b557c', 0.0062], mist: 0.01,
   top: '#101d3a', horizon: '#2c4369', grade: [1.18, 0.9, 1.03], cool: '#10203f', warm: '#dfe9ff', night: 1,
 };
 const HOURS = [
   { at: 0, ...NIGHT },
   { at: 285, ...NIGHT },
   {
-    at: 335, sun: ['#a9b4d8', 0.35], sky: ['#7382a8', 1.0], ground: ['#4a4450', 0.55], haze: ['#666e90', '#c08f8c', 0.0068], mist: 0.03,
+    at: 335, sun: ['#a9b4d8', 0.35], sky: ['#7e8db4', 1.3], ground: ['#55505e', 0.75], haze: ['#666e90', '#c08f8c', 0.0068], mist: 0.03,
     top: '#3d5380', horizon: '#c08a86', grade: [1.05, 0.95, 1.02], cool: '#1d2444', warm: '#ffe3d2', night: 0.6,
   },
   {
@@ -35,15 +35,15 @@ const HOURS = [
     top: '#5a97c9', horizon: '#dfe0cf', grade: [1.13, 1.12, 1.02], cool: '#23304c', warm: '#fff0d2', night: 0,
   },
   {
-    at: 1130, sun: ['#ffb364', 3.5], sky: ['#acb9da', 1.28], ground: ['#8f7062', 0.65], haze: ['#a9a6b8', '#ffc584', 0.0036], mist: 0.005,
+    at: 1130, sun: ['#ffb364', 3.5], sky: ['#b0bcdc', 1.42], ground: ['#957668', 0.8], haze: ['#a9a6b8', '#ffc584', 0.0036], mist: 0.005,
     top: '#5784bb', horizon: '#eac39a', grade: [1.08, 1.14, 1.04], cool: '#2a2850', warm: '#ffe4bd', night: 0.05,
   },
   {
-    at: 1178, sun: ['#ff8448', 2.2], sky: ['#9b95bd', 1.05], ground: ['#7e5a5a', 0.6], haze: ['#86738f', '#ff9a5e', 0.0044], mist: 0.009,
+    at: 1178, sun: ['#ff8448', 2.2], sky: ['#a7a0c8', 1.35], ground: ['#8a6464', 0.8], haze: ['#86738f', '#ff9a5e', 0.0044], mist: 0.009,
     top: '#45589a', horizon: '#e08f6c', grade: [1.02, 1.14, 1.05], cool: '#2a2250', warm: '#ffd6b0', night: 0.35,
   },
   {
-    at: 1212, sun: ['#b0708a', 0.25], sky: ['#6f78a6', 1.0], ground: ['#4a4050', 0.55], haze: ['#4a4c74', '#94667c', 0.0058], mist: 0.012,
+    at: 1212, sun: ['#b0708a', 0.25], sky: ['#7c85b5', 1.35], ground: ['#584c60', 0.8], haze: ['#4a4c74', '#94667c', 0.0058], mist: 0.012,
     top: '#232f58', horizon: '#80577a', grade: [1.08, 0.98, 1.04], cool: '#141a3a', warm: '#ffe0d8', night: 0.8,
   },
   { at: 1275, ...NIGHT },

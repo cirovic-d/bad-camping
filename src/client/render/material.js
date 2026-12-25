@@ -1,5 +1,5 @@
 import { MeshLambertMaterial } from 'three';
-import { shared, hazeChunk, windChunk } from './shared.js';
+import { shared, clearBlend, hazeChunk, windChunk } from './shared.js';
 
 // Every solid thing in the world uses one of these. They are ordinary Lambert materials with
 // vertex colours, plus our own haze, wind, glow and light through leaves.
@@ -7,15 +7,15 @@ import { shared, hazeChunk, windChunk } from './shared.js';
 const cache = new Map();
 
 // options: wind (needs aSway), glow (needs aGlow), leafy, soft (leaves melt away right before
-// the eye), facets (normals from the shape,
-// for anything that bends), see (opacity), flash (own uniform that whitens the surface).
+// the eye), facets (normals from the shape, for anything that bends), see (opacity), own (a
+// uniform of its own that whitens the surface), rim (a line of light round what is alive).
 export function worldMaterial(options = {}) {
   const key = JSON.stringify(options);
   if (!options.own && cache.has(key)) return cache.get(key);
   const material = new MeshLambertMaterial({ vertexColors: options.plain !== true, flatShading: !!options.facets });
   if (options.color) material.color.set(options.color);
   if (options.see !== undefined) {
-    material.transparent = true;
+    Object.assign(material, clearBlend);
     material.opacity = options.see;
     material.depthWrite = options.depthWrite ?? false;
   }
@@ -28,7 +28,7 @@ export function worldMaterial(options = {}) {
 }
 
 function patch(material, options) {
-  const flags = ['wind', 'glow', 'leafy', 'soft', 'own', 'ghost', 'dial', 'smoke'].filter((k) => options[k]);
+  const flags = ['wind', 'glow', 'leafy', 'soft', 'own', 'ghost', 'dial', 'smoke', 'rim'].filter((k) => options[k]);
   material.customProgramCacheKey = () => `world-${flags.join('-')}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared);
@@ -44,7 +44,7 @@ function patch(material, options) {
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${FRAGMENT_SOFT}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${FRAGMENT_GLOW}`)
       .replace('#include <opaque_fragment>', `${FRAGMENT_LEAF}\n#include <opaque_fragment>`)
-      .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyHaze(gl_FragColor.rgb, vWorld);');
+      .replace('#include <fog_fragment>', FRAGMENT_END);
   };
 }
 
@@ -107,6 +107,9 @@ uniform vec3 uSunColor;
 #ifdef IS_SOFT
 varying float vLeaf;
 #endif
+#ifdef IS_RIM
+uniform float uRim;
+#endif
 uniform float uStrange;
 ${hazeChunk}
 `;
@@ -115,8 +118,22 @@ const FRAGMENT_SOFT = /* glsl */ `
 #ifdef IS_SOFT
 if (vLeaf > 0.5) {
   float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-  if (grain > smoothstep(1.3, 3.2, distance(vWorld, cameraPosition))) discard;
+  if (grain > smoothstep(1.0, 2.5, distance(vWorld, cameraPosition))) discard;
 }
+#endif
+`;
+
+// The alpha of solid things tells hollows.js where not to put shade: on light, and on leaves
+// that are melting away.
+const FRAGMENT_END = /* glsl */ `
+gl_FragColor.rgb = applyHaze(gl_FragColor.rgb, vWorld);
+#ifdef OPAQUE
+#ifdef IS_GLOW
+gl_FragColor.a = 1.0 - min(vGlow, 1.0);
+#endif
+#ifdef IS_SOFT
+if (vLeaf > 0.5) gl_FragColor.a = smoothstep(1.8, 3.4, distance(vWorld, cameraPosition));
+#endif
 #endif
 `;
 
@@ -138,6 +155,13 @@ const FRAGMENT_LEAF = /* glsl */ `
   vec3 toEye = normalize(vWorld - cameraPosition);
   float through = pow(max(dot(toEye, uSunDir), 0.0), 3.0);
   outgoingLight += diffuseColor.rgb * uSunColor * through * uLeafLight;
+}
+#endif
+#ifdef IS_RIM
+{
+  // The sky draws the outline, so that nothing alive drowns in the dark.
+  float edge = 1.0 - max(dot(normal, normalize(vViewPosition)), 0.0);
+  outgoingLight += (uHazeColor * 0.6 + uHazeTop * 0.6) * pow(edge, 2.4) * uRim;
 }
 #endif
 #ifdef IS_GHOST

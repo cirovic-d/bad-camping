@@ -38,7 +38,7 @@ export class CampersView {
   }
 
   make(look, i, key, own) {
-    const material = worldMaterial({ own: true, glow: true });
+    const material = worldMaterial({ own: true, glow: true, rim: true });
     const root = new Group();
     const rig = spawnRig(camperRig(look), material);
     root.add(rig.mesh);
