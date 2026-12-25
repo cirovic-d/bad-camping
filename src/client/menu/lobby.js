@@ -144,8 +144,11 @@ export class Lobby {
   }
 
   do_back() {
-    if (this.editor) this.closeEditor();
-    else this.app.home();
+    this.app.home();
+  }
+
+  escape() {
+    if (this.app.ui.screen) this.app.ui.close();
   }
 
   do_start() {

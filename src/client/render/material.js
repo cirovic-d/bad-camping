@@ -6,7 +6,8 @@ import { shared, hazeChunk, windChunk } from './shared.js';
 
 const cache = new Map();
 
-// options: wind (needs aSway), glow (needs aGlow), leafy, facets (normals from the shape,
+// options: wind (needs aSway), glow (needs aGlow), leafy, soft (leaves melt away right before
+// the eye), facets (normals from the shape,
 // for anything that bends), see (opacity), flash (own uniform that whitens the surface).
 export function worldMaterial(options = {}) {
   const key = JSON.stringify(options);
@@ -27,7 +28,7 @@ export function worldMaterial(options = {}) {
 }
 
 function patch(material, options) {
-  const flags = ['wind', 'glow', 'leafy', 'own', 'ghost', 'dial', 'smoke'].filter((k) => options[k]);
+  const flags = ['wind', 'glow', 'leafy', 'soft', 'own', 'ghost', 'dial', 'smoke'].filter((k) => options[k]);
   material.customProgramCacheKey = () => `world-${flags.join('-')}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared);
@@ -40,6 +41,7 @@ function patch(material, options) {
       .replace('#include <fog_vertex>', WORLD_POSITION);
     shader.fragmentShader = defs + shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAGMENT_HEAD}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${FRAGMENT_SOFT}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${FRAGMENT_GLOW}`)
       .replace('#include <opaque_fragment>', `${FRAGMENT_LEAF}\n#include <opaque_fragment>`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyHaze(gl_FragColor.rgb, vWorld);');
@@ -56,11 +58,17 @@ varying float vGlow;
 attribute float aSway;
 ${windChunk}
 #endif
+#ifdef IS_SOFT
+varying float vLeaf;
+#endif
 `;
 
 const VERTEX_BODY = /* glsl */ `
 #ifdef IS_GLOW
 vGlow = aGlow;
+#endif
+#ifdef IS_SOFT
+vLeaf = aSway > 0.004 ? 1.0 : 0.0;
 #endif
 #ifdef IS_WIND
 #ifdef USE_INSTANCING
@@ -96,8 +104,20 @@ uniform float uDial;
 uniform float uLeafLight;
 uniform vec3 uSunColor;
 #endif
+#ifdef IS_SOFT
+varying float vLeaf;
+#endif
 uniform float uStrange;
 ${hazeChunk}
+`;
+
+const FRAGMENT_SOFT = /* glsl */ `
+#ifdef IS_SOFT
+if (vLeaf > 0.5) {
+  float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  if (grain > smoothstep(1.3, 3.2, distance(vWorld, cameraPosition))) discard;
+}
+#endif
 `;
 
 const FRAGMENT_GLOW = /* glsl */ `

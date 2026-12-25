@@ -27,6 +27,8 @@ export function leaveBed(sim, p) {
   const spot = bedSide(sim, p.bed ?? p.index);
   Object.assign(p.body, { x: spot.x, y: spot.y, z: spot.z });
   p.state = 'up';
+  p.yaw = spot.yaw;
+  p.warp = (p.warp ?? 0) + 1;
   sim.event('stand', { p: p.index });
 }
 

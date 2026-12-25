@@ -8,7 +8,7 @@ const cellOf = (v) => Math.max(0, Math.min(SIDE - 1, Math.floor((v + 220) / CELL
 // Draws thousands of still things that share a few shapes. Every few steps it works out
 // which of them are near enough and in front of the camera, and at which level of detail.
 //
-// kinds: [{ shapes: [near, middle, far], material, shadow }], things: [{ kind, x, y, z, yaw, s }]
+// kinds: [{ shapes: [near, middle, far], material, near (material of the first shape), shadow }], things: [{ kind, x, y, z, yaw, s }]
 export class ScatterView {
   constructor(scene, kinds, things) {
     this.kinds = kinds;
@@ -47,8 +47,8 @@ export class ScatterView {
       scene.add(mesh);
       return mesh;
     };
-    const levels = kind.shapes.map((g) => {
-      const mesh = make(g, kind.material, kind.max ?? 4000);
+    const levels = kind.shapes.map((g, i) => {
+      const mesh = make(g, (i === 0 && kind.near) || kind.material, kind.max ?? 4000);
       mesh.receiveShadow = kind.receive !== false;
       return mesh;
     });

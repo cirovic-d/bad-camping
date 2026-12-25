@@ -158,7 +158,6 @@ export class CampersView {
     view.wasLimp = false;
     view.rig.mesh.position.set(0, 0, 0);
     for (const bone of Object.values(view.rig.bones)) bone.quaternion.identity();
-    view.yaw = view.own ? view.yaw : view.yaw;
   }
 
   setHeld(view, s) {

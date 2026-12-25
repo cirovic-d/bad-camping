@@ -23,6 +23,7 @@ const GUN_REST = {
   pistol: { at: [0.15, -0.165, -0.5], turn: [0.02, 0.06, 0] }, uzi: { at: [0.155, -0.17, -0.47], turn: [0.02, 0.07, 0] }, shotgun: { at: [0.14, -0.17, -0.42], turn: [0.03, 0.07, 0] },
   rifle: { at: [0.14, -0.175, -0.42], turn: [0.03, 0.06, 0] }, sniper: { at: [0.15, -0.205, -0.42], turn: [0.03, 0.06, 0] },
 };
+const ROOM = 0.115; // how far a thing in hand may reach to any side
 const AIM_AHEAD = { pistol: -0.56, uzi: -0.5, shotgun: -0.44, rifle: -0.44, sniper: -0.4 };
 
 export class Hands {
@@ -99,7 +100,13 @@ export class Hands {
     this.kind = carrying ? 'carry' : !what ? 'none' : what.type === 'bayonet' ? 'knife' : WEAPONS[what.type] ? 'gun' : 'thing';
     if (this.kind === 'gun') this.buildGun(what);
     else if (this.type) this.item.add(this.mesh(itemGeometry(what.type, { st: what.st, up: what.up })));
-    if (this.kind === 'thing') this.shape = halfSize(this.type);
+    if (this.kind === 'thing') {
+      // Big things are drawn a little smaller, or a garden gnome would hide the forest.
+      const shape = halfSize(this.type);
+      const k = Math.min(1, ROOM / Math.max(shape[0], shape[1], shape[2] * 0.3));
+      this.shape = shape.map((n) => n * k);
+      this.item.children[0].scale.setScalar(k);
+    }
   }
 
   mesh(geometry) {
@@ -264,16 +271,18 @@ export class Hands {
     const chew = this.eat * (0.5 + 0.5 * Math.sin(this.t * 15));
     const heavy = clamp01((ITEMS[this.type].mass - 1) / 8);
     const flat = ITEMS[this.type].size === 'small'; // lies on the open palm
+    const across = flat && hz > hx * 2.2 ? 0.75 : 0; // long thin things, so that one sees more than their end
+    const tiny = flat ? Math.max(0, 0.04 - hy) * 0.8 : 0; // a ring would sink between the fingers
     const wide = Math.max(0, hx - 0.1);
     const x = 0.17 + wide * 0.4 + c * 0.03 - this.eat * 0.15;
-    const y = -0.13 - Math.max(0, hy - 0.08) * 0.7 - heavy * 0.03 + c * 0.1 - this.eat * (0.04 - chew * 0.03);
-    const z = -0.47 - wide * 0.5 - Math.max(0, hz - 0.15) * 0.3 + c * 0.16 - out * 0.3 + this.eat * 0.14;
-    this.item.position.set(x, y, z);
-    this.item.rotation.set(0.3 + c * 0.5 + this.eat * 0.6 - this.sprint * 0.2, -0.42 - c * 0.2 + this.eat * 0.5, c * 0.1);
+    const y = -0.145 - Math.max(0, hy - 0.08) * 0.7 - heavy * 0.03 + c * 0.1 - this.eat * (0.04 - chew * 0.03);
+    const z = -0.52 - wide * 0.5 - Math.max(0, hz - 0.15) * 0.3 + c * 0.16 - out * 0.3 + this.eat * 0.14;
+    this.item.position.set(x, y + tiny, z);
+    this.item.rotation.set(0.3 + c * 0.5 + this.eat * 0.6 - this.sprint * 0.2, -0.42 - across - c * 0.2 + this.eat * 0.5, c * 0.1);
     if (flat) {
       this.rightAt.set(x + 0.035, y - hy - 0.035, z + 0.1);
       this.rightTurn = [0.42 + c * 0.5, 0.22, -1.38];
-      this.curl.R = 0.42;
+      this.curl.R = hx > 0.07 ? 0.2 : 0.42;
     } else {
       this.rightAt.set(x + Math.min(0.17, hx * 0.8) + 0.025, y - hy * 0.55 - 0.01, z + 0.12);
       this.rightTurn = [0.35 + c * 0.55, 0.3, -0.6];
@@ -310,7 +319,8 @@ export class Hands {
   }
 
   restLeft(s, pump = Math.sin(this.phase) * 0.05 * this.sprint) {
-    this.leftAt.set(-0.28 + this.sprint * 0.02, -0.34 - pump + this.sprint * 0.07, -0.43);
+    // An idle hand stays out of the picture and only swings into it when running.
+    this.leftAt.set(-0.28 + this.sprint * 0.02, -0.43 - pump + this.sprint * 0.16, -0.43);
     this.leftTurn = [0.4, -0.25, 0.25];
     this.curl.L = 0.4 + this.sprint * 0.45;
   }

@@ -12,6 +12,7 @@ import { crown } from './crown.js';
 import { rotgut } from './rotgut.js';
 import { quiet } from './quiet.js';
 import { rade } from './rade.js';
+import { takeRoom } from './shape.js';
 
 // Only one creature is about at a time. Each has step, and optionally start, hurt, hears,
 // thing (something thrown at it) and phase.
@@ -40,7 +41,11 @@ export function startBoss(sim, type, spot) {
 
 export function stepBosses(sim) {
   const { boss } = sim;
-  if (!boss) return;
+  if (boss) stepBoss(sim, boss);
+  takeRoom(sim.world.beast, sim.boss);
+}
+
+function stepBoss(sim, boss) {
   boss.t -= DT;
   boss.clock += DT;
   stepShots(sim, boss);

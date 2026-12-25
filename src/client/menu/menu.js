@@ -66,6 +66,12 @@ export class Menu {
     this.front();
   }
 
+  escape() {
+    const { ui } = this.app;
+    if (ui.screen) ui.close();
+    else if (this.credits || this.line) this.front();
+  }
+
   back() {
     this.app.planks.show([{ id: 'back', word: STR.menu.back, x: POST.x, y: -0.368, long: 0.33, high: 0.074, yaw: -0.09, tilt: 0.02 }], { post: { x: POST.x, top: -0.29 } });
   }
@@ -96,7 +102,6 @@ export class Menu {
     });
     input.addEventListener('keydown', (e) => {
       if (e.code === 'Enter' && input.value.length === CODE_LENGTH) this.join(input.value);
-      if (e.code === 'Escape') this.front();
     });
     this.line = el('div.code-line', {}, letters, input);
     this.ask = el('div.ask.chalk', {}, STR.join.title, el('small', { text: STR.join.hint }));

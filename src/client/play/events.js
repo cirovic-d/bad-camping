@@ -255,8 +255,8 @@ export const EVENTS = {
     g.talk.say([intro, ...sentences(tellStory(riddle).text)], true);
     if (d.fresh) g.ui.journalGrew();
   },
-  hutOpens: (g) => g.sound.play('door_open', { at: g.world.door }),
-  hutShuts: (g) => g.sound.play('door_shut', { at: g.world.door }),
+  hutOpens: (g) => g.sound.play('door_open', { at: doorOf(g) }),
+  hutShuts: (g) => g.sound.play('door_shut', { at: doorOf(g) }),
   inspect: (g, d) => g.hut.inspect(d.id),
   sold(g, d) {
     g.hut.sold();
@@ -279,6 +279,8 @@ export const EVENTS = {
     g.ui.refuse(STR.act[d.why] ?? '');
   },
 };
+
+const doorOf = ({ world: { door } }) => ({ x: door.x, y: door.y0 + 1, z: door.z });
 
 function dawn(g) {
   g.curtain = 0;

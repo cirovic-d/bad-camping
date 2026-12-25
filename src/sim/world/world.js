@@ -49,6 +49,7 @@ export class World {
     this.props = [];
     this.tents = [];
     this.treeColliders = [];
+    this.beast = { on: false, x: 0, z: 0, r: 0, y0: 0, y1: 0 }; // the creature takes up room too
     this.addPlaces();
     this.addTents();
     this.addScatter();

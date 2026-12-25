@@ -77,7 +77,7 @@ export class MenuScene {
     this.frameIn(dt, camera, view);
     camera.updateMatrixWorld();
     const night = land.day?.night ?? 0;
-    this.camp.update(dt, { lit: view.fire > 0, evening: ease(0.2, 0.7, night), far: 8, stage: land.stage, calm: this.name === 'lobby' });
+    this.camp.update(dt, { lit: view.fire > 0, evening: ease(0.2, 0.7, night), far: 8, stage: land.stage, calm: this.name === 'lobby', soft: 1 - this.close * 0.72 });
     this.party.forEach((p, i) => this.sit(dt, i, p));
     this.wander(dt);
     this.animals.update(dt, this.mirror, camera.position);
@@ -95,8 +95,8 @@ export class MenuScene {
     const k = this.close * this.close * (3 - 2 * this.close);
     const long = Math.hypot(sx, sz);
     const [ax, az] = [-sx / long, -sz / long];
-    camera.position.lerp(from.set(x + sx + ax * 1.7 + az * 0.55, y + 1.32, z + sz + az * 1.7 - ax * 0.55), k);
-    at.lerp(from.set(x + sx - az * 0.42, y + 1.02, z + sz + ax * 0.42), k);
+    camera.position.lerp(from.set(x + sx + ax * 2.05 + az * 0.7, y + 1.3, z + sz + az * 2.05 - ax * 0.7), k);
+    at.lerp(from.set(x + sx - az * 0.62, y + 0.92, z + sz + ax * 0.62), k);
   }
 
   // Where somebody's name goes, or null.

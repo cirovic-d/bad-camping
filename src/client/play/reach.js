@@ -56,8 +56,9 @@ export class Reach {
     return list;
   }
 
-  // view: camera position and direction. feet: own body. Returns the find or null.
-  look(view, dir, feet) {
+  // view: camera position and direction. feet: own body. sel: the pocket in use, straight from
+  // the controls, because the host does not repeat it. Returns the find or null.
+  look(view, dir, feet, sel) {
     const { ray } = this;
     ray.x = view.x;
     ray.y = view.y;
@@ -73,8 +74,8 @@ export class Reach {
     const wall = raycastWorld(this.world, ray.x, ray.y, ray.z, ray.dx, ray.dy, ray.dz, FROG_HAND);
     this.sight = (wall.hit ? wall.t : FROG_HAND) + 0.4;
     const pockets = mirror.pockets;
-    this.held = pockets.sel < KNIFE ? pockets.slots[pockets.sel] : null;
-    this.knife = pockets.sel === KNIFE && !me.last.carry;
+    this.held = sel < KNIFE ? pockets.slots[sel] : null;
+    this.knife = sel === KNIFE && !me.last.carry;
     this.busy = me.last.carry > 0;
     if (!this.busy) this.lookAtThings(mirror);
     this.lookAtFriends(mirror);
@@ -173,12 +174,10 @@ export function describe(stack) {
 
 // What each fixed place offers right now. Nothing means it stays silent.
 const SPOTS = {
-  fire: (r, s, state) => (state.fire?.lit ? null : { title: STR.act.extinguished, act: 'light' }),
+  fire: (r, s, state) => (state.fire?.lit ? toGrill(r, state) : { title: STR.act.extinguished, act: 'light' }),
   grill(r, s, state) {
     const g = state.grill?.[s.id];
-    if (g) return { title: `${STR.items[g.type]}, ${STR.meatState[g.st]}`, act: 'grillTake' };
-    const raw = r.held && ITEMS[r.held.type].kind === 'meat' && r.held.st === 'raw';
-    return raw && state.fire?.lit && !r.busy ? { act: 'grill', title: STR.items[r.held.type] } : null;
+    return g ? { title: `${STR.items[g.type]}, ${STR.meatState[g.st]}`, act: 'grillTake' } : toGrill(r, state);
   },
   trophy(r, s, state) {
     const boss = r.held && ITEMS[r.held.type].kind === 'trophy' ? ITEMS[r.held.type].boss : null;
@@ -206,6 +205,10 @@ const SPOTS = {
   chest: (r, s, state) => (s.id < (state.players?.length ?? 0) ? { act: 'open', box: `chest${s.id}` } : null),
   cooler: (r, s, state) => (s.id < (state.players?.length ?? 0) ? { act: 'open', box: `cooler${s.id}` } : null),
 };
+
+// Raw meat in hand and a free place over the flames.
+const toGrill = ({ held, busy }, { fire, grill }) =>
+  (fire?.lit && !busy && held?.st === 'raw' && ITEMS[held.type].kind === 'meat' && !(grill?.length === 4 && grill.every(Boolean)) ? { act: 'grill', title: STR.items[held.type] } : null);
 
 const inShop = (state) => !!state.vendor?.open && !state.vendor.fighting;
 export const isNight = (minutes) => minutes % 1440 >= 1200 || minutes % 1440 < 360;

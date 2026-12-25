@@ -62,11 +62,12 @@ export function buildDecor(scene, world) {
     }
   }
   const windy = worldMaterial({ wind: true, leafy: true });
+  const soft = worldMaterial({ wind: true, leafy: true, soft: true });
   const still = worldMaterial({});
   const odd = worldMaterial({ glow: true });
   const oddWindy = worldMaterial({ glow: true, wind: true });
   const material = { fungus: odd, crystal: odd, tendrils: oddWindy, mushroomRed: still, mushroomBrown: still, leafPile: still, twigs: still, pebbles: still, lily: still };
-  const kinds = NAMES.map((name) => ({ shapes: [plantGeometry(name)], material: material[name] ?? windy, shadow: name.startsWith('bush') || name === 'fern', max: 1500 }));
+  const kinds = NAMES.map((name) => ({ shapes: [plantGeometry(name)], material: material[name] ?? windy, near: name.startsWith('bush') ? soft : null, shadow: name.startsWith('bush') || name === 'fern', max: 1500 }));
   return new ScatterView(scene, kinds, things);
 }
 

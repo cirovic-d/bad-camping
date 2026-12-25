@@ -15,6 +15,8 @@ const TAP = 0.22; // shorter than this, E on a carcass lifts it instead of cutti
 const ALL = 0.45; // held longer than this, G and E mean the whole stack
 const CHARGE = 0.95; // seconds to a full throw
 
+const since = (at) => (performance.now() - at) / 1000;
+
 export class Deeds {
   constructor(game) {
     this.game = game;
@@ -22,7 +24,7 @@ export class Deeds {
     this.wasSel = KNIFE;
     this.charge = -1; // seconds, or -1 when not throwing
     this.pressed = null; // what E was pressed on, and when
-    this.dropT = -1;
+    this.dropAt = 0;
     this.reloadFor = 1;
     this.listen(game.controls);
   }
@@ -32,7 +34,7 @@ export class Deeds {
     c.on('interactUp', () => this.release());
     c.on('alt', () => this.startThrow());
     c.on('altUp', () => this.finishThrow());
-    c.on('drop', () => (this.dropT = 0));
+    c.on('drop', () => (this.dropAt = performance.now()));
     c.on('dropUp', () => this.drop(false));
     c.on('fire', () => this.toot());
     c.on('lantern', () => this.act('lantern'));
@@ -89,7 +91,7 @@ export class Deeds {
     if (state === 'bed') return this.act('wake');
     if (state === 'down') return this.act('hold', { kind: 'self' });
     const on = game.reach.found;
-    this.pressed = { on, t: 0, done: false };
+    this.pressed = { on, at: performance.now(), done: false };
     if (on) USE[on.kind]?.(this, on);
     return undefined;
   }
@@ -104,10 +106,10 @@ export class Deeds {
     if (!this.playing) return;
     if (this.game.me?.last?.state === 'down') return this.act('unhold');
     if (!pressed?.on) return;
-    const { on, t } = pressed;
+    const { on, at } = pressed;
     if (on.act === 'harvest' || on.act === 'help' || on.act === 'revive') {
       this.act('unhold');
-      if (t < TAP && on.tap) this.act('pick', { id: on.id });
+      if (since(at) < TAP && on.tap) this.act('pick', { id: on.id });
     } else if (on.kind === 'counter' && !pressed.done) this.act('use', { on: 'counter', a: false });
     return undefined;
   }
@@ -137,8 +139,8 @@ export class Deeds {
   }
 
   drop(all) {
-    if (this.dropT < 0) return;
-    this.dropT = -1;
+    if (!this.dropAt) return;
+    this.dropAt = 0;
     this.act('drop', { all });
   }
 
@@ -157,14 +159,9 @@ export class Deeds {
 
   update(dt) {
     if (this.charge >= 0) this.charge += dt;
-    if (this.dropT >= 0) {
-      this.dropT += dt;
-      if (this.dropT > ALL) this.drop(true);
-    }
+    if (this.dropAt && since(this.dropAt) > ALL) this.drop(true);
     const { pressed } = this;
-    if (!pressed) return;
-    pressed.t += dt;
-    if (pressed.on?.kind === 'counter' && pressed.t > ALL && !pressed.done) {
+    if (pressed?.on?.kind === 'counter' && since(pressed.at) > ALL && !pressed.done) {
       pressed.done = true;
       this.act('use', { on: 'counter', a: true });
     }
@@ -239,7 +236,7 @@ const USE = {
   item: (d, on) => d.act('pick', { id: on.id }),
   carcass: (d, on) => (on.act === 'harvest' ? d.hold('harvest', on.id) : d.act('pick', { id: on.id })),
   friend: (d, on) => (on.act === 'lift' ? d.act('pick', { id: on.id }) : d.hold(on.act, on.id)),
-  fire: use('fire'),
+  fire: (d, on) => d.act('use', { on: on.act === 'grill' ? 'grill' : 'fire' }),
   grill: (d, on) => d.act('use', on.act === 'grillTake' ? { on: 'ungrill', a: on.id } : { on: 'grill' }),
   trophy: use('trophy'),
   mirror: (d) => d.game.open('look'),

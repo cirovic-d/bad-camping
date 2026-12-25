@@ -284,7 +284,7 @@ export class Game {
   lookAround() {
     const { camera } = this.stage;
     camera.getWorldDirection(dir);
-    this.found = this.controls.active && this.how === 'up' && !this.film ? this.reach.look(camera.position, dir, this.feet) : null;
+    this.found = this.controls.active && this.how === 'up' && !this.film ? this.reach.look(camera.position, dir, this.feet, this.controls.sel) : null;
   }
 
   updateHands(dt) {

@@ -80,7 +80,7 @@ export class Hud {
   update(dt, g) {
     const { me } = g;
     const { last } = me;
-    this.showClock(g.minutes);
+    this.showClock(g.minutes, g.state.time?.day ?? 1);
     this.set('money', g.state.money ?? 0, (n) => (this.money.children[1].textContent = Math.round(n)));
     this.showHealth(last, g.maxHp, g.how);
     this.showPockets(dt, g);
@@ -93,7 +93,7 @@ export class Hud {
     this.countFrames(dt);
   }
 
-  showClock(minutes) {
+  showClock(minutes, day) {
     const m = ((Math.floor(minutes / 5) * 5) % 1440 + 1440) % 1440;
     this.set('clock', m, () => {
       const two = (n) => String(n).padStart(2, '0');
@@ -101,12 +101,7 @@ export class Hud {
       const sun = m >= 360 && m < 1200;
       this.set('sun', sun, () => (this.clock.querySelector('span').innerHTML = icon(sun ? 'sun' : 'moon')));
     });
-    this.set('day', Math.floor(minutes / 1440), () => (this.clock.querySelector('.day').textContent = `${STR.hud.day} ${this.day ?? 1}`));
-  }
-
-  setDay(day) {
-    this.day = day;
-    this.was.day = undefined;
+    this.set('day', day, () => (this.clock.querySelector('.day').textContent = `${STR.hud.day} ${day}`));
   }
 
   showHealth(last, max, how) {
@@ -213,7 +208,7 @@ export class Hud {
     const alone = (g.state.players ?? []).filter((p) => p.online).length < 2;
     const key = (action) => keyCap(this.settings, action);
     if (last.state === 'down') {
-      const self = alone && last.revives > 0;
+      const self = alone && g.pockets.soloRevives > 0;
       return [self ? '' : STR.hud.downed, self ? fill(STR.hud.downedSolo, { key: key('interact') }) : STR.hud.rescue, String(last.timer)];
     }
     if (last.state === 'dead') {
@@ -221,12 +216,12 @@ export class Hud {
       return [g.friend ? `${STR.hud.spectating} ${g.state.players[g.friend.index]?.name}` : '', alone ? STR.hud.deadSolo : STR.hud.dead];
     }
     if (last.state === 'bed') return [STR.hud.inBed, alone ? '' : STR.hud.waitBed];
-    if (g.scoped && g.eye.breath > 0.98 && this.settings.hints.breath !== 9) return ['', fill(STR.hud.breath, { key: key('sprint') })];
+    if (g.scoped && g.eye.breath > 0.98 && this.acts.wants('breath')) return ['', fill(STR.hud.breath, { key: key('sprint') })];
     return null;
   }
 
   showMic(g) {
-    const { voice, settings } = this.game ?? g;
+    const { voice, settings } = g;
     const on = voice.state === 'on';
     const mode = !on || (g.state.players?.length ?? 1) < 2 ? '' : settings.muted ? 'mute' : voice.heard > 0.08 ? 'waves' : '';
     this.set('mic', mode, () => (this.mic.innerHTML = mode ? `${icon(mode === 'waves' ? 'mic' : 'mute')}${mode === 'waves' ? icon('waves') : ''}` : ''));

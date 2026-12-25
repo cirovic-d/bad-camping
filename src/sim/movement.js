@@ -137,6 +137,7 @@ function slide(body, world, mods) {
   const wantX = nx;
   const wantZ = nz;
   world.colliders.forNear(nx, nz, radius + 0.1, pushFromSolid);
+  if (world.beast.on) pushFromBeast(world.beast);
   world.colliders.forNear(nx, nz, radius + 0.1, pushFromSolid);
   keepSpeedAlongWalls(body, wantX, wantZ);
   body.x = clamp(nx, -194, 194);
@@ -150,6 +151,19 @@ function pushFromSolid(col) {
   if (!p.hit) return;
   nx += p.x;
   nz += p.z;
+}
+
+// Gently, a little every tick: it may have landed right on top of somebody, and a guest sees
+// it slightly later than the host.
+function pushFromBeast({ x, z, r, y0, y1 }) {
+  if (y1 <= feet + 0.2 || y0 >= feet + tall) return;
+  const dx = nx - x;
+  const dz = nz - z;
+  const d = Math.hypot(dx, dz);
+  const push = Math.min(0.2, r + radius - d);
+  if (push <= 0) return;
+  nx += d > 0.01 ? (dx / d) * push : push;
+  nz += d > 0.01 ? (dz / d) * push : 0;
 }
 
 // Removes the part of the velocity that ran into a wall.

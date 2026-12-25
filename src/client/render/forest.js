@@ -6,13 +6,14 @@ import { ScatterView } from './scatter.js';
 // All the trees of the map, straight from the rules' own list.
 export function buildForest(scene, trees) {
   const leafy = worldMaterial({ wind: true, leafy: true });
+  const soft = worldMaterial({ wind: true, leafy: true, soft: true });
   const bare = worldMaterial({});
   const odd = worldMaterial({ wind: true, glow: true });
   const kinds = [];
   TREE_KINDS.forEach((name, kind) => {
     const material = name === 'dead' ? bare : name === 'strange' ? odd : leafy;
     for (let v = 0; v < TREE_VARIANTS; v++) {
-      kinds.push({ shapes: [0, 1, 2].map((detail) => treeGeometry(kind, v, detail)), material, shadow: true });
+      kinds.push({ shapes: [0, 1, 2].map((detail) => treeGeometry(kind, v, detail)), material, near: material === leafy ? soft : null, shadow: true });
     }
   });
   const things = trees.map((t) => ({

@@ -1,6 +1,7 @@
 import { DT, SNAPSHOT_EVERY } from '../config.js';
 import { World } from '../sim/world/world.js';
 import { emptyInput } from '../sim/players.js';
+import { takeRoom } from '../sim/bosses/shape.js';
 import { decodeSnapshot } from './snapshot.js';
 import { encodeInputs } from './inputs.js';
 import { Mirror } from './mirror.js';
@@ -193,6 +194,7 @@ export class Client {
     this.sent.push(input);
     if (this.sent.length > 8) this.sent.shift();
     this.link.sendFast(encodeInputs(this.sent, this.loud));
+    takeRoom(this.world.beast, this.mirror.boss);
     this.predictor.step(input);
   }
 

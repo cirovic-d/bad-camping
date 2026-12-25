@@ -251,6 +251,7 @@
 }
 
 .settings > .paper {
+  position: relative;
   padding: 1.5em 2em 1.6em;
   height: min(33em, 74vh);
   display: flex;
@@ -259,8 +260,14 @@
 
 .settings .away {
   position: absolute;
-  right: 1.2em;
-  top: 1.2em;
+  right: 1em;
+  top: 1em;
+  z-index: 1;
+}
+
+.settings > .pin {
+  left: 88%;
+  top: 1.9em;
 }
 
 .tabs {
@@ -444,7 +451,7 @@
 }
 
 .looks {
-  right: 5vw;
+  right: 7vw;
   top: 50%;
   width: 24em;
   transform: translateY(-50%) rotate(1.1deg);

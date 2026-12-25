@@ -558,8 +558,17 @@
   margin: -150vmax 0 0 -150vmax;
 }
 
+/* Behind the signpost only the far side grows dark, or the wood would too. */
 .dim {
   inset: 0;
-  background: rgb(18 14 22 / 34%);
-  transition: opacity 0.25s;
+  background: rgb(18 14 22 / 38%);
+}
+
+.dim.pause {
+  background: linear-gradient(90deg, transparent 30%, rgb(18 14 22 / 52%) 62%);
+}
+
+.hud.quiet > :not(.subs, .big, .notes),
+.subs.hidden {
+  opacity: 0;
 }

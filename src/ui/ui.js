@@ -117,8 +117,9 @@ export class Ui {
     const top = this.screen?.name;
     this.dim ??= el('div.dim.gone');
     if (!this.dim.isConnected) this.root.prepend(this.dim);
-    this.dim.classList.toggle('gone', !this.game || !top || top === 'box' || top === 'look');
+    this.dim.className = !this.game || !top || top === 'box' || top === 'look' ? 'gone' : `dim ${top}`;
     this.hud.node.classList.toggle('quiet', !!top && top !== 'box');
+    this.hud.subs.classList.toggle('hidden', top === 'pause');
     this.planksUp = top === 'pause';
     if (this.game && !this.planksUp) this.planks.clear();
     else if (this.planksUp) this.showPause();
@@ -186,14 +187,15 @@ export class Ui {
     this.hints.update(dt, game);
     this.screen?.view.frame?.(dt);
     if (this.planksUp) this.planks.update(dt, game.stage, 0);
-    if (game.found?.act && game.controls.down.has('interact')) this.learn(game.found.act);
-    else this.learned = null;
+    const { down } = game.controls;
+    this.learn(game.scoped && down.has('sprint') ? 'breath' : down.has('interact') ? game.found?.act : null);
   }
 
+  // Counts one press, however long the key stays down.
   learn(act) {
     if (this.learned === act) return;
     this.learned = act;
-    this.hud.acts.did(act);
+    if (act) this.hud.acts.did(act);
   }
 
   note(text, seconds) {

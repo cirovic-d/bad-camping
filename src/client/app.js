@@ -54,6 +54,7 @@ export class App {
     window.addEventListener('beforeunload', (e) => {
       if (this.mode?.precious) e.preventDefault();
     });
+    window.addEventListener('keydown', (e) => e.code === 'Escape' && !e.repeat && !e.defaultPrevented && this.mode?.escape?.());
     window.addEventListener('hashchange', () => this.mode instanceof Menu && this.answerLink());
   }
 

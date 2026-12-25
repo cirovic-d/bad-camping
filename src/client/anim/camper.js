@@ -269,7 +269,6 @@ export class CamperPose {
     this.blink(s);
     b.mouth.scale.set(1 + this.mouth * 0.35 + this.wide * 0.15, 1 + this.mouth * 3.4 + this.wide * 1.2 + this.bite * Math.max(0, wave(this.t * 2.4)) * 2, 1);
     b.brows.position.y += this.wide * 0.035 + this.mouth * 0.012;
-    b.jawOpen = this.mouth;
   }
 
   blink(s) {

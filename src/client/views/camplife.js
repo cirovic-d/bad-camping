@@ -107,7 +107,7 @@ export class CampLife {
     this.evening = follow(this.evening, state.dark ? 0 : state.evening, 1.5, dt);
     this.licks();
     this.coals.material.userData.dial.value = this.heat * (1.3 + Math.sin(this.t * 7) * 0.2 + Math.sin(this.t * 13.7) * 0.15);
-    this.glow(state.stage);
+    this.glow(state.stage, state.soft ?? 1);
     this.cook(dt);
     for (const id in this.hung) this.swing(dt, this.hung[id]);
     if (state.far > 60) return;
@@ -133,11 +133,11 @@ export class CampLife {
     this.flames.instanceMatrix.needsUpdate = true;
   }
 
-  glow(stage) {
+  glow(stage, soft) {
     const { t, heat, at, evening } = this;
     if (heat > 0.05) {
       const flicker = 1 + Math.sin(t * 9.1) * 0.07 + Math.sin(t * 17.3 + 1) * 0.05 + Math.sin(t * 4.3) * 0.05;
-      stage.lights.ask(at.x + Math.sin(t * 6) * 0.05, at.y + 0.85, at.z, '#ff9444', heat * flicker * (7 + evening * 26), 11 + evening * 11, 3);
+      stage.lights.ask(at.x + Math.sin(t * 6) * 0.05, at.y + 0.85, at.z, '#ff9444', heat * flicker * soft * (7 + evening * 26), 11 + evening * 11, 3);
     }
     this.bulbMesh.material.color.copy(this.bulbColor.set('#8b7a5c').lerp(LIT, evening));
     if (evening < 0.1) return;

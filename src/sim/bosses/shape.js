@@ -3,6 +3,17 @@ import { BOSSES } from '../../data/bosses.js';
 const pool = Array.from({ length: 6 }, () => ({ x: 0, y: 0, z: 0, r: 0, part: '' }));
 const out = [];
 
+// Where nobody can stand while it is there. Used by the host and by every guest.
+export function takeRoom(beast, boss) {
+  beast.on = !!boss && !boss.hidden;
+  if (!beast.on) return;
+  beast.x = boss.x;
+  beast.z = boss.z;
+  beast.r = BOSSES[boss.type].radius * 0.85;
+  beast.y0 = boss.y;
+  beast.y1 = boss.y + 2.6;
+}
+
 // The creature's hit spheres in the world. Reuses its objects, so read them at once.
 export function bossSpheres(boss) {
   const { spheres } = BOSSES[boss.type];
