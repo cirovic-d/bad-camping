@@ -15,6 +15,25 @@ export function setAct(boss, act, seconds) {
   boss.acts++;
 }
 
+// A breather between two attacks. The more people there are, the shorter it gets.
+export function pause(boss, act, seconds) {
+  setAct(boss, act, seconds * boss.tempo);
+}
+
+// The moments when the weak spot can be reached.
+export function open(boss, act, seconds) {
+  boss.weak = true;
+  setAct(boss, act, seconds * boss.opening);
+}
+
+// One target for every two campers, so that nobody can count on being overlooked.
+export function pickTargets(sim, boss) {
+  const first = boss.target;
+  if (!first) return [];
+  const others = sim.rng.shuffle(fighters(sim).filter((p) => p !== first && distTo(boss, p) < 40));
+  return [first, ...others.slice(0, Math.ceil(boss.crowd / 2) - 1)];
+}
+
 // A warning before an attack. Its length depends on the difficulty.
 export function warn(sim, boss, act, seconds) {
   setAct(boss, act, sim.windup(seconds));
@@ -72,8 +91,41 @@ export function moveBoss(sim, boss, vx, vz) {
   return struck;
 }
 
+const FEELERS = [1.4, 2.8, 4.2]; // metres ahead that it looks at
+const BENDS = [0.45, 0.9, 1.35, 1.9];
+
+function clearAhead(sim, boss, yaw, far) {
+  by = boss.y;
+  br = boss.radius * 0.75;
+  for (const d of FEELERS) {
+    if (d > far) return true;
+    bx = boss.x + dirX(yaw) * d;
+    bz = boss.z + dirZ(yaw) * d;
+    struck = null;
+    sim.world.colliders.forNear(bx, bz, br + 0.2, meetSolid);
+    if (struck || borderRise(bx, bz) > 3) return false;
+  }
+  return true;
+}
+
+// Bends round trunks and walls instead of leaning on them, and keeps to the side it chose.
+function wayRound(sim, boss, x, z) {
+  const yaw = yawTo(boss.x, boss.z, x, z);
+  const far = Math.hypot(x - boss.x, z - boss.z);
+  if (clearAhead(sim, boss, yaw, far)) return yaw;
+  const side = boss.bend || 1;
+  for (const bend of BENDS) {
+    for (const s of [side, -side]) {
+      if (!clearAhead(sim, boss, yaw + bend * s, far)) continue;
+      boss.bend = s;
+      return yaw + bend * s;
+    }
+  }
+  return yaw;
+}
+
 export function walkTo(sim, boss, x, z, speed, turn = 2.6) {
-  faceTarget(boss, x, z, turn);
+  boss.yaw = turnToward(boss.yaw, wayRound(sim, boss, x, z), turn * DT);
   return moveBoss(sim, boss, dirX(boss.yaw) * speed, dirZ(boss.yaw) * speed);
 }
 

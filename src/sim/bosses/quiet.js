@@ -2,7 +2,7 @@ import { DT } from '../../config.js';
 import { clamp, dirX, dirZ, yawTo } from '../math.js';
 import { putOutFire } from '../fire.js';
 import { nearFire } from '../players.js';
-import { setAct, warn, pickTarget, faceTarget, areaHit, standBoss, distTo, fighters } from './moves.js';
+import { setAct, pause, open, warn, pickTarget, faceTarget, areaHit, standBoss, distTo, fighters } from './moves.js';
 import { fan } from './lucky.js';
 
 // The Quiet. It cannot see in its own darkness, so it listens: to running feet, to guns and
@@ -85,8 +85,17 @@ function choose(sim, boss, def) {
   const aim = loudest(sim, boss);
   if (!aim) return setAct(boss, 'glide', 1.5);
   boss.aim = aim;
-  if (boss.phase === 2 && boss.plan % 3 === 2) return warn(sim, boss, 'ruffle', def.darts.windup);
+  if ((boss.phase === 2 || boss.crowd > 1) && boss.plan % 3 === 2) return warn(sim, boss, 'ruffle', def.darts.windup);
   startEyes(sim, boss, def);
+}
+
+// It corrects its aim all the time, but only by what it hears. Whoever hushes in time and
+// takes three soft steps aside is not where it comes down.
+function followSound(boss, aim) {
+  const ear = aim.p && boss.ears.get(aim.p.index);
+  if (!ear || ear.v <= 6) return;
+  aim.x = ear.x;
+  aim.z = ear.z;
 }
 
 // Two huge eyes open in the dark, some way off, and look at what it heard.
@@ -129,14 +138,7 @@ export const ACTS = {
     const y = sim.world.height(perch.x, perch.z) + 6.5;
     boss.y = boss.start.y + (y - boss.start.y) * k;
     faceTarget(boss, aim.x, aim.z, 8);
-    // Until the last third it corrects its aim, but only by what it hears.
-    if (boss.t > boss.dur * 0.34 && aim.p) {
-      const ear = boss.ears.get(aim.p.index);
-      if (ear && ear.v > 6) {
-        aim.x = ear.x;
-        aim.z = ear.z;
-      }
-    }
+    followSound(boss, aim);
     if (boss.lure && !aim.lure) boss.aim = { x: boss.lure.x, z: boss.lure.z, lure: true };
     if (boss.t > 0) return;
     boss.start = { x: boss.x, y: boss.y, z: boss.z };
@@ -149,6 +151,7 @@ export const ACTS = {
   dive(sim, boss, def) {
     const k = clamp(1 - boss.t / boss.dur, 0, 1);
     const { aim, start } = boss;
+    if (k < def.dive.home) followSound(boss, aim);
     boss.x = start.x + (aim.x - start.x) * k;
     boss.z = start.z + (aim.z - start.z) * k;
     boss.y = start.y + (sim.world.height(aim.x, aim.z) + 0.2 - start.y) * k * k;
@@ -158,10 +161,9 @@ export const ACTS = {
       return setAct(boss, 'climb', 1.3);
     }
     boss.lure = null;
-    boss.weak = true;
     standBoss(sim, boss);
     sim.event('slam', { x: boss.x, y: boss.y, z: boss.z, type: boss.type });
-    setAct(boss, 'grounded', def.dive.grounded);
+    open(boss, 'grounded', def.dive.grounded);
   },
 
   // Beak in the ground, feathers everywhere, eyes wide open.
@@ -186,7 +188,7 @@ export const ACTS = {
     boss.y += 6.2 * DT;
     boss.x += dirX(boss.yaw) * 4 * DT;
     boss.z += dirZ(boss.yaw) * 4 * DT;
-    if (boss.t <= 0) setAct(boss, 'glide', boss.phase >= 2 ? 1.6 : 2.6);
+    if (boss.t <= 0) pause(boss, 'glide', boss.phase >= 2 ? 1.6 : 2.6);
   },
 
   ruffle(sim, boss, def) {
@@ -195,6 +197,6 @@ export const ACTS = {
     const d = Math.max(4, Math.hypot(boss.aim.x - boss.x, boss.aim.z - boss.z));
     const drop = (boss.y - sim.world.height(boss.aim.x, boss.aim.z)) / (d / def.darts.speed);
     fan(sim, boss, 'feather', def.darts.shots, 0.7, def.darts.speed, def.darts.damage, { g: 0, y: boss.y + 1, vy: -drop + 0.6, r: 0.4 });
-    setAct(boss, 'glide', 1.4);
+    pause(boss, 'glide', 1.4);
   },
 };

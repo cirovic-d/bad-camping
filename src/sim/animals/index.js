@@ -4,9 +4,11 @@ import { spawnCarcass } from '../things.js';
 import { makeNoise } from '../noise.js';
 import { stepPopulation } from './population.js';
 import { legendFalls } from '../legends.js';
+import { walkToward, awayFrom, distanceTo } from './steer.js';
 
 const THINK_EVERY = 6; // ticks
 const FAR = 105; // metres from every player at which an animal only idles
+const DREAD = 85; // metres that every animal, even a wolf, wants between itself and a creature
 
 export function createAnimal(sim, type, x, z, { herd = 0, index = 0, y = null, size = null } = {}) {
   const def = ANIMALS[type];
@@ -40,8 +42,10 @@ export function stepAnimals(sim) {
     }
     const brain = BRAINS[ANIMALS[a.type].brain];
     const { x, z } = a;
-    if (thinks && !a.gone) brain.think(sim, a);
-    brain.move(sim, a);
+    if (!runFromCreature(sim, a)) {
+      if (thinks && !a.gone) brain.think(sim, a);
+      brain.move(sim, a);
+    }
     if (a.x !== x || a.z !== z || a.lastState !== a.state) a.changed = sim.tick;
     a.lastState = a.state;
     a.trail[slot] = a.x;
@@ -49,6 +53,29 @@ export function stepAnimals(sim) {
     a.trail[slot + 2] = a.z;
   }
   if (sim.tick % 60 === 0) stepPopulation(sim);
+}
+
+// When something big is about, nobody hunts and nobody grazes.
+function runFromCreature(sim, a) {
+  const { boss } = sim;
+  if (!boss || a.gone || ANIMALS[a.type].active === 'legend' || a.type === 'owl' || a.type === 'bat' || distanceTo(a, boss.x, boss.z) > DREAD) {
+    if (a.dread) calmDown(a);
+    return false;
+  }
+  a.state = 'flee';
+  a.foe = null;
+  a.prey = null;
+  if (!(a.dread > sim.tick)) {
+    const to = awayFrom(sim, a, boss.x, boss.z, 30, 0.5);
+    Object.assign(a, { dread: sim.tick + 75, goalX: to.x, goalZ: to.z, t: 3 });
+  }
+  walkToward(sim, a, a.goalX, a.goalZ, sim.animalDef(a).run, 5, 22);
+  return true;
+}
+
+// Back to its own habits, wherever it ended up.
+function calmDown(a) {
+  Object.assign(a, { dread: 0, state: 'idle', t: 0.5, homeX: a.x, homeZ: a.z });
 }
 
 function playerWithin(sim, a, d) {

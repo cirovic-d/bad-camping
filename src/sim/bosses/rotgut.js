@@ -4,7 +4,7 @@ import { ITEMS } from '../../data/items.js';
 import { dirX, dirZ } from '../math.js';
 import { hurtPlayer } from '../players.js';
 import { removeThing } from '../things.js';
-import { setAct, warn, pickTarget, faceTarget, walkTo, arcHit, areaHit, standBoss, distTo, lead, shoot, aimShot, fighters } from './moves.js';
+import { setAct, pause, open, pickTargets, warn, pickTarget, faceTarget, walkTo, arcHit, areaHit, standBoss, distTo, lead, shoot, aimShot, fighters } from './moves.js';
 import { startCharge, runCharge } from './crown.js';
 
 // Rotgut. Slow, strong and always hungry.
@@ -30,7 +30,7 @@ function smellMeat(sim, boss, def) {
   let best = null;
   let bestD = def.eat.reach;
   for (const t of sim.things.values()) {
-    if (t.kind !== 'item' || t.holder || t.body || ITEMS[t.stack.type].kind !== 'meat') continue;
+    if (t.kind !== 'item' || t.holder || t.body || t === boss.sour || ITEMS[t.stack.type].kind !== 'meat') continue;
     const d = Math.hypot(t.x - boss.x, t.z - boss.z);
     if (d < bestD && Math.abs(t.y - boss.y) < 2.5) {
       best = t;
@@ -49,14 +49,13 @@ function choose(sim, boss, def) {
   const d = distTo(boss, boss.target);
   boss.plan++;
   if (boss.plan % 5 === 4) {
-    boss.weak = true;
     sim.event('roar', { x: boss.x, y: boss.y, z: boss.z });
-    return setAct(boss, 'roar', def.roar.time);
+    return open(boss, 'roar', def.roar.time);
   }
   if (boss.phase === 2 && boss.plan % 4 === 1) return warn(sim, boss, 'heave', def.vomit.windup);
   if (boss.phase === 2 && d > 6 && boss.plan % 4 === 3) return warn(sim, boss, 'snort', def.rush.windup);
   if (d < def.swipe.r) return startSwipe(sim, boss, def);
-  if (d > 7.5) {
+  if (d > 7.5 && boss.act !== 'rest') {
     const tree = treeBetween(sim, boss, boss.target);
     if (tree && boss.plan % 2) {
       boss.tree = tree;
@@ -65,7 +64,7 @@ function choose(sim, boss, def) {
     boss.weak = true; // both arms up, belly out
     return warn(sim, boss, 'lift', def.log.windup);
   }
-  setAct(boss, 'lumber', 1.6);
+  pause(boss, 'lumber', 1.6);
 }
 
 function startSwipe(sim, boss, def) {
@@ -84,6 +83,19 @@ function treeBetween(sim, boss, p) {
     if (reach < 9 && reach > 2 && reach < distTo(boss, p)) best = col;
   });
   return best;
+}
+
+// Where a log is going to land is settled while it is still over his head: at somebody's feet,
+// or where they are running to. He stops turning then, and that is the moment to turn off.
+function markFor(sim, boss, p, def) {
+  const flight = boss.t + distTo(boss, p) / def.log.speed;
+  return lead(p, flight, sim.rng.pick(def.log.leads));
+}
+
+function throwLog(sim, boss, to, def) {
+  const from = { x: boss.x + dirX(boss.yaw) * 1.2, y: boss.y + 3.3, z: boss.z + dirZ(boss.yaw) * 1.2 };
+  const v = aimShot(from, to.x, sim.world.height(to.x, to.z) + 0.6, to.z, def.log.speed, 9);
+  shoot(sim, boss, { k: 'log', ...from, ...v, r: def.log.r, damage: def.log.damage, knock: 9, limp: 1.3 });
 }
 
 const ACTS = {
@@ -105,18 +117,17 @@ const ACTS = {
     arcHit(sim, boss, def.swipe.r, def.swipe.damage, { knock: 9, half: 1.05 });
     sim.event('swing', { x: boss.x, y: boss.y, z: boss.z });
     if (--boss.swipes > 0) return warn(sim, boss, 'swipeup', def.swipe.windup * 0.7);
-    setAct(boss, 'rest', 1.5);
+    pause(boss, 'rest', 1.5);
   },
   lift(sim, boss, def) {
-    const p = boss.target;
-    if (p) faceTarget(boss, p.body.x, p.body.z, 2.8);
+    if (boss.t > boss.dur * def.log.lock) {
+      if (boss.target) faceTarget(boss, boss.target.body.x, boss.target.body.z, 2.8);
+      boss.marks = null;
+    } else boss.marks ??= pickTargets(sim, boss).map((p) => markFor(sim, boss, p, def));
     if (boss.t > 0) return;
     boss.weak = false;
-    const from = { x: boss.x + dirX(boss.yaw) * 1.2, y: boss.y + 3.3, z: boss.z + dirZ(boss.yaw) * 1.2 };
-    const to = p ? lead(p, distTo(boss, p) / def.log.speed, 0.6) : { x: boss.x + dirX(boss.yaw) * 14, z: boss.z + dirZ(boss.yaw) * 14 };
-    const v = aimShot(from, to.x, sim.world.height(to.x, to.z) + 0.6, to.z, def.log.speed, 9);
-    shoot(sim, boss, { k: 'log', ...from, ...v, r: def.log.r, damage: def.log.damage, knock: 9, limp: 1.3 });
-    setAct(boss, 'rest', 1.4);
+    for (const mark of boss.marks ?? []) throwLog(sim, boss, mark, def);
+    pause(boss, 'rest', 1.4);
   },
   push(sim, boss, def) {
     const { tree } = boss;
@@ -126,7 +137,7 @@ const ACTS = {
     const yaw = p ? Math.atan2(tree.x - p.body.x, tree.z - p.body.z) : boss.yaw;
     sim.fellTree(tree.tree, yaw);
     sim.after(0.75, 'treeLands', { x: tree.x, z: tree.z, yaw, reach: def.topple.reach, width: def.topple.width, damage: def.topple.damage });
-    setAct(boss, 'rest', 1.7);
+    pause(boss, 'rest', 1.7);
   },
   roar(sim, boss, def) {
     if (boss.t <= 0) boss.decide(sim, boss, def);
@@ -134,6 +145,7 @@ const ACTS = {
   snack(sim, boss, def) {
     const t = boss.snack;
     if (!t || !sim.things.has(t.id) || t.holder || boss.t <= 0) {
+      if (boss.t <= 0) Object.assign(boss, { sour: t, full: 4 }); // out of reach, so it was never tasty
       boss.snack = null;
       return setAct(boss, 'lumber', 0.5);
     }
@@ -145,9 +157,8 @@ const ACTS = {
     if (t.stack.n <= 0) removeThing(sim, t);
     boss.snack = null;
     boss.full = def.eat.wait;
-    boss.weak = true;
     sim.event('munch', { x: boss.x, y: boss.y, z: boss.z });
-    setAct(boss, 'eat', cooked ? def.eat.cooked : def.eat.raw);
+    open(boss, 'eat', cooked ? def.eat.cooked : def.eat.raw);
   },
   eat(sim, boss, def) {
     if (boss.t <= 0) boss.decide(sim, boss, def);
@@ -164,7 +175,7 @@ const ACTS = {
       areaHit(sim, boss, boss.x, boss.z, 2, 8, { knock: 4 });
       sim.event('slam', { x: boss.x, y: boss.y, z: boss.z, type: boss.type });
     }
-    if (what) setAct(boss, 'rest', 1.8);
+    if (what) pause(boss, 'rest', 1.8);
   },
   heave(sim, boss, def) {
     if (boss.target) faceTarget(boss, boss.target.body.x, boss.target.body.z, 2);
@@ -176,7 +187,7 @@ const ACTS = {
       boss.zones.push(zone);
       sim.event('zone', { id: zone.id, x: zone.x, z: zone.z, r: zone.r, t: zone.t });
     }
-    setAct(boss, 'rest', 1.2);
+    pause(boss, 'rest', 1.2);
   },
   rest(sim, boss, def) {
     if (boss.target) faceTarget(boss, boss.target.body.x, boss.target.body.z, 1);

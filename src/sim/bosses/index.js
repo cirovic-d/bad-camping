@@ -1,6 +1,7 @@
 import { DT } from '../../config.js';
-import { BOSSES, WEAK_FACTOR } from '../../data/bosses.js';
+import { BOSSES, WEAK_FACTOR, HIDE, TEMPO, OPENING } from '../../data/bosses.js';
 import { DIFFICULTY, PLAYER_SCALE } from '../../data/difficulty.js';
+import { yawTo } from '../math.js';
 import { onlinePlayers, isUp } from '../players.js';
 import { returnBait } from '../bait.js';
 import { dropTrophy } from '../trophies.js';
@@ -29,7 +30,7 @@ export function startBoss(sim, type, spot) {
   const boss = {
     id: sim.newId(), type, x: spot.x, y: sim.world.height(spot.x, spot.z), z: spot.z, vx: 0, vz: 0, yaw: sim.rng.range(-3, 3),
     hp, maxHp: hp, radius: def.radius, phase: 1, act: 'intro', t: INTRO, dur: INTRO, acts: 0, weak: false, hidden: false, stance: 1,
-    target: null, home: { x: spot.x, z: spot.z }, alone: 0, shots: [], zones: [], minions: [], plan: 0, clock: 0, crew: new Map(), keepsDark: false,
+    target: null, home: { x: spot.x, z: spot.z }, alone: 0, shots: [], zones: [], minions: [], plan: 0, clock: 0, crew: new Map(), keepsDark: false, tempo: TEMPO[players], opening: OPENING[players], crowd: players, exit: spot.exit ?? null,
   };
   sim.boss = boss;
   sim.touch('boss');
@@ -54,7 +55,17 @@ function stepBoss(sim, boss) {
     if (boss.t <= 0) finish(sim, boss);
     return;
   }
+  if (boss.act === 'intro' && boss.exit) comeOut(boss);
   if (!leaveIfAlone(sim, boss)) KINDS[boss.type].step(sim, boss, BOSSES[boss.type]);
+}
+
+// Walks from the back of a narrow place into the open while it is being looked at.
+function comeOut(boss) {
+  const { home, exit } = boss;
+  const k = Math.min(1, 1 - boss.t / boss.dur);
+  boss.x = home.x + (exit.x - home.x) * k;
+  boss.z = home.z + (exit.z - home.z) * k;
+  boss.yaw = yawTo(home.x, home.z, exit.x, exit.z);
 }
 
 function leaveIfAlone(sim, boss) {
@@ -82,7 +93,8 @@ export function hurtBoss(sim, amount, info) {
   const { boss } = sim;
   if (!boss || boss.act === 'dying' || boss.act === 'intro' || boss.hidden) return;
   const weak = info.part === 'weak' && boss.weak;
-  let dealt = amount * (weak ? WEAK_FACTOR : 1);
+  const soft = info.part === 'inside' || info.how === 'thing';
+  let dealt = amount * (weak ? WEAK_FACTOR : soft ? 1 : HIDE);
   if (weak && teamHit(sim, boss, info.by)) dealt *= 1.25;
   dealt *= KINDS[boss.type].armour?.(boss, info) ?? 1;
   boss.hp -= dealt;

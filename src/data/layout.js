@@ -112,7 +112,8 @@ export const LAYOUT = {
   road: [{ p: 'roadblock', x: 0, z: 0, yaw: 0.12 }],
 };
 
-// Natural spots where bait can lie. y is the height of the surface above the ground.
+// Natural spots where bait can lie. y is the height of the surface above the ground. A creature
+// that comes for bait in a narrow place walks out to `exit` first.
 export const BAIT_SPOTS = {
   stump: { x: 0, z: 0, y: 0.92, r: 1.7 },
   circle: { x: 0, z: 0, y: 0.48, r: 1.5 },
@@ -122,7 +123,7 @@ export const BAIT_SPOTS = {
   boat: { x: 0, z: 0, y: 0.35, r: 1.9 },
   oak: { x: 0.9, z: 1.7, y: 0.1, r: 1.5 },
   ridge: { x: 0, z: 0, y: 0.42, r: 1.5 },
-  cave: { x: 0.6, z: -12.6, y: 0.34, r: 1.6 },
+  cave: { x: 0.6, z: -12.6, y: 0.34, r: 1.6, exit: { x: 0.2, z: 3.4 } },
   wreck: { x: 2.4, z: 1.2, y: 0.1, r: 1.6 },
   giant: { x: 5.6, z: 0.4, y: 0.1, r: 1.7 },
   tower: { x: 0.9, z: -0.9, y: 6.4, r: 1.6 },

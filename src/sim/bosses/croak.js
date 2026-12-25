@@ -5,7 +5,7 @@ import { ITEMS } from '../../data/items.js';
 import { dirX, dirZ, yawTo, angleDelta } from '../math.js';
 import { hurtPlayer, shove } from '../players.js';
 import { removeThing, thingMass } from '../things.js';
-import { setAct, warn, pickTarget, faceTarget, areaHit, startLeap, stepLeap, standBoss, distTo, lead, shoot, aimShot, firstOnLine, walkTo } from './moves.js';
+import { setAct, pause, open, warn, pickTarget, faceTarget, areaHit, startLeap, stepLeap, standBoss, distTo, lead, shoot, aimShot, firstOnLine, walkTo } from './moves.js';
 
 // Mother Croak. Tongue, belly, and a very bad temper about things thrown at her.
 
@@ -70,14 +70,16 @@ function choose(sim, boss, def) {
   if (!boss.target) return setAct(boss, 'sit', 1);
   const d = distTo(boss, boss.target);
   boss.plan++;
-  if (boss.guest) return setAct(boss, 'chew', 1.4);
-  if (boss.plan % 4 === 3) {
+  // With somebody in her belly she still has time for the others.
+  if (boss.guest && (boss.crowd < 2 || boss.plan % 2)) return setAct(boss, 'chew', 1.4);
+  if (boss.guest) return warn(sim, boss, 'crouch', def.leap.windup);
+  if (boss.plan % 5 === 3) {
     boss.sac = 0;
     boss.weak = true;
     return warn(sim, boss, 'swell', def.croak.windup);
   }
-  if (d > def.tongue.range * 0.85 || (d > 4.5 && boss.plan % 2 === 0)) return warn(sim, boss, 'crouch', def.leap.windup);
-  boss.licks = boss.phase === 2 ? 2 : 1;
+  if (d > def.tongue.range * 0.85 || (d > 4.5 && boss.plan % 5 !== 1)) return warn(sim, boss, 'crouch', def.leap.windup);
+  boss.licks = (boss.phase === 2 ? 2 : 1) + (boss.crowd > 2 ? 1 : 0);
   warn(sim, boss, 'gape', def.tongue.windup);
 }
 
@@ -85,9 +87,8 @@ function lick(sim, boss, def) {
   const p = firstOnLine(sim, boss, boss.yaw, def.tongue.range, def.tongue.width);
   sim.event('tongue', { yaw: boss.yaw, len: p ? distTo(boss, p) : def.tongue.range, hit: !!p });
   if (p) return swallow(sim, boss, p, def);
-  boss.weak = true;
   boss.licks--;
-  setAct(boss, 'tongueout', def.tongue.out * (boss.licks > 0 ? 0.6 : 1));
+  open(boss, 'tongueout', def.tongue.out * (boss.licks > 0 ? 0.6 : 1));
 }
 
 export function swallow(sim, boss, p, def) {
@@ -124,8 +125,7 @@ function digest(sim, boss, def) {
 
 function cough(sim, boss, def) {
   freeSwallowed(sim, boss);
-  boss.weak = true;
-  setAct(boss, 'gag', def.belly.gag);
+  open(boss, 'gag', def.belly.gag);
 }
 
 export function freeSwallowed(sim, boss) {
@@ -142,8 +142,7 @@ export function freeSwallowed(sim, boss) {
 
 function burstSac(sim, boss, def) {
   sim.event('sacPop', { x: boss.x, y: boss.y + 1, z: boss.z });
-  boss.weak = true;
-  setAct(boss, 'gag', def.croak.stun);
+  open(boss, 'gag', def.croak.stun);
 }
 
 const ACTS = {
@@ -161,6 +160,7 @@ const ACTS = {
   },
   tongueout(sim, boss, def) {
     if (boss.t > 0) return;
+    if (boss.licks > 0) boss.target = pickTarget(sim, boss);
     if (boss.licks > 0 && boss.target) {
       boss.weak = false;
       return warn(sim, boss, 'gape', def.tongue.windup * 0.7);
@@ -170,10 +170,7 @@ const ACTS = {
   chew(sim, boss, def) {
     const p = boss.target;
     if (p && p !== boss.guest) walkTo(sim, boss, p.body.x, p.body.z, def.speed * 0.6, 1.5);
-    if (boss.t <= 0) {
-      if (boss.guest) setAct(boss, 'chew', 1.4);
-      else boss.decide(sim, boss, def);
-    }
+    if (boss.t <= 0) boss.decide(sim, boss, def);
   },
   gag(sim, boss, def) {
     if (boss.t <= 0) boss.decide(sim, boss, def);
@@ -189,7 +186,7 @@ const ACTS = {
   leap(sim, boss, def) {
     if (!stepLeap(sim, boss, 4.6)) return;
     areaHit(sim, boss, boss.x, boss.z, def.leap.r, def.leap.damage, { knock: 9, lift: 4, low: true });
-    setAct(boss, 'rest', def.leap.rest);
+    pause(boss, 'rest', def.leap.rest);
   },
   swell(sim, boss, def) {
     if (boss.target) faceTarget(boss, boss.target.body.x, boss.target.body.z, 1.2);
@@ -197,7 +194,7 @@ const ACTS = {
     boss.weak = false;
     sim.event('croak', { x: boss.x, y: boss.y, z: boss.z });
     areaHit(sim, boss, boss.x, boss.z, def.croak.r, def.croak.damage, { knock: 13, lift: 5 });
-    setAct(boss, 'rest', 1.3);
+    pause(boss, 'rest', 1.3);
   },
   rest(sim, boss, def) {
     if (boss.t <= 0) boss.decide(sim, boss, def);

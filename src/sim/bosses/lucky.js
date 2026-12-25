@@ -1,6 +1,6 @@
 import { DT } from '../../config.js';
 import { dirX, dirZ } from '../math.js';
-import { setAct, warn, pickTarget, faceTarget, walkTo, moveBoss, areaHit, startLeap, stepLeap, standBoss, distTo, lead, shoot } from './moves.js';
+import { setAct, pause, open, warn, pickTarget, faceTarget, walkTo, moveBoss, areaHit, startLeap, stepLeap, standBoss, distTo, lead, shoot } from './moves.js';
 
 // Old Lucky, a hare the size of a car. Digs, leaps and slams.
 
@@ -32,7 +32,7 @@ function choose(sim, boss, def) {
   boss.plan++;
   if (boss.phase === 2 && boss.plan % 4 === 3) return warn(sim, boss, 'shake', def.storm.windup);
   if (boss.plan % 2 === 0 || d > 17) return startDig(sim, boss);
-  boss.leaps = boss.phase === 2 ? sim.rng.int(2, 3) : 1;
+  boss.leaps = sim.rng.int(...(boss.phase === 2 ? def.leap.angry : def.leap.first)) + (boss.crowd > 2 ? 1 : 0);
   warn(sim, boss, 'crouch', def.leap.windup);
 }
 
@@ -77,9 +77,8 @@ export const ACTS = {
     boss.hidden = false;
     const hits = areaHit(sim, boss, boss.x, boss.z, def.burst.r, def.burst.damage, { knock: 6, lift: 7, limp: 1.4 });
     sim.event('burst', { x: boss.x, y: boss.y, z: boss.z });
-    if (hits) return setAct(boss, 'rest', 1.1);
-    boss.weak = true;
-    setAct(boss, 'stuck', def.burst.stuck);
+    if (hits) return pause(boss, 'rest', 1.1);
+    open(boss, 'stuck', def.burst.stuck);
   },
 
   stuck(sim, boss, def) {
@@ -99,15 +98,16 @@ export const ACTS = {
     if (!stepLeap(sim, boss, 5.5)) return;
     areaHit(sim, boss, boss.x, boss.z, def.leap.r, def.leap.damage, { knock: 8, lift: 4, low: true });
     boss.leaps--;
+    if (boss.leaps > 0) boss.target = pickTarget(sim, boss);
     if (boss.leaps > 0 && boss.target) return warn(sim, boss, 'crouch', def.leap.windup * 0.62);
-    setAct(boss, 'rest', def.leap.rest);
+    pause(boss, 'rest', def.leap.rest);
   },
 
   kickup(sim, boss, def) {
     if (boss.t > 0) return;
     areaHit(sim, boss, boss.x, boss.z, def.kick.r, def.kick.damage, { knock: 11, lift: 4 });
     sim.event('swing', { x: boss.x, y: boss.y, z: boss.z });
-    setAct(boss, 'rest', 0.9);
+    pause(boss, 'rest', 0.9);
   },
 
   // Shakes the stolen feet off its strings, straight at somebody.
@@ -116,7 +116,7 @@ export const ACTS = {
     if (p) faceTarget(boss, p.body.x, p.body.z, 4);
     if (boss.t > 0) return;
     fan(sim, boss, 'foot', def.storm.shots, 1.5, def.storm.speed, def.storm.damage);
-    setAct(boss, 'rest', 1.2);
+    pause(boss, 'rest', 1.2);
   },
 
   rest(sim, boss, def) {

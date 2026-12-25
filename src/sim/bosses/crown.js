@@ -2,7 +2,7 @@ import { DT } from '../../config.js';
 import { DIFFICULTY } from '../../data/difficulty.js';
 import { clamp, dirX, dirZ, yawTo } from '../math.js';
 import { hurtPlayer } from '../players.js';
-import { setAct, warn, pickTarget, faceTarget, walkTo, moveBoss, areaHit, arcHit, standBoss, distTo, fighters } from './moves.js';
+import { setAct, pause, open, warn, pickTarget, faceTarget, walkTo, moveBoss, areaHit, arcHit, standBoss, distTo, fighters } from './moves.js';
 
 // The Crown, a stag with a tree on its head. Long charges that end in a trunk, if you are quick.
 
@@ -25,7 +25,7 @@ export const crown = {
 function choose(sim, boss, def) {
   boss.weak = false;
   boss.target = pickTarget(sim, boss);
-  if (!boss.target) return setAct(boss, 'pace', 1);
+  if (!boss.target) return pause(boss, 'pace', 1);
   const d = distTo(boss, boss.target);
   boss.plan++;
   if (boss.phase === 2 && !boss.minions.length && boss.plan - boss.called > 3) {
@@ -33,7 +33,7 @@ function choose(sim, boss, def) {
     return warn(sim, boss, 'call', def.call.windup);
   }
   if (d < 4.4) return warn(sim, boss, boss.plan % 2 ? 'lower' : 'rear', boss.plan % 2 ? def.sweep.windup : def.stomp.windup);
-  if (d < 7) return setAct(boss, 'pace', 1.1);
+  if (d < 7) return pause(boss, 'pace', 1.1);
   warn(sim, boss, 'paw', def.charge.windup);
 }
 
@@ -81,17 +81,18 @@ export const ACTS = {
     if (!what) return;
     if (what === 'hit') {
       sim.event('antlersStick', { x: boss.x, y: boss.y, z: boss.z, yaw: boss.yaw });
-      boss.weak = true;
-      return setAct(boss, 'stuck', def.charge.stuck);
+      return open(boss, 'stuck', def.charge.stuck);
     }
     setAct(boss, 'skid', 0.9);
   },
-  stuck(sim, boss, def) {
-    if (boss.t <= 0) boss.decide(sim, boss, def);
+  stuck(sim, boss) {
+    if (boss.t > 0) return;
+    boss.weak = false;
+    pause(boss, 'pace', 1.2);
   },
   skid(sim, boss) {
     moveBoss(sim, boss, boss.vx * 0.9, boss.vz * 0.9);
-    if (boss.t <= 0) setAct(boss, 'pace', clamp(1.4 - boss.phase * 0.3, 0.6, 1.4));
+    if (boss.t <= 0) pause(boss, 'pace', clamp(1.4 - boss.phase * 0.3, 0.6, 1.4));
     else if (boss.target) faceTarget(boss, boss.target.body.x, boss.target.body.z, 2);
   },
   lower(sim, boss, def) {
@@ -99,18 +100,18 @@ export const ACTS = {
     if (boss.t > 0) return;
     arcHit(sim, boss, def.sweep.r, def.sweep.damage, { knock: 10 });
     sim.event('swing', { x: boss.x, y: boss.y, z: boss.z });
-    setAct(boss, 'pace', 1.2);
+    pause(boss, 'pace', 1.2);
   },
   rear(sim, boss, def) {
     if (boss.t > 0) return;
     areaHit(sim, boss, boss.x, boss.z, def.stomp.r, def.stomp.damage, { knock: 6, lift: 4, low: true });
     sim.event('slam', { x: boss.x, y: boss.y, z: boss.z, type: boss.type });
-    setAct(boss, 'pace', 1.3);
+    pause(boss, 'pace', 1.3);
   },
   call(sim, boss, def) {
     if (boss.t > 0) return;
     callGhosts(sim, boss, def);
-    setAct(boss, 'pace', 1);
+    pause(boss, 'pace', 1);
   },
 };
 

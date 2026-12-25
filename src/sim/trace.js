@@ -44,7 +44,7 @@ function sphere(cx, cy, cz, r) {
 }
 
 function accept(t, kind, ref, part, cx, cy, cz) {
-  if (t < 0 || t >= trace.t) return;
+  if (!(t >= 0 && t < trace.t)) return;
   trace.t = t;
   trace.kind = kind;
   trace.ref = ref;

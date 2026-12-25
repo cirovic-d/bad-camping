@@ -5,7 +5,7 @@ import { say } from '../vendor.js';
 import { ACTS as HARE } from './lucky.js';
 import { ACTS as STAG } from './crown.js';
 import { ACTS as OWL, listen, noteSound, fadeSounds, loudest, startEyes, darken } from './quiet.js';
-import { setAct, warn, pickTarget, faceTarget, walkTo, arcHit, standBoss, distTo, shoot, lead, aimShot, firstOnLine } from './moves.js';
+import { setAct, pause, open, pickTargets, warn, pickTarget, faceTarget, walkTo, arcHit, standBoss, distTo, shoot, lead, aimShot, firstOnLine } from './moves.js';
 
 // Uncle Rade without the glove. He borrows an attack from each of the five and throws back
 // everything the team ever sold him.
@@ -64,7 +64,7 @@ function choose(sim, boss, def) {
   boss.weak = false;
   boss.target = pickTarget(sim, boss);
   if (!boss.target) return setAct(boss, 'stroll', 1);
-  if (boss.plan > 0 && boss.plan % 4 === 0 && !boss.rested) {
+  if (boss.plan > 0 && boss.plan % def.stamina[boss.crowd - 1] === 0 && !boss.rested) {
     boss.rested = true;
     return getTired(sim, boss, def);
   }
@@ -91,13 +91,22 @@ const START = {
 };
 
 function getTired(sim, boss, def) {
-  boss.weak = true;
-  setAct(boss, 'tired', def.tired);
+  open(boss, 'tired', def.tired);
 }
 
 function throwJunk(sim, boss, shot) {
   const pool = sim.soldJunk.length ? sim.soldJunk : FALLBACK;
   shoot(sim, boss, { k: sim.rng.pick(pool), r: 0.4, ...shot });
+}
+
+// Three things in a row, each thrown a little further ahead than the last.
+function throwArmful(sim, boss, p, def) {
+  for (let i = 0; i < def.junk.shots; i++) {
+    const from = { x: boss.x + dirX(boss.yaw), y: boss.y + 2.4, z: boss.z + dirZ(boss.yaw) };
+    const to = lead(p, 0.7, i * 0.45);
+    const v = aimShot(from, to.x + sim.rng.range(-0.8, 0.8), sim.world.height(to.x, to.z) + 1, to.z + sim.rng.range(-0.8, 0.8), def.junk.speed, 9);
+    throwJunk(sim, boss, { ...from, ...v, damage: def.junk.damage, knock: 6 });
+  }
 }
 
 const OWN = {
@@ -113,13 +122,8 @@ const OWN = {
     const p = boss.target;
     if (p) faceTarget(boss, p.body.x, p.body.z, 4);
     if (boss.t > 0) return;
-    for (let i = 0; i < def.junk.shots; i++) {
-      const from = { x: boss.x + dirX(boss.yaw), y: boss.y + 2.4, z: boss.z + dirZ(boss.yaw) };
-      const to = p ? lead(p, 0.7, i * 0.45) : { x: from.x + dirX(boss.yaw) * 9, z: from.z + dirZ(boss.yaw) * 9 };
-      const v = aimShot(from, to.x + sim.rng.range(-0.8, 0.8), sim.world.height(to.x, to.z) + 1, to.z + sim.rng.range(-0.8, 0.8), def.junk.speed, 9);
-      throwJunk(sim, boss, { ...from, ...v, damage: def.junk.damage, knock: 6 });
-    }
-    setAct(boss, 'stroll', 1.2);
+    for (const target of pickTargets(sim, boss)) throwArmful(sim, boss, target, def);
+    pause(boss, 'stroll', 1.2);
   },
   // All of it, all at once, in every direction.
   gather(sim, boss, def) {
@@ -141,7 +145,7 @@ const OWN = {
     if (!p) return getTired(sim, boss, def);
     hurtPlayer(sim, p, def.grab.damage * DIFFICULTY[sim.difficulty].damage, { by: boss.type });
     if (p.state === 'up') shove(sim, p, p.body.x * 2 - boss.x, p.body.z * 2 - boss.z, 11, 4);
-    setAct(boss, 'stroll', 0.9);
+    pause(boss, 'stroll', 0.9);
   },
   swipeup(sim, boss, def) {
     if (boss.target && boss.t > boss.dur * 0.25) faceTarget(boss, boss.target.body.x, boss.target.body.z, 3.4);
@@ -149,7 +153,7 @@ const OWN = {
     arcHit(sim, boss, def.swipe.r, def.swipe.damage, { knock: 9 });
     sim.event('swing', { x: boss.x, y: boss.y, z: boss.z });
     boss.plan++;
-    setAct(boss, 'stroll', 1.1);
+    pause(boss, 'stroll', 1.1);
   },
   tired(sim, boss, def) {
     if (boss.t <= 0) boss.decide(sim, boss, def);

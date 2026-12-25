@@ -131,7 +131,8 @@ export class World {
       ? toWorld({ x: place.x, z: place.z, yaw: prop.yaw }, spot.x, spot.z)
       : { x: place.x + spot.x, z: place.z + spot.z };
     const base = id === 'jetty' || id === 'boat' ? prop.y : this.terrain.height(at.x, at.z);
-    return { x: at.x, y: base + spot.y, z: at.z, r: spot.r };
+    const exit = spot.exit && { x: place.x + spot.exit.x, z: place.z + spot.exit.z };
+    return { x: at.x, y: base + spot.y, z: at.z, r: spot.r, exit };
   }
 
   height(x, z) {
