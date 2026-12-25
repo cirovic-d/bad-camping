@@ -2,7 +2,7 @@ import { DT } from '../../config.js';
 import { LAKE, CRATER } from '../../data/map.js';
 import { ITEMS } from '../../data/items.js';
 import { yawTo, turnToward, dirX, dirZ } from '../math.js';
-import { nearestPlayer, shove } from '../players.js';
+import { nearestPlayer, shove, isUp } from '../players.js';
 import { removeThing } from '../things.js';
 import { spotPlayer } from './senses.js';
 import { walkToward, slowDown, distanceTo, awayFrom, drive } from './steer.js';
@@ -58,6 +58,25 @@ function pickFoe(sim, a, reach) {
   return p && distanceTo(a, p.body.x, p.body.z) < reach ? p : null;
 }
 
+const GRACE = 12; // seconds they wait for somebody to get up again
+
+// Somebody on their feet to fight with. When there is nobody left, it leaves for today.
+function opponent(sim, a, reach) {
+  const p = a.foe;
+  if (p && isUp(p) && distanceTo(a, p.body.x, p.body.z) < reach) return p;
+  a.foe = pickFoe(sim, a, reach);
+  if (a.foe) {
+    a.alone = 0;
+    a.state = 'alert';
+    a.t = 1;
+    return a.foe;
+  }
+  a.alone = (a.alone ?? 0) + DT;
+  slowDown(sim, a, 14);
+  if (a.alone > GRACE) vanish(sim, a);
+  return null;
+}
+
 export const centaur = {
   spawn(sim, a) {
     a.calm = true;
@@ -82,13 +101,8 @@ export const centaur = {
     a.t -= DT;
     const def = sim.animalDef(a);
     if (a.calm) return a.speed > 0 ? slowDown(sim, a) : undefined;
-    const p = a.foe;
-    if (!p || p.state === 'dead' || !p.online) {
-      a.foe = pickFoe(sim, a, 60);
-      if (!a.foe) vanish(sim, a);
-      return;
-    }
-    duel(sim, a, def, p);
+    const p = opponent(sim, a, 60);
+    if (p) duel(sim, a, def, p);
   },
 };
 
@@ -141,6 +155,7 @@ function duel(sim, a, def, p) {
 }
 
 const HEADS = 3;
+const LEASH = 65; // metres from the crater's middle it will go
 
 export const cerberus = {
   spawn(sim, a) {
@@ -172,12 +187,15 @@ export const cerberus = {
       if (a.foe) a.yaw = turnToward(a.yaw, yawTo(a.x, a.z, a.foe.body.x, a.foe.body.z), 2 * DT);
       return slowDown(sim, a);
     }
-    if (!a.foe || a.foe.state === 'dead' || !a.foe.online || distanceTo(a, CRATER.x, CRATER.z) > 70) {
-      a.foe = pickFoe(sim, a, 50);
-      if (!a.foe) vanish(sim, a);
-      return;
+    const strayed = distanceTo(a, CRATER.x, CRATER.z);
+    if (strayed > LEASH) a.homing = true;
+    if (a.homing) {
+      a.homing = strayed > LEASH * 0.6;
+      a.state = 'close';
+      return walkToward(sim, a, CRATER.x - 4, CRATER.z + 9, def.run, 4, 16);
     }
-    hound(sim, a, def, a.foe);
+    const p = opponent(sim, a, 60);
+    if (p) hound(sim, a, def, p);
   },
 };
 

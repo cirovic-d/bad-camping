@@ -21,18 +21,21 @@ let px = 0;
 let pz = 0;
 let blocked = false;
 
+let door = null;
+
 function test(col) {
-  if (blocked || col.y1 <= feet + STEP || col.y0 >= feet + TALL) return;
+  if (blocked || col === door || col.y1 <= feet + STEP || col.y0 >= feet + TALL) return;
   if (pushOut(col, px, pz, RADIUS).hit) blocked = true;
 }
 
-let shared = null;
+const grids = new WeakMap();
 
 export class Nav {
-  // The map is the same in every game, so one grid serves all of them.
+  // One grid for each world, shared by its campers and filled in as they go. The hut's door
+  // counts as open, because nobody goes shopping at night.
   static of(world) {
-    shared ??= new Nav(world);
-    return shared;
+    if (!grids.has(world)) grids.set(world, new Nav(world));
+    return grids.get(world);
   }
 
   constructor(world) {
@@ -72,6 +75,7 @@ export class Nav {
     this.world.terrain.normal(x, z, normal);
     if (normal.y < 0.66) return false;
     feet = this.world.height(x, z);
+    door = this.world.door;
     px = x;
     pz = z;
     blocked = false;

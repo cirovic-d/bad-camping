@@ -61,6 +61,7 @@ export function wakeThing(sim, thing, motion = null) {
     sim.moving.add(thing);
   }
   thing.still = 0;
+  thing.mark = null;
   if (!motion) return;
   thing.body.setLinvel({ x: motion.vx ?? 0, y: motion.vy ?? 0, z: motion.vz ?? 0 }, true);
   if (motion.spin) {
@@ -131,7 +132,15 @@ function stepMoving(sim, t) {
   const speed = Math.hypot(v.x, v.y, v.z);
   nudgeNeighbours(sim, t, speed);
   t.still = speed < 0.12 ? t.still + 1 : 0;
-  if (t.body && (t.still > 14 || t.body.isSleeping())) settle(sim, t);
+  if (t.body && (t.still > 14 || t.body.isSleeping() || goesNowhere(sim, t))) settle(sim, t);
+}
+
+// A cork on the water or a bone jammed between two stones would tremble forever.
+function goesNowhere(sim, t) {
+  if ((sim.tick + t.id) % 45) return false;
+  const stays = t.mark && Math.hypot(t.x - t.mark.x, t.y - t.mark.y, t.z - t.mark.z) < 0.14;
+  t.mark = { x: t.x, y: t.y, z: t.z };
+  return stays;
 }
 
 function settle(sim, t) {

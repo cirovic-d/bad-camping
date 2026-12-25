@@ -26,6 +26,12 @@ export class Body {
     this.go = null; // direction in the world, or null
     this.look = null; // point to look at
     this.flick = null; // a sudden slip of the aim, for one shot
+    this.human = false; // takes its time, as people do
+  }
+
+  // Seconds for something small: the least it takes, and how long a person usually needs.
+  took(quick, slow) {
+    return this.human ? this.rng.range(0.6, 1.5) * slow : quick;
   }
 
   get x() {
@@ -188,6 +194,16 @@ export class Body {
     if (this.p.body.stamina < 0.12) this.puffed = true;
     if (this.p.body.stamina > 0.75) this.puffed = false;
     return this.puffed ? 'walk' : 'sprint';
+  }
+
+  // A few steps in a straight line, for places the path finder does not know.
+  *straight(x, z, near = 0.4, seconds = 8) {
+    for (let i = 0; i < seconds * 30; i++) {
+      if (Math.hypot(x - this.x, z - this.z) < near) return true;
+      this.head(x, z);
+      yield;
+    }
+    return false;
   }
 
   *shakeFree() {

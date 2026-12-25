@@ -5,6 +5,7 @@ import { yawTo, turnToward } from '../math.js';
 import { strike } from './attack.js';
 
 function root(sim, a) {
+  a.foe = null;
   a.state = sim.rng.chance(0.45) ? 'walk' : 'eat';
   a.t = sim.rng.range(2, 6);
   const p = wanderPoint(sim, a, 14);
