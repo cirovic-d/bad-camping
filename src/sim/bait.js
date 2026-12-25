@@ -21,6 +21,15 @@ function* baitAt(sim, riddle, spot) {
   }
 }
 
+// Bait that waits for its creature must not be tidied away.
+export function liesAsBait(sim, thing) {
+  return openRiddles(sim).some((riddle) => {
+    if (thing.kind !== 'item' || !isBait(riddle, thing.stack)) return false;
+    const spot = sim.world.baitSpot(riddle.spot);
+    return Math.hypot(thing.x - spot.x, thing.z - spot.z) < spot.r;
+  });
+}
+
 export function countBait(sim, riddle) {
   let n = 0;
   for (const t of baitAt(sim, riddle, sim.world.baitSpot(riddle.spot))) n += t.stack.n;

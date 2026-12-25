@@ -11,6 +11,7 @@ import { getUp, moveToTent, maxHp, nearFire, isAlive } from './players.js';
 import { returnLostTrophies } from './trophies.js';
 import { returnLostPages, returnLostLegends } from './legends.js';
 import { bossLeaves } from './bosses/index.js';
+import { liesAsBait } from './bait.js';
 
 const WIPE_WAIT = 5; // seconds of silence after the last one falls
 const CARCASS_DAYS = 1440 * 1.6;
@@ -33,7 +34,7 @@ export function newDay(sim) {
 function wakeUp(sim, p) {
   p.soloRevives = DIFFICULTY[sim.difficulty].soloRevives;
   if (!p.online) {
-    if (p.state === 'dead') p.state = 'up';
+    if (p.state === 'dead') getUp(sim, p, maxHp(sim));
     p.hp = maxHp(sim);
     return;
   }
@@ -50,7 +51,7 @@ function tidyForest(sim) {
     if (t.holder) continue;
     if (t.kind === 'carcass' && t.age > CARCASS_DAYS) removeThing(sim, t);
     // Spoiled meat rots away in the end, but not before a day has passed.
-    if (t.kind === 'item' && t.stack.st === 'spoiled' && (t.rot = (t.rot ?? 0) + 1) > 4) removeThing(sim, t);
+    if (t.kind === 'item' && t.stack.st === 'spoiled' && !liesAsBait(sim, t) && (t.rot = (t.rot ?? 0) + 1) > 4) removeThing(sim, t);
   }
   if (!sim.boss) {
     for (const id of [...sim.felled]) sim.raiseTree(id);

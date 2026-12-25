@@ -159,3 +159,7 @@ window.hands = async (list, { cols = 4, w = 480, h = 300 } = {}) => {
   });
   return 'ok';
 };
+window.creatures = async (list, options) => {
+  const { creatureRig } = await import('../src/models/creatures/index.js');
+  return drawGrid(list.map(([type, look]) => creatureRig(type, look ?? null).geometry), options).join(', ');
+};

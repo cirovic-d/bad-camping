@@ -7,7 +7,7 @@ import { Rng } from './rng.js';
 import { World } from './world/world.js';
 import { Physics } from './physics.js';
 import { advance, dayNumber, isNightAt } from './clock.js';
-import { createPlayer, stepPlayers, queueInput, setLoudness, die, dropLimp } from './players.js';
+import { createPlayer, stepPlayers, queueInput, setLoudness, die, dropLimp, makeLimp } from './players.js';
 import { CHEST_SLOTS, COOLER_SLOTS } from './inventory.js';
 import { stepThings, wakeAround } from './things.js';
 import { stepCarried, releaseCarried, carryMassOf } from './hands.js';
@@ -188,10 +188,7 @@ export class Sim {
     friend.body.vx = carrier.body.vx;
     friend.body.vy = 0;
     friend.body.vz = carrier.body.vz;
-    if (friend.state === 'dead') {
-      friend.state = 'up'; // die() makes a fresh limp body from a standing one
-      die(this, friend);
-    }
+    if (friend.state === 'dead') makeLimp(this, friend);
   }
 
   dropCarried(p) {

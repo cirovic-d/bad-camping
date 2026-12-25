@@ -158,10 +158,16 @@ export class Post {
   }
 
   // Draws the scene into our own target and finishes it onto the canvas.
-  render(scene, camera, time) {
+  render(scene, camera, time, overlay = null) {
     const { renderer, main, steps, sums } = this;
     renderer.setRenderTarget(main);
     renderer.render(scene, camera);
+    if (overlay) {
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(overlay.scene, overlay.camera);
+      renderer.autoClear = true;
+    }
     if (this.bloom) {
       let from = main;
       steps.forEach((to, i) => {

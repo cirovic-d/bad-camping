@@ -191,7 +191,7 @@ export function tumble(sim, p, seconds, x = null, z = null, power = 0) {
   sim.event('tumble', { p: p.index });
 }
 
-function makeLimp(sim, p, x = null, z = null, power = 0) {
+export function makeLimp(sim, p, x = null, z = null, power = 0) {
   if (p.limp) return;
   const b = p.body;
   p.limp = sim.physics.addBody({ capsule: [0.45, 0.24] }, 60, b.x, b.y + 0.95, b.z, { spinDrag: 1.6, friction: 0.9, bounce: 0.15 });

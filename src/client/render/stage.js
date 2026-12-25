@@ -101,11 +101,12 @@ export class Stage {
     shadow.camera.updateProjectionMatrix();
   }
 
-  render(dt) {
+  // overlay: { scene, camera } drawn on top, such as the player's own hands.
+  render(dt, overlay = null) {
     this.time += dt;
     shared.uTime.value = this.time;
     this.renderer.info.reset();
-    this.post.render(this.scene, this.camera, this.time);
+    this.post.render(this.scene, this.camera, this.time, overlay);
     this.stats.calls = this.renderer.info.render.calls;
     this.stats.triangles = this.renderer.info.render.triangles;
   }
