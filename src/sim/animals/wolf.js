@@ -69,7 +69,7 @@ export const wolf = {
   },
 
   hurt(sim, a, x, z, by) {
-    if (a.hp < sim.animalDef(a).hp * 0.34) return retreat(sim, a, x, z, 6);
+    if (a.hp < a.maxHp * 0.34) return retreat(sim, a, x, z, 6);
     if (by && !a.foe) stalk(sim, a, by);
   },
 

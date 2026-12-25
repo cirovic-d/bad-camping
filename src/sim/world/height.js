@@ -1,5 +1,5 @@
-import { PLACES, HILLS, LAKE, SWAMP, CRATER, HALF, MAP_SEED } from '../../data/map.js';
-import { smoothstep, lerp } from '../math.js';
+import { PLACES, HILLS, LAKE, SWAMP, CRATER, HALF, MAP_SEED, TRAILS } from '../../data/map.js';
+import { smoothstep, lerp, segmentDistance } from '../math.js';
 import { noise2 } from './noise.js';
 import { trailAt } from './trails.js';
 
@@ -30,17 +30,30 @@ function hills(x, z) {
 // Steep rock all the way round, uneven so that it never reads as a box.
 export function borderRise(x, z) {
   const ax = Math.abs(x) / HALF;
-  const az = Math.abs(z) / HALF;
+  const az = Math.abs(z + narrows(x, z)) / HALF;
   const p = Math.pow(ax ** 9 + az ** 9, 1 / 9);
   const wobble = noise2(x / 26, z / 26, S + 5) * 0.03 + noise2(x / 9, z / 9, S + 6) * 0.008;
-  const t = smoothstep(0.905, 0.985, p + wobble);
+  // Scree that one can still walk on, and behind it a wall that nobody climbs.
+  const t = 0.3 * smoothstep(0.895, 0.94, p + wobble) + 0.7 * smoothstep(0.93, 0.955, p + wobble);
   if (t <= 0) return 0;
   return t * (24 + noise2(x / 30, z / 30, S + 7) * 9) * (1 - roadCut(x, z));
 }
 
-// The forest road leaves the valley through a gap in the southern rock.
+// Where the forest road leaves the valley, the rock comes further in, and the road has to
+// squeeze through a gorge.
+const narrows = (x, z) => (z > 100 ? 32 * smoothstep(50, 24, Math.abs(x - 5)) : 0);
+
+const ROAD = TRAILS.find((t) => t.road).pts;
+const LEAVES = 132; // z from which there is rock on both sides
+
 function roadCut(x, z) {
-  return smoothstep(13, 6, Math.abs(x - 5)) * smoothstep(150, 162, z);
+  if (z < LEAVES) return 0;
+  let d = 99;
+  for (let i = 1; i < ROAD.length; i++) {
+    const [[ax, az], [bx, bz]] = [ROAD[i - 1], ROAD[i]];
+    if (bz > LEAVES) d = Math.min(d, segmentDistance(x, z, ax, az, bx, bz));
+  }
+  return smoothstep(12, 6, d) * smoothstep(LEAVES, LEAVES + 12, z);
 }
 
 function applyLake(h, x, z) {

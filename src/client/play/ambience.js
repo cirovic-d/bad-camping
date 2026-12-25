@@ -1,6 +1,7 @@
 import { CRATER, LAKE, PLACES, SWAMP } from '../../data/map.js';
 import { LAYOUT } from '../../data/layout.js';
 import { NIGHT_START, timeOfDay } from '../../sim/clock.js';
+import { strangeness } from '../../sim/world/scatter.js';
 import { clamp01, ease } from '../anim/ease.js';
 
 // Everything that sounds all the time: the air at every hour, wind, rain, water, the fire,
@@ -45,7 +46,7 @@ export class Ambience {
     this.stench(dt, game, eye);
     this.fight(game, eye);
     this.pulse(dt, game);
-    this.farCall(game, eye);
+    this.waitForCall(game);
   }
 
   // Which birds and insects are awake, and how hard the wind blows.
@@ -58,7 +59,8 @@ export class Ambience {
     const hush = Math.max(game.hush(), boss ? 0.8 : 0);
     const { hut } = game.world;
     const nearHut = clamp01(1.5 - Math.hypot(eye.x - hut.x, eye.z - hut.z) / 26);
-    const birds = (1 - hush) * (1 - wet * 0.6) * (1 - fog * 0.4) * (1 - nearHut * 0.75) * (game.inHut ? 0.4 : 1);
+    // Hardly anything sings around the crater.
+    const birds = (1 - hush) * (1 - wet * 0.6) * (1 - fog * 0.4) * (1 - nearHut * 0.75) * (1 - strangeness(eye.x, eye.z) * 0.92) * (game.inHut ? 0.4 : 1);
     const { bed_dawn: dawn, bed_day: day, bed_dusk: dusk, bed_night: night, wind, wind_creak: creak, rain, belly } = this.flat;
     dawn.set(birds * ease(295, 345, t) * (1 - ease(430, 530, t)));
     day.set(birds * ease(410, 500, t) * (1 - ease(1110, 1190, t)));
@@ -134,14 +136,21 @@ export class Ambience {
     game.sound.play('heart', { gain: 0.35 + low * 0.65 });
   }
 
-  // Once every night, very far away, something that is almost an animal.
-  farCall(game, eye) {
-    const { state, minutes } = game;
-    const day = state.time?.day ?? 1;
-    const t = timeOfDay(minutes);
+  waitForCall(game) {
+    const day = game.state.time?.day ?? 1;
+    const t = timeOfDay(game.minutes);
     const at = NIGHT_START + 95 + ((day * 37) % 80);
-    if (this.calledOn === day || t < at || t > at + 12 || game.mirror.boss || game.film) return;
+    if (t >= at && t < at + 12 && !game.film) this.farCall();
+  }
+
+  // Once every night, very far away, something that is almost an animal. Whoever goes to bed
+  // before it comes hears it while falling asleep.
+  farCall(delay = 0) {
+    const { state, mirror, stage } = this.game;
+    const day = state.time?.day ?? 1;
+    if (this.calledOn === day || mirror.boss) return;
     this.calledOn = day;
+    const eye = stage.camera.position;
     const left = FAR_CALLS.filter(([id]) => !state.trophies?.hung[id]);
     if (!left.length) return;
     const [, name, place] = left[(day - 1) % left.length];
@@ -150,7 +159,7 @@ export class Ambience {
     const d = Math.hypot(from.x - eye.x, from.z - eye.z) || 1;
     const far = Math.max(d, 130) / d;
     Object.assign(spot, { x: eye.x + (from.x - eye.x) * far, y: eye.y + 12, z: eye.z + (from.z - eye.z) * far });
-    game.sound.play(name, { at: spot, gain: 3.2, rate: 0.9 });
+    this.game.sound.play(name, { at: spot, gain: 3.2, rate: 0.9, delay });
   }
 
   // The radio and the birds stop at once when the game is left.

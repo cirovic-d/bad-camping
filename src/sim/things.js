@@ -21,6 +21,7 @@ export function carcassShape(type, size) {
 }
 
 const thingShape = (t) => (t.kind === 'item' ? ITEMS[t.stack.type].shape : carcassShape(t.animal, t.size));
+const isRound = (t) => t.kind === 'item' && !!ITEMS[t.stack.type].shape.r;
 export const thingMass = (t) => (t.kind === 'item' ? ITEMS[t.stack.type].mass : ANIMALS[t.animal].mass);
 
 const baseThing = (sim, x, y, z) => ({
@@ -56,7 +57,7 @@ function addThing(sim, thing, motion) {
 export function wakeThing(sim, thing, motion = null) {
   if (thing.holder) return;
   if (!thing.body) {
-    const opt = thing.kind === 'item' ? { q: thing.q } : { q: thing.q, spinDrag: 1.4, friction: 0.95, bounce: 0.1 };
+    const opt = thing.kind === 'item' ? { q: thing.q, spinDrag: isRound(thing) ? 3 : 0.9 } : { q: thing.q, spinDrag: 1.4, friction: 0.95, bounce: 0.1 };
     thing.body = sim.physics.addBody(thingShape(thing), thingMass(thing), thing.x, thing.y, thing.z, opt);
     sim.moving.add(thing);
   }
@@ -131,7 +132,8 @@ function stepMoving(sim, t) {
   }
   const speed = Math.hypot(v.x, v.y, v.z);
   nudgeNeighbours(sim, t, speed);
-  t.still = speed < 0.12 ? t.still + 1 : 0;
+  // Leaves stop a ball that only creeps, or it would find its way down to the lake.
+  t.still = speed < (isRound(t) ? 0.6 : 0.12) ? t.still + 1 : 0;
   if (t.body && (t.still > 14 || t.body.isSleeping() || goesNowhere(sim, t))) settle(sim, t);
 }
 

@@ -203,13 +203,18 @@ export function rootknot(m, { i = 0, withered = false } = {}) {
   for (let j = 0; j < 4; j++) {
     const s = j * 0.42 - 0.6;
     const lean = Math.sin(i * 2.1 + j) * 0.6;
-    m.color(j % 2 && !withered ? 'growthPurple' : main, 0.1).stick([
-      [x + s + lean, -0.4, 4.6], [x + s * 1.2, 1.9 * k + 0.4, 4.1], [x + s, 3.5 * k + 0.4, 2.0], [x + s * 0.8 - lean, 4.0 * k + 0.2, 0], [x + s, 2.6 * k, -1.7], [x + s * 1.3 + lean, -0.4, -2.4],
-    ], 0.3 * k, 0.16 * k, { sides: 6, rough: 0.14 });
-  }
-  if (withered) return;
-  for (let j = 0; j < 5; j++) {
-    const z = 3.6 - j * 1.1;
-    m.color('glowTeal', 0.07).emit(1.1).blob([x + Math.sin(j * 2 + i) * 0.7, 2.6 + Math.sin(j * 0.9) * 1.3, z], [0.16, 0.12, 0.16], { detail: 0 }).emit(0);
+    const knee = Math.cos(i * 1.7 + j * 2.3) * 0.34;
+    const path = [
+      [x + s + lean, -0.4, 4.6], [x + s * 1.2, 1.9 * k + 0.4, 4.1], [x + s, 3.5 * k + 0.4, 2.0], [x + s * 0.8 - lean, 4.0 * k + 0.2, 0],
+      [x + s + knee, 2.7 * k, -1.7], [x + s * 1.2 - knee, 1.2 * k, -1.95], [x + s * 1.3 + lean, -0.4, -2.7 - knee],
+    ];
+    m.color(j % 2 && !withered ? 'growthPurple' : main, 0.1).stick(path, 0.3 * k, 0.17 * k, { sides: 6, rough: 0.14 });
+    if (withered) continue;
+    // Buds that glow, on the side from which people come.
+    for (const [a, b, out] of [[3, 4, 0.16], [4, 5, 0.2], [5, 6, 0.16]]) {
+      if ((i + j + a) % 3 === 0) continue;
+      const [p, q] = [path[a], path[b]];
+      m.color('glowTeal', 0.07).emit(1.1).blob([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + (a === 3 ? 0.14 : 0), (p[2] + q[2]) / 2 - out], [0.13, 0.12, 0.1], { detail: 0 }).emit(0);
+    }
   }
 }

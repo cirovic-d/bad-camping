@@ -6,7 +6,7 @@ import { el } from '../../ui/dom.js';
 // Names that climb slowly past the camp. Gives back a function that ends it.
 export function rollCredits(app, onEnd, extra = []) {
   const { credits, ending } = STR;
-  const [, made, sounds, list] = credits.body;
+  const [made, sounds, list] = credits.body;
   const roll = el('div.roll.chalk', {},
     extra,
     el('h2', { text: GAME_TITLE }), el('p', { text: ending.by }), el('p', { text: made }),

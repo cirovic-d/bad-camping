@@ -14,7 +14,7 @@ import { driveHome, leaveEnding, VAN } from './endings.js';
 import { startHold, stopHold } from './interact.js';
 import { spawnItem } from './things.js';
 import { makeNoise } from './noise.js';
-import { DIFFICULTY_ORDER } from '../data/difficulty.js';
+import { DIFFICULTY, DIFFICULTY_ORDER } from '../data/difficulty.js';
 
 // Everything a player can ask for, by name. The host checks distance and state every time,
 // because a guest's screen is always a little behind.
@@ -28,7 +28,7 @@ const USES = {
   fire: (sim, p) => within(p, PLACES.camp, 3.4) && lightFire(sim),
   trophy: (sim, p) => within(p, POST, 3.2) && hangTrophy(sim, p),
   vendor: (sim, p) => within(p, hutToWorld(sim, VENDOR_SPOT.x, VENDOR_SPOT.z), 4.6) && talkToVendor(sim, p),
-  story: (sim, p) => within(p, hutToWorld(sim, STORY_BOOK.x, STORY_BOOK.z), 3.6) && askAgain(sim),
+  story: (sim, p) => within(p, hutToWorld(sim, STORY_BOOK.x, STORY_BOOK.z), 3.6) && askAgain(sim, p),
   counter: (sim, p, spot) => putOnCounter(sim, p, spot),
   buy: (sim, p, id) => OFFERS[id] && within(p, offerPosition(sim, id), 3.6) && buy(sim, p, id),
   van: (sim, p) => within(p, VAN, 5) && driveHome(sim, p),
@@ -89,7 +89,12 @@ const COMMANDS = {
     // Only the host, and only downwards.
     const to = DIFFICULTY_ORDER.indexOf(c.to);
     if (p.index !== sim.hostIndex || to < 0 || to >= DIFFICULTY_ORDER.indexOf(sim.difficulty)) return false;
+    const more = DIFFICULTY[c.to].soloRevives - DIFFICULTY[sim.difficulty].soloRevives;
     sim.difficulty = c.to;
+    for (const o of sim.playerList) {
+      o.soloRevives += more;
+      sim.touchInv(o);
+    }
     sim.touch('rules');
     return true;
   },

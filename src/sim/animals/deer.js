@@ -74,7 +74,7 @@ export const deer = {
         a.delay -= DT;
         return;
       }
-      const limp = a.hp < def.hp * 0.45 ? 0.72 : 1;
+      const limp = a.hp < a.maxHp * 0.45 ? 0.72 : 1;
       walkToward(sim, a, a.goalX, a.goalZ, def.run * limp, 4, 22);
       if (a.t > 0 && distanceTo(a, a.goalX, a.goalZ) > 3) return;
       a.homeX = a.x;

@@ -45,18 +45,25 @@ function pickKind(x, z, roll) {
   return roll < 0.42 ? 4 : roll < 0.8 ? 3 : 2;
 }
 
-export function scatterTrees(terrain) {
+// No tree finds a hold on a rock face.
+const isWall = (height, x, z) => Math.hypot(height(x + 1, z) - height(x - 1, z), height(x, z + 1) - height(x, z - 1)) > 2.6;
+
+const TREE_ROWS = Math.floor((HALF * 2) / TREE_CELL);
+
+export const scatterTrees = (terrain) => plantTrees([0, TREE_ROWS], [0, TREE_ROWS], (x, z) => terrain.height(x, z));
+
+// One tree at most in every cell of a piece of land, counted from the north-west corner.
+export function plantTrees([i0, i1], [j0, j1], height) {
   const trees = [];
-  const n = Math.floor((HALF * 2) / TREE_CELL);
-  for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) {
+  for (let j = j0; j < j1; j++) {
+    for (let i = i0; i < i1; i++) {
       const x = -HALF + (i + 0.5 + (hash01(i, j, S + 10) - 0.5) * 0.86) * TREE_CELL;
       const z = -HALF + (j + 0.5 + (hash01(i, j, S + 11) - 0.5) * 0.86) * TREE_CELL;
-      if (hash01(i, j, S + 12) > forestDensity(x, z)) continue;
+      if (hash01(i, j, S + 12) > forestDensity(x, z) || isWall(height, x, z)) continue;
       const kind = pickKind(x, z, hash01(i, j, S + 13));
       const s = 0.78 + hash01(i, j, S + 14) * 0.52;
       trees.push({
-        id: trees.length, kind, x, z, y: terrain.height(x, z) - 0.12, s,
+        id: trees.length, kind, x, z, y: height(x, z) - 0.12, s,
         yaw: hash01(i, j, S + 15) * Math.PI * 2, r: TRUNK[kind] * s, variant: hash01(i, j, S + 16),
       });
     }

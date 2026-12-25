@@ -1,4 +1,5 @@
 import { ANIMALS } from '../../data/animals.js';
+import { DIFFICULTY } from '../../data/difficulty.js';
 import { BRAINS } from './brains.js';
 import { spawnCarcass } from '../things.js';
 import { makeNoise } from '../noise.js';
@@ -10,11 +11,14 @@ const THINK_EVERY = 6; // ticks
 const FAR = 105; // metres from every player at which an animal only idles
 const DREAD = 85; // metres that every animal, even a wolf, wants between itself and a creature
 
+// Those that fight back are enemies too, so the difficulty counts for them.
+const startHp = (sim, { hp, attack }) => hp * (attack ? DIFFICULTY[sim.difficulty].health : 1);
+
 export function createAnimal(sim, type, x, z, { herd = 0, index = 0, y = null, size = null } = {}) {
   const def = ANIMALS[type];
   const a = {
     id: sim.newId(), type, x, z, y: y ?? sim.world.height(x, z), vx: 0, vy: 0, vz: 0, yaw: sim.rng.range(-3.14, 3.14), speed: 0,
-    hp: def.hp, size: size ?? sim.rng.range(0.9, 1.12), look: sim.rng.int(0, 255), state: 'idle', t: sim.rng.range(0.2, 2),
+    hp: startHp(sim, def), maxHp: startHp(sim, def), size: size ?? sim.rng.range(0.9, 1.12), look: sim.rng.int(0, 255), state: 'idle', t: sim.rng.range(0.2, 2),
     homeX: x, homeZ: z, goalX: x, goalY: y ?? 0, goalZ: z, herd, gone: false, near: true, trail: new Float32Array(48), changed: sim.tick, foe: null, prey: null,
   };
   if (def.where === 'perch') a.state = 'perch';

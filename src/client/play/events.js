@@ -76,6 +76,7 @@ export const EVENTS = {
   fallAsleep(g) {
     g.curtain = 1;
     g.sound.play('yawn');
+    g.ambience.farCall(1.1);
   },
   wake: (g) => dawn(g),
   wipeWake(g, d) {
@@ -254,6 +255,14 @@ export const EVENTS = {
     const intro = STR.vendor[d.fresh ? 'storyIntro' : 'storyAgain'][d.intro];
     g.talk.say([intro, ...sentences(tellStory(riddle).text)], true);
     if (d.fresh) g.ui.journalGrew();
+  },
+  // His own book, after he is gone. One new page every time somebody opens it.
+  book(g, d) {
+    if (d.id) g.ui.note(STR.say.gotPage, 4);
+    if (!me(g, d)) return;
+    const at = g.state.journal?.told.findIndex((r) => r.id === d.id) ?? -1;
+    if (at >= 0) g.ui.journalAt = at;
+    g.open('journal');
   },
   hutOpens: (g) => {
     g.sound.play('door_open', { at: doorOf(g) });

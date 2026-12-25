@@ -13,7 +13,7 @@ export const MOVE = {
   walk: 3.8, sprint: 5.5, crouch: 1.9, crawl: 0.75, swim: 2.1,
   accel: 34, airAccel: 9, friction: 11, gravity: 17.5, jump: 5.9,
   coyote: 0.12, jumpBuffer: 0.13, step: 0.46, radius: 0.34, height: 1.72,
-  staminaTime: 5.5, staminaRecover: 2.6, staminaDelay: 0.45, maxSlope: 0.62,
+  staminaTime: 5.5, staminaRecover: 2.6, staminaDelay: 0.45, maxSlope: 0.62, slip: 2.8,
 };
 
 // What the movement needs to know about the player beyond position. The host fills it in.
@@ -42,7 +42,9 @@ export function stepBody(body, input, mods, world) {
   body.crouch = mods.mode === 'walk' && !!(input.b & BTN.CROUCH) && !body.swimming;
   const speed = chooseSpeed(body, input, mods, depth);
   steer(body, input, speed);
-  jump(body, input, mods);
+  const slips = isSlipping(body, world);
+  if (slips) slip(body);
+  jump(body, input, mods, !slips);
   fall(body, mods, depth);
   slide(body, world, mods);
 }
@@ -94,8 +96,24 @@ function steer(body, input, speed) {
   body.vz += dz * k;
 }
 
-function jump(body, input, mods) {
-  body.air = body.ground ? 0 : body.air + DT;
+// Rock this steep gives no hold, so nobody hops out of the valley.
+function isSlipping(body, world) {
+  if (!body.ground || body.mat || body.swimming) return false;
+  return world.terrain.normal(body.x, body.z, normal).y < MOVE.maxSlope;
+}
+
+function slip(body) {
+  const len = Math.hypot(normal.x, normal.z) || 1;
+  const ux = normal.x / len;
+  const uz = normal.z / len;
+  const missing = MOVE.slip - (body.vx * ux + body.vz * uz);
+  if (missing <= 0) return;
+  body.vx += ux * missing;
+  body.vz += uz * missing;
+}
+
+function jump(body, input, mods, hold) {
+  body.air = !hold ? MOVE.coyote : body.ground ? 0 : body.air + DT;
   const pressed = !!(input.b & BTN.JUMP);
   body.wantJump = pressed ? body.wantJump + DT : 0;
   const fresh = body.wantJump > 0 && body.wantJump <= MOVE.jumpBuffer + DT;

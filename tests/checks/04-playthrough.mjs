@@ -2,7 +2,9 @@ import { loadPhysics } from '../../src/sim/physics.js';
 import { playTrip } from '../lib/trip.mjs';
 
 // The whole game from the first morning to both endings, played by campers who only use the
-// inputs and commands a person has, for every group size and difficulty.
+// inputs and commands a person has, for every group size and difficulty. Those on Normal see
+// the secret ending first, with whatever trophies they have by then, and must still be able to
+// finish everything else.
 
 export const title = 'Full playthrough';
 
@@ -14,7 +16,8 @@ export const parts = () => SIZES.flatMap((players) => DIFFICULTIES.map((difficul
 
 export async function run({ players, difficulty }) {
   await loadPhysics();
-  const { sim, bosses, finished, seconds } = playTrip({ players, difficulty, seed: 1, human: true, care: 0.7, hours: LIMIT });
+  const secretFirst = difficulty === 'normal';
+  const { sim, bosses, finished, seconds } = playTrip({ players, difficulty, secretFirst, seed: 1, human: true, care: 0.7, hours: LIMIT });
   return {
     players, difficulty, finished, hours: seconds / 3600, days: sim.day,
     first: !!sim.endings.first, secret: !!sim.endings.secret,

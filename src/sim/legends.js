@@ -1,8 +1,10 @@
 import { ANIMALS } from '../data/animals.js';
 import { LEGENDS, LEGEND_IDS, PAGES_AFTER } from '../data/riddles.js';
 import { PLACES, LAKE, CRATER } from '../data/map.js';
+import { borderRise } from './world/height.js';
 import { PLAYER_SCALE, DIFFICULTY } from '../data/difficulty.js';
 import { inWindow } from './clock.js';
+import { inSight } from './sight.js';
 import { countTrophies } from './trophies.js';
 import { onlinePlayers } from './players.js';
 import { spawnItem, removeThing } from './things.js';
@@ -10,6 +12,8 @@ import { makeStack } from './inventory.js';
 import { createAnimal } from './animals/index.js';
 
 // Torn pages after the third trophy, and the three animals they speak of.
+
+const HERD = 3; // deer that come with the centaur
 
 export const newPages = () => ({ out: false, spots: {}, found: {} });
 
@@ -48,21 +52,33 @@ export function returnLostPages(sim) {
 const alive = (sim, type) => [...sim.animals.values()].find((a) => a.type === type);
 const about = (sim, id) => inWindow(sim.minutes, LEGENDS[id].from, LEGENDS[id].to);
 
+// Rings round the lake, the standing stones and the crater. Whoever waits in the middle of one
+// makes them come from further out.
+const RINGS = {
+  unicorn: { x: LAKE.x, z: LAKE.z, rx: LAKE.rx, rz: LAKE.rz, at: [1.14] },
+  centaur: { x: PLACES.circle.x, z: PLACES.circle.z, rx: 1, rz: 1, at: [17, 25, 34] },
+  cerberus: { x: CRATER.x, z: CRATER.z, rx: 1, rz: 1, at: [10, 21, 34] },
+};
+const WAYS = 16; // directions tried on every ring
+const SHY = 30; // metres they keep from everybody
+
+// The spot furthest from anybody where nobody sees it arrive.
 function birthplace(sim, id) {
-  if (id === 'unicorn') {
-    // On the shore, as far as possible from anybody.
-    let best = null;
-    for (let i = 0; i < 16; i++) {
-      const t = (i / 16) * Math.PI * 2;
-      const spot = { x: LAKE.x + Math.cos(t) * LAKE.rx * 1.14, z: LAKE.z + Math.sin(t) * LAKE.rz * 1.14 };
-      if (sim.world.waterDepth(spot.x, spot.z) > 0.05) continue;
-      spot.d = Math.min(...sim.playerList.map((p) => (p.online ? Math.hypot(p.body.x - spot.x, p.body.z - spot.z) : 999)));
+  const { x, z, rx, rz, at } = RINGS[id];
+  const people = onlinePlayers(sim);
+  let best = null;
+  for (const r of at) {
+    for (let i = 0; i < WAYS; i++) {
+      const t = (i / WAYS) * Math.PI * 2;
+      const spot = { x: x + Math.cos(t) * rx * r, z: z + Math.sin(t) * rz * r };
+      if (sim.world.waterDepth(spot.x, spot.z) > 0.05 || borderRise(spot.x, spot.z) > 1) continue;
+      if (inSight(sim, spot.x, sim.world.height(spot.x, spot.z) + 1.2, spot.z, SHY)) continue;
+      spot.d = Math.min(...people.map((p) => Math.hypot(p.body.x - spot.x, p.body.z - spot.z)));
       if (!best || spot.d > best.d) best = spot;
     }
-    return best;
+    if (best) return best;
   }
-  if (id === 'centaur') return { x: PLACES.circle.x - 14, z: PLACES.circle.z - 9, d: 99 };
-  return { x: CRATER.x - 4, z: CRATER.z + 9, d: 99 };
+  return null;
 }
 
 function mayAppear(sim, id) {
@@ -79,8 +95,7 @@ export function stepLegends(sim) {
     if (a && !about(sim, id) && !a.foe) vanish(sim, a);
     if (!mayAppear(sim, id)) continue;
     const spot = birthplace(sim, id);
-    if (!spot || spot.d < 30) continue;
-    appear(sim, id, spot);
+    if (spot) appear(sim, id, spot);
   }
 }
 
@@ -89,6 +104,18 @@ function appear(sim, id, spot) {
   if (id === 'unicorn') return;
   a.hp = ANIMALS[id].hp * PLAYER_SCALE[onlinePlayers(sim).length] * DIFFICULTY[sim.difficulty].health;
   a.maxHp = a.hp;
+  if (id === 'centaur') bringHerd(sim, a);
+}
+
+// It walks among the deer as if it were one of them.
+function bringHerd(sim, a) {
+  Object.assign(a, { homeX: PLACES.circle.x - 14, homeZ: PLACES.circle.z - 9 });
+  const herd = sim.newId();
+  for (let index = 0; index < HERD; index++) {
+    const t = (index / HERD) * Math.PI * 2;
+    const deer = createAnimal(sim, 'deer', a.x + Math.cos(t) * 3.5, a.z + Math.sin(t) * 3.5, { herd, index });
+    Object.assign(deer, { homeX: a.homeX, homeZ: a.homeZ });
+  }
 }
 
 export function vanish(sim, a) {

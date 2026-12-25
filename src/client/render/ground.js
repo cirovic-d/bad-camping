@@ -9,25 +9,31 @@ import { faceNormals } from '../../models/shapes.js';
 import { rgb, mix } from '../../models/palette.js';
 import { shared, hazeChunk } from './shared.js';
 
-const MAP_TEXELS = 512;
+const TEXEL = MAP_SIZE / 512;
+export const VALLEY = { x: -HALF, z: -HALF, w: MAP_SIZE, d: MAP_SIZE };
 
 // One texel per 78 cm: distance to the nearest path, how deep in the forest, bare ground,
 // and height. The ground's paint, the grass and the water all read this texture.
-export function paintMap(terrain) {
-  const data = new Uint16Array(MAP_TEXELS * MAP_TEXELS * 4);
+export function paintMap(area, height) {
+  const [cols, rows] = [Math.round(area.w / TEXEL), Math.round(area.d / TEXEL)];
+  const data = new Uint16Array(cols * rows * 4);
   const f = DataUtils.toHalfFloat;
-  for (let j = 0; j < MAP_TEXELS; j++) {
-    for (let i = 0; i < MAP_TEXELS; i++) {
-      const x = ((i + 0.5) / MAP_TEXELS) * MAP_SIZE - HALF;
-      const z = ((j + 0.5) / MAP_TEXELS) * MAP_SIZE - HALF;
-      const k = (j * MAP_TEXELS + i) * 4;
+  const e = TEXEL;
+  // Nothing grows on a wall.
+  const wall = (x, z) => smoothstep(0.75, 1.15, Math.hypot(height(x + e, z) - height(x - e, z), height(x, z + e) - height(x, z - e)) / (2 * e));
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const x = area.x + ((i + 0.5) / cols) * area.w;
+      const z = area.z + ((j + 0.5) / rows) * area.d;
+      const k = (j * cols + i) * 4;
       data[k] = f(clamp(trailDistance(x, z), -3, 12));
       data[k + 1] = f(forestDensity(x, z));
-      data[k + 2] = f(bareness(x, z));
-      data[k + 3] = f(terrain.height(x, z));
+      data[k + 2] = f(Math.max(bareness(x, z), wall(x, z)));
+      data[k + 3] = f(height(x, z));
     }
   }
-  const tex = new DataTexture(data, MAP_TEXELS, MAP_TEXELS, RGBAFormat, HalfFloatType);
+  const tex = new DataTexture(data, cols, rows, RGBAFormat, HalfFloatType);
+  tex.userData.area = area;
   tex.magFilter = LinearFilter;
   tex.minFilter = LinearFilter;
   tex.wrapS = tex.wrapT = ClampToEdgeWrapping;
@@ -47,15 +53,14 @@ function bareness(x, z) {
   return b;
 }
 
-export function buildGround(terrain, map) {
+// land: what `carve` made, drawn as so many meshes across and along.
+export function buildGround(land, map, across = 4, along = 4) {
   const group = new Group();
-  const chunks = 4;
-  const facets = Math.round(terrain.side - 1);
-  const size = facets / chunks;
+  const [w, d] = [land.cols / across, land.rows / along];
   const material = groundMaterial(map);
-  for (let cj = 0; cj < chunks; cj++) {
-    for (let ci = 0; ci < chunks; ci++) {
-      const mesh = new Mesh(chunkGeometry(terrain, facets, ci * size, cj * size, size), material);
+  for (let cj = 0; cj < along; cj++) {
+    for (let ci = 0; ci < across; ci++) {
+      const mesh = new Mesh(chunkGeometry(land, ci * w, cj * d, w, d), material);
       mesh.receiveShadow = true;
       mesh.castShadow = false;
       group.add(mesh);
@@ -65,22 +70,22 @@ export function buildGround(terrain, map) {
   return group;
 }
 
-function chunkGeometry(terrain, facets, i0, j0, n) {
-  const pos = new Float32Array(n * n * 18);
-  const col = new Float32Array(n * n * 18);
+function chunkGeometry(land, i0, j0, w, d) {
+  const pos = new Float32Array(w * d * 18);
+  const col = new Float32Array(w * d * 18);
   let at = 0;
-  for (let j = j0; j < j0 + n; j++) {
-    for (let i = i0; i < i0 + n; i++) {
-      const from = (j * facets + i) * 6;
+  for (let j = j0; j < j0 + d; j++) {
+    for (let i = i0; i < i0 + w; i++) {
+      const from = (j * land.cols + i) * 6;
       for (let t = 0; t < 2; t++) {
-        const v = [0, 1, 2].map((k) => terrain.index[from + t * 3 + k]);
-        const cx = (terrain.px[v[0]] + terrain.px[v[1]] + terrain.px[v[2]]) / 3;
-        const cz = (terrain.pz[v[0]] + terrain.pz[v[1]] + terrain.pz[v[2]]) / 3;
-        const c = facetColor(cx, cz, terrain, v, i + j * facets + t * 0.5);
+        const v = [0, 1, 2].map((k) => land.index[from + t * 3 + k]);
+        const cx = (land.px[v[0]] + land.px[v[1]] + land.px[v[2]]) / 3;
+        const cz = (land.pz[v[0]] + land.pz[v[1]] + land.pz[v[2]]) / 3;
+        const c = facetColor(cx, cz, land, v, i + j * land.cols + t * 0.5);
         for (const k of v) {
-          pos[at] = terrain.px[k];
-          pos[at + 1] = terrain.py[k];
-          pos[at + 2] = terrain.pz[k];
+          pos[at] = land.px[k];
+          pos[at + 1] = land.py[k];
+          pos[at + 2] = land.pz[k];
           col[at] = c[0];
           col[at + 1] = c[1];
           col[at + 2] = c[2];
@@ -98,7 +103,7 @@ function chunkGeometry(terrain, facets, i0, j0, n) {
 }
 
 // The solid colour of one facet. Paths and leaf litter are painted over it in the shader.
-function facetColor(x, z, terrain, [a, b, c], k) {
+function facetColor(x, z, { px, py, pz }, [a, b, c], k) {
   const meadow = noise2(x / 27, z / 27, 501) * 0.5 + 0.5;
   let col = mix('grass', 'grassDry', smoothstep(0.35, 0.85, meadow) * 0.75);
   col = mix(col, '#7f9a5b', smoothstep(0.55, 0.1, meadow) * 0.6);
@@ -112,11 +117,8 @@ function facetColor(x, z, terrain, [a, b, c], k) {
     col = mix(col, '#5a4a70', smoothstep(0.5, 1, odd) * 0.7);
   }
   // Steep facets are bare rock, whatever grows around them.
-  const pa = [terrain.px[a], terrain.py[a], terrain.pz[a]];
-  const pb = [terrain.px[b], terrain.py[b], terrain.pz[b]];
-  const pc = [terrain.px[c], terrain.py[c], terrain.pz[c]];
-  const ux = pb[0] - pa[0], uy = pb[1] - pa[1], uz = pb[2] - pa[2];
-  const vx = pc[0] - pa[0], vy = pc[1] - pa[1], vz = pc[2] - pa[2];
+  const ux = px[b] - px[a], uy = py[b] - py[a], uz = pz[b] - pz[a];
+  const vx = px[c] - px[a], vy = py[c] - py[a], vz = pz[c] - pz[a];
   const ny = Math.abs(uz * vx - ux * vz);
   const len = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) || 1;
   const steep = 1 - ny / len;
@@ -131,15 +133,16 @@ const fract = (v) => v - Math.floor(v);
 function groundMaterial(map) {
   const material = new MeshLambertMaterial({ vertexColors: true });
   const c = (name) => new Vector4(...rgb(name), 1);
-  const own = { tMap: { value: map }, uDirt: { value: c('dirt') }, uLitter: { value: c('litter') }, uLitterDark: { value: c('litterDark') }, uScrapA: { value: c('#b5713f') }, uScrapB: { value: c('#c59a50') }, uScrapC: { value: c('#7b5d42') }, uScrapD: { value: c('#a39a86') }, uBurnt: { value: c('#4d4353') }, uAsh: { value: c('#7c6c80') }, uCrater: { value: new Vector4(CRATER.x, CRATER.z, CRATER.r, CRATER.rim) }, uWet: { value: 0 } };
+  const { x, z, w, d } = map.userData.area;
+  const own = { tMap: { value: map }, uArea: { value: new Vector4(x, z, w, d) }, uDirt: { value: c('dirt') }, uLitter: { value: c('litter') }, uLitterDark: { value: c('litterDark') }, uScrapA: { value: c('#b5713f') }, uScrapB: { value: c('#c59a50') }, uScrapC: { value: c('#7b5d42') }, uScrapD: { value: c('#a39a86') }, uBurnt: { value: c('#4d4353') }, uAsh: { value: c('#7c6c80') }, uCrater: { value: new Vector4(CRATER.x, CRATER.z, CRATER.r, CRATER.rim) }, uWet: { value: 0 } };
   material.userData.uniforms = own;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared, own);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
-      .replace('#include <fog_vertex>', 'vWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWorld;\nvarying float vUp;')
+      .replace('#include <fog_vertex>', 'vWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvUp = normal.y;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWorld;\n${hazeChunk}\n${PAINT}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWorld;\nvarying float vUp;\n${hazeChunk}\n${PAINT}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = paint(diffuseColor.rgb, vWorld);')
       .replace('#include <opaque_fragment>', 'outgoingLight += vec3(0.1, 0.95, 0.74) * veins * (0.7 + 0.8 * uStrange);\n#include <opaque_fragment>')
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyHaze(gl_FragColor.rgb, vWorld);\ngl_FragColor.a = 1.0 - hazed;');
@@ -150,6 +153,7 @@ function groundMaterial(map) {
 // Paths, trodden earth and leaf litter with cut-out edges, like coloured paper.
 const PAINT = /* glsl */ `
 uniform sampler2D tMap;
+uniform vec4 uArea; // north-west corner and size of the piece of land that tMap covers
 uniform vec4 uDirt;
 uniform vec4 uLitter;
 uniform vec4 uLitterDark;
@@ -220,16 +224,17 @@ vec3 burn(vec3 c, vec2 at, float n, float bit) {
 }
 
 vec3 paint(vec3 base, vec3 world) {
-  vec4 m = texture2D(tMap, world.xz / 400.0 + 0.5);
+  vec4 m = texture2D(tMap, (world.xz - uArea.xy) / uArea.zw);
   float n = cellNoise(world.xz * 0.9) * 0.6 + cellNoise(world.xz * 2.7) * 0.4;
   float spot = patches(world.xz * 1.9);
-  float woods = smoothstep(0.30, 0.42, m.g + (n - 0.5) * 0.4);
+  float level = smoothstep(0.62, 0.78, vUp); // leaves and dirt do not stay on steep rock
+  float woods = smoothstep(0.30, 0.42, m.g + (n - 0.5) * 0.4) * level;
   vec3 litter = mix(uLitter.rgb, uLitterDark.rgb, step(0.62, spot) * 0.7);
   litter = mix(litter, uLitter.rgb * vec3(1.35, 1.0, 0.7), step(0.9, spot));
   vec3 c = mix(base, litter, woods * 0.86);
   float edge = m.r + (n - 0.5) * 0.9;
   float path = smoothstep(0.16, 0.05, edge);
-  float worn = smoothstep(0.5, 0.62, m.b + (n - 0.5) * 0.7);
+  float worn = smoothstep(0.5, 0.62, m.b + (n - 0.5) * 0.7) * level;
   float bare = max(path, worn);
   float dry = cellNoise(world.xz * 0.23 + 31.0) * 0.65 + n * 0.35;
   vec3 dirt = uDirt.rgb * mix(vec3(0.86, 0.85, 0.86), vec3(1.13, 1.1, 1.02), smoothstep(0.3, 0.72, dry));
@@ -237,7 +242,7 @@ vec3 paint(vec3 base, vec3 world) {
   dirt *= 1.0 - 0.12 * smoothstep(0.35, 0.0, abs(edge + 0.02));
   c = burn(mix(c, dirt, bare), world.xz, n, spot);
   // Nobody sweeps a forest. Far away the scraps would only flicker, so they fade.
-  float close = smoothstep(30.0, 11.0, length(world - cameraPosition));
+  float close = smoothstep(30.0, 11.0, length(world - cameraPosition)) * level;
   if (close > 0.0) {
     float many = mix(0.1 + woods * 0.5, 0.1 + 0.42 * smoothstep(0.42, 0.75, cellNoise(world.xz * 0.5 + 9.0)), bare);
     vec4 big = scraps(world.xz * 2.6, many);

@@ -57,5 +57,4 @@ export function backToCamp(sim) {
     moveToTent(sim, p);
   }
   sim.minutes = nextMorning(sim.minutes);
-  sim.lastAged = sim.minutes;
 }

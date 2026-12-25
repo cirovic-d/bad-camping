@@ -29,6 +29,7 @@ const HINTS = {
   lantern: { map: { key: 'lantern' }, when: (g) => (g.land.day?.night ?? 0) > 0.55 && g.how === 'up' && !g.me.last.lantern, done: ['lantern'] },
   journal: { map: { key: 'journal' }, when: (g) => (g.state.journal?.told.length ?? 0) > 0, done: ['journal'] },
   night: { map: { key: 'nightEyes' }, when: (g) => !!g.state.trophies?.hung.owl && (g.land.day?.night ?? 0) > 0.5, done: ['nightEyes'] },
+  watch: { map: { key: 'fire' }, when: (g) => g.watchingFriend && g.standing > 1, done: ['fire'] },
   talkKey: { map: { key: 'talk' }, when: (g) => g.settings.micMode === 'push' && (g.state.players?.length ?? 0) > 1, done: ['talk'] },
 };
 

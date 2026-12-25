@@ -53,6 +53,8 @@ export const maxHp = (sim) => MAX_HP + (sim.trophies.bear ? 40 : 0);
 export const isAlive = (p) => p.online && p.state !== 'dead';
 export const isUp = (p) => p.online && (p.state === 'up' || p.state === 'tumble');
 export const canAct = (p) => p.online && p.state === 'up';
+// Lying in bed or in a stomach is no reason to give a friend up.
+const mayComeHelp = (p) => isUp(p) || (p.online && (p.state === 'bed' || p.state === 'inside'));
 export const onlinePlayers = (sim) => sim.playerList.filter((p) => p.online);
 export const isSolo = (sim) => onlinePlayers(sim).length === 1;
 
@@ -264,7 +266,7 @@ export function goDown(sim, p) {
 }
 
 function stepDowned(sim, p) {
-  const someoneUp = sim.playerList.some((o) => o !== p && isUp(o));
+  const someoneUp = sim.playerList.some((o) => o !== p && mayComeHelp(o));
   const alone = isSolo(sim) && p.soloRevives > 0;
   // Nobody left to help: no need to lie there for a minute.
   if (!someoneUp && !alone) p.timer = Math.min(p.timer, 3);

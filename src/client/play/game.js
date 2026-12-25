@@ -75,7 +75,8 @@ export class Game {
     this.ambience = new Ambience(this);
     this.feet = { x: 0, y: 0, z: 0 };
     this.sight = new Sight(this);
-    this.watching = 0; // whom a dead player looks over the shoulder of
+    this.watching = 0; // whom a dead player looks over the shoulder of. A click goes on to the next
+    this.standing = 0; // how many friends there are to watch
     this.nightEyes = false;
     this.mood = { hurt: 0, black: 1, belly: 0, night: 0, pale: 0 };
     this.wasYaw = 0;
@@ -95,6 +96,9 @@ export class Game {
     client.on('pockets', (pockets) => this.controls.follow(pockets));
     this.controls.on('nightEyes', () => {
       if (this.controls.active && this.state.trophies?.hung.owl) this.nightEyes = !this.nightEyes;
+    });
+    this.controls.on('fire', () => {
+      if (this.watchingFriend && this.controls.active) this.watching++;
     });
     if (client.index >= 0) this.begin();
     else client.on('ready', () => this.begin());

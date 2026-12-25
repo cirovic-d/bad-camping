@@ -8,6 +8,9 @@ import { makeNoise, NOISE } from './noise.js';
 export const HARVEST_TIME = 1.3;
 export const SPOIL_AFTER = 1440; // in-game minutes
 
+// Nobody buys a hide with holes in it.
+const isHide = (part) => /_(hide|pelt)$/.test(part);
+
 // Chance of one part, given how often it has been missed in a row.
 export function dropChance({ solo, misses, difficulty }) {
   const start = solo ? DROP.soloStart : DROP.start;
@@ -30,8 +33,8 @@ export function harvest(sim, p, carcass) {
   const old = carcass.age >= SPOIL_AFTER;
   const [meat, amount] = def.meat;
   const pieces = [];
-  for (let i = 0; i < amount; i++) pieces.push(makeStack(meat, 1, { st: old ? 'spoiled' : 'raw', age: carcass.age }));
-  for (const part of def.parts) if (rollPart(sim, part)) pieces.push(makeStack(part));
+  for (let i = 0; i < amount; i++) pieces.push(makeStack(meat, 1, old ? { st: 'spoiled' } : { st: 'raw', age: 0 }));
+  for (const part of def.parts) if (!(carcass.torn && isHide(part)) && rollPart(sim, part)) pieces.push(makeStack(part));
   removeThing(sim, carcass);
   pieces.forEach((stack, i) => {
     const a = (i / pieces.length) * 6.28 + sim.rng.range(-0.4, 0.4);

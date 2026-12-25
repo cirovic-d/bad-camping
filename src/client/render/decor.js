@@ -47,6 +47,8 @@ function forestFloor(roll, pick, damp) {
   return null;
 }
 
+const up = { x: 0, y: 1, z: 0 };
+
 export function buildDecor(scene, world) {
   const things = [];
   const n = Math.floor((HALF * 2) / STEP);
@@ -56,7 +58,7 @@ export function buildDecor(scene, world) {
       const z = -HALF + (j + hash01(i, j, 902)) * STEP;
       if (Math.hypot(x - CRATER.x, z - CRATER.z) < 5) continue;
       const name = growAt(x, z, hash01(i, j, 903), hash01(i, j, 904));
-      if (!name) continue;
+      if (!name || world.terrain.normal(x, z, up).y < 0.72) continue;
       const y = name === 'lily' ? waterLevel(x, z) : world.height(x, z);
       things.push({ kind: KIND[name], x, y, z, yaw: hash01(i, j, 905) * 6.28, s: 0.75 + hash01(i, j, 906) * 0.6 });
     }

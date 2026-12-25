@@ -12,10 +12,10 @@ import { RIDDLES } from '../data/riddles.js';
 const PLAIN = [
   'seed', 'difficulty', 'friendlyFire', 'mods', 'minutes', 'day', 'lastAged', 'lastShot', 'money', 'fire', 'radio', 'riddles', 'storyOrder',
   'baitCount', 'baitTaken', 'trophies', 'trophyAt', 'pages', 'legendDone', 'legendAt', 'legendGone', 'final', 'golden', 'endings', 'soldJunk',
-  'misses', 'stats', 'perPlayer', 'weather', 'forecast', 'containers',
+  'misses', 'stats', 'perPlayer', 'weather', 'forecast', 'containers', 'remains',
 ];
 const PLAYER = ['id', 'name', 'look', 'yaw', 'hp', 'sel', 'ammo', 'sharp', 'soloRevives', 'slots'];
-const ANIMAL = ['id', 'type', 'size', 'look', 'herd', 'hp', 'homeX', 'homeZ'];
+const ANIMAL = ['id', 'type', 'size', 'look', 'herd', 'guard', 'hp', 'homeX', 'homeZ'];
 const CARCASS = ['animal', 'size', 'look', 'born', 'age', 'torn'];
 
 const pick = (from, keys) => Object.fromEntries(keys.filter((k) => from[k] !== undefined).map((k) => [k, from[k]]));

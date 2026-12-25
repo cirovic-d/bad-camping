@@ -2,7 +2,8 @@ import { Group, Mesh, Quaternion, Vector3 } from 'three';
 import { ITEMS } from '../../data/items.js';
 import { ANIMALS } from '../../data/animals.js';
 import { itemGeometry } from '../../models/items/index.js';
-import { animalRig } from '../../models/animals/index.js';
+import { animalRig, tornRig } from '../../models/animals/index.js';
+import { litter } from '../../models/animals/torn.js';
 import { spawnRig, Loose } from '../../models/rig.js';
 import { worldMaterial } from '../render/material.js';
 
@@ -29,14 +30,11 @@ export class ThingsView {
 
   // carriedAt(player index) returns where a camper holds things, or null.
   update(dt, mirror, eye, carriedAt) {
-    for (const [id, view] of this.views) {
-      if (mirror.things.has(id)) continue;
-      this.scene.remove(view.root);
-      this.views.delete(id);
-    }
+    const bloody = this.bursts.settings.blood !== false;
+    for (const [id, view] of this.views) if (!mirror.things.has(id) || (view.torn && view.bloody !== bloody)) this.forget(id, view);
     for (const t of mirror.things.values()) {
       let view = this.views.get(t.id);
-      if (!view) this.views.set(t.id, (view = this.make(t)));
+      if (!view) this.views.set(t.id, (view = this.make(t, bloody)));
       if (t.kind === 'item') this.refresh(view, t);
       this.place(view, t, eye, carriedAt, dt);
     }
@@ -44,8 +42,15 @@ export class ThingsView {
     this.buzz(dt, mirror, eye);
   }
 
-  make(t) {
-    return t.kind === 'item' ? this.makeItem(t) : this.makeCarcass(t);
+  make(t, bloody) {
+    return t.kind === 'item' ? this.makeItem(t) : this.makeCarcass(t, bloody);
+  }
+
+  forget(id, view) {
+    this.scene.remove(view.root);
+    if (view.litter) this.scene.remove(view.litter);
+    view.litter?.geometry.dispose();
+    this.views.delete(id);
   }
 
   makeItem(t) {
@@ -69,9 +74,9 @@ export class ThingsView {
     view.root.geometry = this.geometry(t.stack);
   }
 
-  makeCarcass(t) {
+  makeCarcass(t, bloody) {
     const root = new Group();
-    const rig = spawnRig(animalRig(t.animal, t.look), this.solid);
+    const rig = spawnRig(t.torn ? tornRig(t.animal, t.look, bloody) : animalRig(t.animal, t.look), this.solid);
     rig.mesh.scale.setScalar(t.size);
     const def = ANIMALS[t.animal];
     rig.mesh.position.set(0, -def.body[0] * t.size, -def.body[1] * t.size);
@@ -79,7 +84,7 @@ export class ThingsView {
     this.scene.add(root);
     for (const name of ['lidL', 'lidR']) rig.bones[name]?.scale.setScalar(1.2);
     foldWings(rig.bones);
-    return { root, rig, loose: new Loose(rig, rig.rig.limbs), calm: 0, far: FAR, size: t.size };
+    return { root, rig, loose: new Loose(rig, rig.rig.limbs), calm: 0, far: FAR, size: t.size, torn: !!t.torn, bloody, litter: null };
   }
 
   place(view, t, eye, carriedAt, dt) {
@@ -98,10 +103,18 @@ export class ThingsView {
     root.visible = far < view.far;
     if (t.kind !== 'carcass' || !root.visible) return;
     view.calm = t.moving || t.holder ? 0 : view.calm + dt;
+    if (view.torn && !view.litter && view.calm > 0.3) this.scatter(view, t);
     if (view.calm < 3 && far < 40) {
       root.updateMatrixWorld(true);
       view.loose.update(dt, { stiff: 0.02, ground: held ? null : this.ground });
     }
+  }
+
+  // Where something was eaten, it was not eaten tidily. This stays when the body is moved.
+  scatter(view, t) {
+    view.litter = new Mesh(litter(t.x, t.z, this.ground, ANIMALS[t.animal].body[2] * t.size, view.bloody), this.solid);
+    view.litter.receiveShadow = true;
+    this.scene.add(view.litter);
   }
 
   // An item jumps from where it lay into the hand of whoever took it.

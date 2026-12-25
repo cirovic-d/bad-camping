@@ -3,17 +3,20 @@ import { PLACES, LAKE, SWAMP } from '../../data/map.js';
 import { RIDDLES } from '../../data/riddles.js';
 import { forestDensity } from '../world/scatter.js';
 import { basinDistance, borderRise } from '../world/height.js';
+import { inSight } from '../sight.js';
 import { distanceTo } from './steer.js';
 import { createAnimal } from './index.js';
 
-// Keeps the forest full. New animals appear where no player can see it happen.
+// Keeps the forest full. Animals come and go where no player can see it happen. These are the
+// metres they keep from everybody even then.
 
-const OUT_OF_SIGHT = 58;
-const ROAM = 85; // an animal this far from everybody may turn up somewhere else
+const COMES = 58;
+const ROAM = 85; // this far from everybody it may turn up somewhere else
+const SLIPS_AWAY = { wolf: 34, owl: 34, bat: 18 }; // at dawn
 const ROAM_CHANCE = 0.3; // every two seconds: the whole forest changes places in some seven minutes
 const TRIES = 14;
 
-const farFromPlayers = (sim, x, z, d) => sim.playerList.every((p) => !p.online || Math.hypot(p.body.x - x, p.body.z - z) > d);
+const noticed = (sim, type, { x, y, z }, close) => inSight(sim, x, (y ?? sim.world.height(x, z)) + ANIMALS[type].body[0], z, close);
 
 function dry(sim, x, z) {
   return sim.world.waterDepth(x, z) < 0.05 && borderRise(x, z) < 1.5;
@@ -90,12 +93,13 @@ function spawnGroup(sim, type, distance) {
   const def = ANIMALS[type];
   for (let i = 0; i < TRIES; i++) {
     const spot = randomSpot(sim, def.where);
-    if (!spot || !farFromPlayers(sim, spot.x, spot.z, distance)) continue;
+    if (!spot || noticed(sim, type, spot, distance)) continue;
     const herd = sim.newId();
     const n = sim.rng.int(def.group[0], def.group[1]);
     for (let k = 0; k < n; k++) {
       const x = spot.home ? spot.x : spot.x + sim.rng.range(-2.2, 2.2) * (k ? 1 : 0);
       const z = spot.home ? spot.z : spot.z + sim.rng.range(-2.2, 2.2) * (k ? 1 : 0);
+      if (k && noticed(sim, type, { x, z, y: spot.y }, distance)) continue;
       createAnimal(sim, type, x, z, { herd, index: k, y: spot.y });
     }
     return true;
@@ -109,7 +113,7 @@ export function stepPopulation(sim) {
     const missing = wanted(sim, type) - countAnimals(sim, type);
     if (missing < ANIMALS[type].group[0]) continue;
     const urgent = missing > wanted(sim, type) * 0.4 && neededNow(sim, type);
-    if (urgent || sim.rng.chance(0.3)) spawnGroup(sim, type, OUT_OF_SIGHT);
+    if (urgent || sim.rng.chance(0.3)) spawnGroup(sim, type, COMES);
   }
   if (sim.rng.chance(ROAM_CHANCE)) moveOn(sim);
   sendHome(sim);
@@ -122,16 +126,17 @@ function moveOn(sim) {
   if (!all.length) return;
   const { type, herd } = all[sim.rng.int(0, all.length - 1)];
   const group = all.filter((a) => a.herd === herd && a.type === type);
-  if (ANIMALS[type].legend || group.some((a) => a.foe || a.prey || a.gone || !farFromPlayers(sim, a.x, a.z, ROAM))) return;
+  if (ANIMALS[type].legend || group.some((a) => a.foe || a.prey || a.gone || noticed(sim, type, a, ROAM))) return;
   for (const a of group) sim.animals.delete(a.id);
 }
 
 // Night animals slip away at dawn once nobody is looking.
 function sendHome(sim) {
-  const dark = sim.isDark();
+  if (sim.isDark()) return;
   for (const a of sim.animals.values()) {
-    if (ANIMALS[a.type].active !== 'night' || dark) continue;
-    if (farFromPlayers(sim, a.x, a.z, 34) || a.type === 'bat') sim.animals.delete(a.id);
+    if (ANIMALS[a.type].active !== 'night') continue;
+    a.leaving = true;
+    if (!noticed(sim, a.type, a, SLIPS_AWAY[a.type] ?? ROAM)) sim.animals.delete(a.id);
   }
 }
 

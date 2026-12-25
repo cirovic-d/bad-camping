@@ -1,8 +1,9 @@
 import { RIDDLES } from '../data/riddles.js';
 import { timeOfDay, dayNumber } from './clock.js';
 import { tellStory } from './riddles.js';
-import { say, vendorIn } from './vendor.js';
+import { say, shopOpen, vendorIn } from './vendor.js';
 import { countTrophies } from './trophies.js';
+import { isEvening } from './finale.js';
 
 // Talking to Uncle Rade. One new story a day while there are any left.
 
@@ -14,12 +15,13 @@ export function nextStory(sim) {
 
 export function talkToVendor(sim, p) {
   if (!vendorIn(sim)) return false;
-  if (sim.final.ready) {
+  sim.vendor.lookAt = p.index;
+  const id = nextStory(sim);
+  // He may still have a story or two when he starts to wait for the three things.
+  if (sim.final.ready && (!id || isEvening(sim))) {
     say(sim, 'final.waiting');
     return true;
   }
-  sim.vendor.lookAt = p.index;
-  const id = nextStory(sim);
   if (!sim.vendor.met) {
     sim.vendor.met = true;
     say(sim, 'greet.first', null);
@@ -46,9 +48,20 @@ export function tell(sim, id) {
   sim.event('story', { id, fresh: true, intro: sim.rng.int(0, 2) });
 }
 
+// Once he is gone, his book still lies on the counter, and what he never got to tell stands in it.
+function readHisBook(sim, p) {
+  const id = sim.storyOrder.find((s) => !sim.riddles[s].told) ?? null;
+  if (id) {
+    sim.riddles[id].told = dayNumber(sim.minutes);
+    sim.touch('journal');
+  }
+  sim.event('book', { p: p.index, id });
+  return true;
+}
+
 // Asking for an old story again walks through the ones that still matter.
-export function askAgain(sim) {
-  if (!vendorIn(sim)) return false;
+export function askAgain(sim, p) {
+  if (!vendorIn(sim)) return shopOpen(sim) && readHisBook(sim, p);
   const told = sim.storyOrder.filter((id) => sim.riddles[id].told && !sim.riddles[id].done);
   if (!told.length) {
     say(sim, 'storyNone', sim.storyOrder.every((id) => sim.riddles[id].done) ? 0 : 1);

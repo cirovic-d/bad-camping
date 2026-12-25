@@ -110,7 +110,8 @@ export const LAYOUT = {
     { p: 'barrel', x: 3.4, z: -2.4 },
   ],
   crater: [{ p: 'meteor', x: 0, z: 0, s: 1.45 }],
-  road: [{ p: 'roadblock', x: 0, z: 0, yaw: 0.12 }],
+  // The big boulder closes the one spot where a slope leads up to the top of the trunks.
+  road: [{ p: 'roadblock', x: 0, z: 0, yaw: 0.12 }, { p: 'boulder', x: -7.3, z: -0.6, y: 5.9, s: 3.2, yaw: 2.6 }, { p: 'boulder', x: -4.6, z: -5.2, s: 0.9 }],
 };
 
 // Natural spots where bait can lie. y is the height of the surface above the ground. A creature

@@ -1,7 +1,7 @@
 import { DT } from '../../config.js';
 import { PLACES } from '../../data/map.js';
 import { spotPlayer } from './senses.js';
-import { flyToward, distanceTo } from './steer.js';
+import { awayFrom, flyToward, distanceTo } from './steer.js';
 import { randomPerch } from './population.js';
 
 function leavePerch(sim, a) {
@@ -80,7 +80,11 @@ export const bat = {
   move(sim, a) {
     a.t -= DT;
     a.scare = Math.max(0, (a.scare ?? 0) - DT);
-    if (a.t <= 0) {
+    if (a.t <= 0 && a.leaving) {
+      // Up and off to wherever bats spend the day.
+      const to = awayFrom(sim, a, PLACES.camp.x, PLACES.camp.z, 40, 0.6);
+      Object.assign(a, { t: 2, goalX: to.x, goalZ: to.z, goalY: sim.world.height(a.x, a.z) + 14 });
+    } else if (a.t <= 0) {
       a.t = sim.rng.range(0.35, 0.9);
       const cx = a.light?.x ?? a.homeX;
       const cz = a.light?.z ?? a.homeZ;
@@ -91,6 +95,6 @@ export const bat = {
       a.goalY = sim.world.height(a.goalX, a.goalZ) + sim.rng.range(1.6, 3.6);
     }
     const def = sim.animalDef(a);
-    flyToward(sim, a, a.goalX, a.goalY, a.goalZ, a.scare ? def.run : def.walk, 8, 4);
+    flyToward(sim, a, a.goalX, a.goalY, a.goalZ, a.scare || a.leaving ? def.run : def.walk, 8, 4);
   },
 };

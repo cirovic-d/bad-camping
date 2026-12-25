@@ -84,7 +84,7 @@ function charge(sim, a, def) {
   if (!a.hitDone) a.hitDone = strike(sim, a, def.attack, 'boar');
   if (a.t > 0) return;
   a.anger--;
-  if (a.anger <= 0 || a.hp < def.hp * 0.25) {
+  if (a.anger <= 0 || a.hp < a.maxHp * 0.25) {
     const to = awayFrom(sim, a, a.foe?.body.x ?? 0, a.foe?.body.z ?? 0, 40);
     a.state = 'flee';
     a.t = 5;

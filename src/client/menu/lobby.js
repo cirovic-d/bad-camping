@@ -42,7 +42,7 @@ export class Lobby {
     this.listen();
     this.showPlanks();
     this.showParty();
-    if (this.party) this.askForMic();
+    this.askForMic();
   }
 
   get newTrip() {
@@ -54,7 +54,7 @@ export class Lobby {
     this.slots = await listSlots();
     this.session = await Session.host({
       me: app.me, options: this.newTrip, save: this.slots[this.slot]?.save, party: this.party, ...app.wire,
-      onSave: (save) => writeSlot(this.slot, save).catch(() => app.ui.note(STR.errors.failed)),
+      onSave: (save) => writeSlot(this.slot, save).catch(() => app.ui.note(STR.errors.notSaved)),
     });
     if (this.gone) this.session.leave();
   }
@@ -79,10 +79,11 @@ export class Lobby {
     if (client.started) this.setOff();
   }
 
+  // Alone as well: the forest listens too.
   async askForMic() {
     const { voice, ui } = this.app;
     if (voice.state === 'on') return;
-    if ((await voice.openMic()) === 'denied' && !this.app.settings.hints.mic) {
+    if ((await voice.openMic()) === 'denied' && this.party && !this.app.settings.hints.mic) {
       this.app.settings.hints.mic = 1;
       ui.slip(STR.errors.micDenied);
     }

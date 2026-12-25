@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import { BOSSES } from '../../src/data/bosses.js';
 import { PLACES } from '../../src/data/map.js';
+import { Host } from '../../src/net/host.js';
 import { die, goDown } from '../../src/sim/players.js';
+import { startBoss } from '../../src/sim/bosses/index.js';
+import { swallow } from '../../src/sim/bosses/croak.js';
+import { serialize } from '../../src/sim/save.js';
 import { spawnItem } from '../../src/sim/things.js';
 import { makeStack } from '../../src/sim/inventory.js';
 import { BTN } from '../../src/sim/movement.js';
@@ -61,6 +66,32 @@ export default [
     play(sim, 0.4);
     assert.equal(b.state, 'up');
     assert.ok(b.hp > 0 && b.hp < 100);
+  }],
+  ['nobody is given up while the only other friend is in bed or in a stomach', () => {
+    for (const where of ['bed', 'inside']) {
+      const { sim, a, b } = pair({ at: 1300 });
+      if (where === 'bed') a.state = 'bed';
+      else {
+        const frog = startBoss(sim, 'frog', { x: 4, z: 60 });
+        swallow(sim, frog, a, BOSSES.frog);
+      }
+      assert.equal(a.state, where);
+      goDown(sim, b);
+      let t = 0;
+      while (b.state === 'down' && t < 60) {
+        if (a.state !== 'dead') a.hp = 100;
+        run(sim, 1);
+        t++;
+      }
+      assert.ok(t >= 39, `${where}: given up after ${t} s`);
+    }
+  }],
+  ['but when the last one falls too, it is over quickly', () => {
+    const { sim, a, b } = pair();
+    goDown(sim, a);
+    goDown(sim, b);
+    run(sim, 4);
+    assert.deepEqual([a.state, b.state], ['dead', 'dead']);
   }],
   ['letting go starts the help again', () => {
     const { sim, a, b } = pair();
@@ -126,6 +157,44 @@ export default [
     assert.equal(again, b);
     assert.deepEqual([again.online, again.slots[0].type, again.ammo.nine], [true, 'trumpet', 33]);
     assert.equal(sim.playerList.length, 2);
+  }],
+  ['what the whole team needs does not stay away with somebody who left', () => {
+    const { sim, b } = pair({ at: 1200 });
+    sim.riddles.deer.done = sim.legendDone.unicorn = true;
+    sim.trophyAt.deer = { x: 30, z: -20 };
+    sim.legendAt.unicorn = { x: 60, z: 10 };
+    for (const type of ['trophy_deer', 'unicorn_horn', 'trumpet']) give(b, type);
+    sim.leave(b);
+    run(sim, 2);
+    assert.equal(b.slots.filter(Boolean).length, 3, 'not at once');
+    sim.minutes = 1440 + 359;
+    run(sim, 3);
+    assert.deepEqual(b.slots.filter(Boolean).map((s) => s.type), ['trumpet'], 'their own things stay theirs');
+    const at = (type) => [...sim.things.values()].find((t) => t.stack?.type === type);
+    assert.ok(Math.hypot(at('trophy_deer').x - 30, at('trophy_deer').z + 20) < 3);
+    assert.ok(Math.hypot(at('unicorn_horn').x - 60, at('unicorn_horn').z - 10) < 3);
+  }],
+  ['a full trip lets in a new browser as long as one of the four is away', () => {
+    const old = newGame({ players: 4 });
+    give(old.playerList[2], 'gnome');
+    const host = new Host({ save: serialize(old) });
+    const said = [];
+    const knock = (id, name, local = false) => {
+      const link = { send: (text) => said.push({ id, ...JSON.parse(text) }), sendFast() {}, close() {} };
+      const client = host.accept(link, local);
+      host.greet(client, { v: 1, id, name });
+      return client.player;
+    };
+    const denied = (id) => said.some((m) => m.id === id && m.k === 'deny');
+    assert.equal(knock('new-host', 'Somebody', true)?.index, 0, 'the host gets the tent of the host');
+    const mia = knock('new-browser', 'P2');
+    assert.deepEqual([mia?.index, mia?.slots[0]?.type], [2, 'gnome'], 'the same name gets the same things');
+    assert.equal(knock('p3', 'P3')?.index, 3, 'whoever is known gets their own tent');
+    assert.equal(knock('stranger', 'New')?.index, 1);
+    assert.equal(host.sim.playerList.length, 4);
+    assert.ok(!said.some((m) => m.k === 'deny'));
+    assert.equal(knock('fifth', 'Late'), null);
+    assert.ok(denied('fifth'));
   }],
   ['the fifth one finds no tent', () => {
     const sim = newGame({ players: 4 });

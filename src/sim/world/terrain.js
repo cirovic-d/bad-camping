@@ -8,51 +8,46 @@ const CELL = MAP_SIZE / FACETS;
 const FINE = 800; // lookup samples along one side
 const FINE_CELL = MAP_SIZE / FINE;
 
+// Uneven triangles over a piece of land. i0, j0: its first cell, counted from the north-west
+// corner of the map. The edges are straight, so that pieces fit together.
+export function carve(i0, j0, cols, rows) {
+  const side = cols + 1;
+  const land = {
+    cols, rows, px: new Float32Array(side * (rows + 1)), py: new Float32Array(side * (rows + 1)), pz: new Float32Array(side * (rows + 1)), index: new Uint32Array(cols * rows * 6),
+  };
+  const { px, py, pz, index } = land;
+  for (let j = 0; j <= rows; j++) {
+    for (let i = 0; i <= cols; i++) {
+      const edge = i === 0 || j === 0 || i === cols || j === rows;
+      const jx = edge ? 0 : (hash01(i + i0, j + j0, MAP_SEED) - 0.5) * 0.62 * CELL;
+      const jz = edge ? 0 : (hash01(i + i0, j + j0, MAP_SEED + 1) - 0.5) * 0.62 * CELL;
+      const k = j * side + i;
+      px[k] = (i + i0) * CELL - HALF + jx;
+      pz[k] = (j + j0) * CELL - HALF + jz;
+      py[k] = rawHeight(px[k], pz[k]);
+    }
+  }
+  let n = 0;
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const a = j * side + i;
+      const [b, c, d] = [a + 1, a + side, a + side + 1];
+      // Cut each cell along the diagonal that follows the slope, which reads as carved facets.
+      const flip = Math.abs(py[a] - py[d]) > Math.abs(py[b] - py[c]);
+      const tris = flip ? [a, c, b, b, c, d] : [a, c, d, a, d, b];
+      for (const v of tris) index[n++] = v;
+    }
+  }
+  return land;
+}
+
 // The ground is one mesh of uneven triangles. The renderer draws exactly these triangles
 // and the rules read heights rasterised from them, so feet never float or sink.
 export class Terrain {
   constructor() {
-    const side = FACETS + 1;
-    this.side = side;
-    this.px = new Float32Array(side * side);
-    this.py = new Float32Array(side * side);
-    this.pz = new Float32Array(side * side);
-    this.index = new Uint32Array(FACETS * FACETS * 6);
+    Object.assign(this, carve(0, 0, FACETS, FACETS));
     this.fine = new Float32Array((FINE + 1) * (FINE + 1));
-    this.placeVertices();
-    this.buildIndex();
     this.rasterise();
-  }
-
-  placeVertices() {
-    const { side } = this;
-    for (let j = 0; j < side; j++) {
-      for (let i = 0; i < side; i++) {
-        const edge = i === 0 || j === 0 || i === FACETS || j === FACETS;
-        const jx = edge ? 0 : (hash01(i, j, MAP_SEED) - 0.5) * 0.62 * CELL;
-        const jz = edge ? 0 : (hash01(i, j, MAP_SEED + 1) - 0.5) * 0.62 * CELL;
-        const k = j * side + i;
-        this.px[k] = i * CELL - HALF + jx;
-        this.pz[k] = j * CELL - HALF + jz;
-        this.py[k] = rawHeight(this.px[k], this.pz[k]);
-      }
-    }
-  }
-
-  buildIndex() {
-    let n = 0;
-    for (let j = 0; j < FACETS; j++) {
-      for (let i = 0; i < FACETS; i++) {
-        const a = j * this.side + i;
-        const b = a + 1;
-        const c = a + this.side;
-        const d = c + 1;
-        // Cut each cell along the diagonal that follows the slope, which reads as carved facets.
-        const flip = Math.abs(this.py[a] - this.py[d]) > Math.abs(this.py[b] - this.py[c]);
-        const tris = flip ? [a, c, b, b, c, d] : [a, c, d, a, d, b];
-        for (const v of tris) this.index[n++] = v;
-      }
-    }
   }
 
   rasterise() {

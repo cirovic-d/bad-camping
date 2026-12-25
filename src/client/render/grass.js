@@ -38,6 +38,8 @@ grow *= smoothstep(0.62, 0.3, m.b + (aSpot.z - 0.5) * 0.35);
 float woods = smoothstep(0.28, 0.5, m.g);
 grow *= 1.0 - woods * step(0.16, aSpot.z);
 grow *= smoothstep(1.0, 0.8, away);
+// Grass gets thin in the gorge of the road and stops where the map stops.
+grow *= smoothstep(197.0, 176.0, at.y) * step(max(abs(at.x), abs(at.y)), 199.0);
 if (uHole.z > 0.0) grow *= smoothstep(uHole.z * 0.74, uHole.z * 0.96, length(at - uHole.xy));
 float tall = 0.65 + 0.75 * fract(aSpot.z * 17.31);
 float meadow = sin(at.x * 0.11 + 2.0) * cos(at.y * 0.09) * 0.5 + 0.5;

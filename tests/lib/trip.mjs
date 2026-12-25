@@ -8,9 +8,9 @@ const NAMES = ['Ana', 'Bora', 'Ceca', 'Dule'];
 const bothEndings = (sim) => sim.endings.first && sim.endings.secret;
 
 // done: (sim, team) => true when there is nothing left to see. watch: called after every tick.
-export function playTrip({ players = 1, difficulty = 'normal', seed = 1, human = false, care = 0.7, hours = 12, done = bothEndings, watch = null }) {
+export function playTrip({ players = 1, difficulty = 'normal', seed = 1, human = false, secretFirst = false, care = 0.7, hours = 12, done = bothEndings, watch = null }) {
   const sim = new Sim({ seed: seed * 977 + players, difficulty });
-  const team = new Team(sim, { human });
+  const team = new Team(sim, { human, secretFirst });
   for (let i = 0; i < players; i++) {
     const p = sim.join({ id: `bot${i}`, name: NAMES[i] });
     team.campers.push(new Camper(sim, p, team, { seed: seed * 10 + i, care, human }));

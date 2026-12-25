@@ -58,8 +58,9 @@ export class Host {
 
   seat(client) {
     const msg = client.hello;
-    const known = this.sim.playerList.some((p) => p.id === msg.id);
-    if (!known && this.sim.playerList.length >= MAX_PLAYERS) return this.deny(client, 'full');
+    const { playerList } = this.sim;
+    const known = playerList.some((p) => p.id === msg.id);
+    if (!known && playerList.length >= MAX_PLAYERS && !this.takeOver(msg, client.local)) return this.deny(client, 'full');
     client.player = this.sim.join({ id: String(msg.id), name: cleanName(msg.name), look: msg.look ?? {} });
     client.voice = msg.voice ?? null;
     if (client.local) this.sim.hostIndex = client.player.index;
@@ -67,6 +68,16 @@ export class Host {
     this.flush(client);
     client.link.send(JSON.stringify({ ...this.replicator.full(client.player), started: this.started, seats: this.seats() }));
     client.ready = true;
+  }
+
+  // All four tents are taken, but somebody is away. Whoever knocks may have a new browser, or be
+  // a new friend, so they get that tent with all that is in it: the one with their name first.
+  takeOver({ id, name }, local) {
+    const away = this.sim.playerList.filter((p) => !p.online);
+    const first = local ? this.sim.hostIndex : -1;
+    const p = away.find((o) => o.name === cleanName(name)) ?? away.find((o) => o.index === first) ?? away[0];
+    if (p) p.id = String(id);
+    return !!p;
   }
 
   // Packs for another trip while everybody still sits in the lobby.

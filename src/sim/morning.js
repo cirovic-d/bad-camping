@@ -11,6 +11,7 @@ import { getUp, moveToTent, maxHp, nearFire, isAlive } from './players.js';
 import { returnLostTrophies } from './trophies.js';
 import { returnLostPages, returnLostLegends } from './legends.js';
 import { bossLeaves } from './bosses/index.js';
+import { leaveRemains } from './remains.js';
 import { liesAsBait } from './bait.js';
 
 const WIPE_WAIT = 5; // seconds of silence after the last one falls
@@ -21,7 +22,9 @@ export function newDay(sim) {
   sim.day = dayNumber(sim.minutes);
   for (const p of sim.playerList) wakeUp(sim, p);
   tidyForest(sim);
+  leaveRemains(sim);
   scatterJunk(sim);
+  takeFromAbsent(sim);
   returnLostTrophies(sim);
   returnLostPages(sim);
   returnLostLegends(sim);
@@ -44,6 +47,17 @@ function wakeUp(sim, p) {
     getUp(sim, p, maxHp(sim));
     moveToTent(sim, p);
   } else if (p.state !== 'inside' && p.state !== 'down') p.hp = Math.max(p.hp, maxHp(sim));
+}
+
+// The rest of the team cannot go on without these, so nobody sleeps on them for longer than a
+// night. They turn up again where they were earned.
+const TEAM_THINGS = ['trophy', 'legend'];
+
+function takeFromAbsent(sim) {
+  for (const p of sim.playerList) {
+    if (p.online) continue;
+    p.slots = p.slots.map((s) => (s && TEAM_THINGS.includes(ITEMS[s.type].kind) ? null : s));
+  }
 }
 
 function tidyForest(sim) {
@@ -121,6 +135,5 @@ function wipe(sim, here) {
     moveToTent(sim, p);
   }
   sim.minutes = nextMorning(sim.minutes);
-  sim.lastAged = sim.minutes;
   sim.event('wipeWake', { lost });
 }

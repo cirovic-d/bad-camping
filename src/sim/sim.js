@@ -57,6 +57,7 @@ export class Sim {
     this.dirty = new Set();
     this.later = [];
     this.felled = new Set();
+    this.remains = false; // whether the first torn body was left beside a path
     this.boss = null;
     this.money = START_MONEY;
     this.fire = newFire();

@@ -5,7 +5,7 @@ import { yawTo, turnToward, dirX, dirZ } from '../math.js';
 import { nearestPlayer, shove, isUp } from '../players.js';
 import { removeThing } from '../things.js';
 import { spotPlayer } from './senses.js';
-import { walkToward, slowDown, distanceTo, awayFrom, drive } from './steer.js';
+import { walkToward, slowDown, distanceTo, awayFrom, drive, wanderPoint } from './steer.js';
 import { strike } from './attack.js';
 import { vanish, legendFalls } from '../legends.js';
 
@@ -100,11 +100,21 @@ export const centaur = {
   move(sim, a) {
     a.t -= DT;
     const def = sim.animalDef(a);
-    if (a.calm) return a.speed > 0 ? slowDown(sim, a) : undefined;
+    if (a.calm) return stroll(sim, a, def);
     const p = opponent(sim, a, 60);
     if (p) duel(sim, a, def, p);
   },
 };
+
+// Potters about with the deer, a few steps at a time.
+function stroll(sim, a, def) {
+  if (a.t <= 0) {
+    const to = wanderPoint(sim, a, 6);
+    Object.assign(a, { state: a.state === 'walk' ? 'idle' : 'walk', t: sim.rng.range(4, 9), goalX: to.x, goalZ: to.z });
+  }
+  if (a.state === 'walk' && distanceTo(a, a.goalX, a.goalZ) > 1) walkToward(sim, a, a.goalX, a.goalZ, def.walk, 2, 5);
+  else slowDown(sim, a, 6);
+}
 
 function wakeUp(sim, a) {
   a.calm = false;
@@ -156,12 +166,13 @@ function duel(sim, a, def, p) {
 
 const HEADS = 3;
 const LEASH = 65; // metres from the crater's middle it will go
+const BED = { x: CRATER.x - 4, z: CRATER.z + 9 };
 
 export const cerberus = {
   spawn(sim, a) {
     a.fed = 0;
     a.patience = 30;
-    a.state = 'sit';
+    a.state = 'walk';
   },
   think(sim, a) {
     if (a.state === 'content') return;
@@ -184,6 +195,10 @@ export const cerberus = {
     const def = sim.animalDef(a);
     if (a.state === 'content') return calmDown(sim, a);
     if (!a.angry) {
+      if (a.state === 'walk') {
+        if (distanceTo(a, BED.x, BED.z) < 2) a.state = 'sit';
+        return walkToward(sim, a, BED.x, BED.z, def.walk, 2, 6);
+      }
       if (a.foe) a.yaw = turnToward(a.yaw, yawTo(a.x, a.z, a.foe.body.x, a.foe.body.z), 2 * DT);
       return slowDown(sim, a);
     }
@@ -192,7 +207,7 @@ export const cerberus = {
     if (a.homing) {
       a.homing = strayed > LEASH * 0.6;
       a.state = 'close';
-      return walkToward(sim, a, CRATER.x - 4, CRATER.z + 9, def.run, 4, 16);
+      return walkToward(sim, a, BED.x, BED.z, def.run, 4, 16);
     }
     const p = opponent(sim, a, 60);
     if (p) hound(sim, a, def, p);

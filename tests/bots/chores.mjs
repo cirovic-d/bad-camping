@@ -85,13 +85,14 @@ export function* buy(me, id) {
   return me.say({ c: 'use', on: 'buy', a: id }) && p.online;
 }
 
-// Has a word with Uncle Rade. A story takes as long as it takes to listen to.
+// Has a word with Uncle Rade, or opens his book when he is gone. A story takes as long as it
+// takes to listen to.
 export function* talk(me) {
   const { sim } = me;
   if (!isOpen(sim) || !(yield* enterHut(me))) return false;
   const told = () => Object.values(sim.riddles).filter((r) => r.told).length;
   const before = told();
-  me.say({ c: 'use', on: 'vendor' });
+  me.say({ c: 'use', on: sim.final.gone ? 'story' : 'vendor' });
   for (let i = 0; i < 6 * 30 && told() === before; i++) yield;
   if (told() > before) yield* me.wait(me.human ? sim.vendor.talkT + 3 : 1);
   return told() > before;

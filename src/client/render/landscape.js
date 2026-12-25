@@ -1,7 +1,8 @@
 import { CRATER } from '../../data/map.js';
 import { Stage } from './stage.js';
 import { Sky } from './sky.js';
-import { buildGround, paintMap } from './ground.js';
+import { buildGround, paintMap, VALLEY } from './ground.js';
+import { Beyond, treesBeyond } from './beyond.js';
 import { buildForest } from './forest.js';
 import { Grass } from './grass.js';
 import { buildDecor, buildRocks } from './decor.js';
@@ -46,13 +47,15 @@ export class Landscape {
 
   addGround() {
     const { terrain } = this.world;
-    this.map = paintMap(terrain);
+    this.map = paintMap(VALLEY, (x, z) => terrain.height(x, z));
     this.scene.add(buildGround(terrain, this.map));
+    this.beyond = new Beyond(this.scene);
     this.water = new Water(this.scene, this.map);
   }
 
   addForest() {
-    this.forest = buildForest(this.scene, this.world.trees);
+    // Those beyond the edge come last: a tree is felled by its place in the list.
+    this.forest = buildForest(this.scene, [...this.world.trees, ...treesBeyond()]);
     this.rocks = buildRocks(this.scene, this.world.rocks);
   }
 
@@ -134,6 +137,7 @@ export class Landscape {
     this.rocks.update(camera, [this.view * 0.6], reach);
     this.decor.update(camera, [quality.decor], reach * 0.55);
     this.grass.follow(x, z, fx, fz);
+    this.beyond.look(x, z);
     this.motes.follow(x + fx * 9, y, z + fz * 9);
     this.nearCrater = Math.max(0, 1 - Math.hypot(x - CRATER.x, z - CRATER.z) / 95);
     this.afterglow.light(this.stage.lights, this.nearCrater);

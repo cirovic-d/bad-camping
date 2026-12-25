@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { ANIMALS } from '../../src/data/animals.js';
 import { BOSSES } from '../../src/data/bosses.js';
 import { PLAYER_SCALE } from '../../src/data/difficulty.js';
 import { startBoss } from '../../src/sim/bosses/index.js';
@@ -48,6 +49,11 @@ function animalHit(difficulty) {
 function creatureHealth(difficulty, players) {
   const sim = newGame({ difficulty, players });
   return startBoss(sim, 'deer', SPOT).maxHp / BOSSES.deer.hp;
+}
+
+function animalHealth(difficulty, type) {
+  const sim = newGame({ difficulty });
+  return createAnimal(sim, type, SPOT.x, SPOT.z).hp / ANIMALS[type].hp;
 }
 
 function windup(difficulty) {
@@ -117,6 +123,10 @@ export default [
     for (const n of [1, 2, 3, 4]) assert.ok(near(creatureHealth(d, n), w.health * [0, 1, 1.6, 2.1, 2.6][n], 0.001), `${d} with ${n}`);
     assert.deepEqual(PLAYER_SCALE.slice(1), [1, 1.6, 2.1, 2.6]);
   })],
+  ['enemy health, animals: those that fight back, not those that run', each((d, w) => {
+    for (const type of ['wolf', 'boar']) assert.ok(near(animalHealth(d, type), w.health, 0.001), `${d}: ${type}`);
+    for (const type of ['rabbit', 'deer', 'fox', 'owl']) assert.equal(animalHealth(d, type), 1, `${d}: ${type}`);
+  })],
   ['wind-up time', each((d, w) => assert.ok(near(windup(d), w.windup, 0.001), d))],
   ['time to rescue a friend', each((d, w) => assert.ok(near(secondsToRescue(d), w.rescue, 0.2), `${d}: ${secondsToRescue(d)}`))],
   ['bonus to the drop chance', each((d, w) => assert.ok(near(dropChance({ solo: false, misses: 0, difficulty: d }), 0.5 + w.bonus, 1e-9), d))],
@@ -132,5 +142,15 @@ export default [
     assert.equal(sim.difficulty, 'normal');
     sim.command(host, { c: 'easier', to: 'relaxed' });
     assert.equal(sim.difficulty, 'relaxed');
+  }],
+  ['made easier, the extra self-revives are there at once', () => {
+    const sim = newGame({ difficulty: 'hard' });
+    const [p] = sim.playerList;
+    assert.equal(p.soloRevives, TABLE.hard.revives);
+    sim.command(p, { c: 'easier', to: 'normal' });
+    assert.equal(p.soloRevives, TABLE.normal.revives);
+    p.soloRevives = 0; // used up today
+    sim.command(p, { c: 'easier', to: 'relaxed' });
+    assert.equal(p.soloRevives, TABLE.relaxed.revives - TABLE.normal.revives);
   }],
 ];

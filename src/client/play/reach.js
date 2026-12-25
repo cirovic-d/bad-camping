@@ -117,7 +117,7 @@ export class Reach {
 
   thing(t) {
     if (t.kind === 'carcass') {
-      return { kind: 'carcass', id: t.id, x: t.x, y: t.y + 0.25, z: t.z, title: fill(STR.carcass, { name: STR.animals[t.animal] }), note: this.note(weightClass(thingMass(t)), carcassPrice(t)), act: this.knife ? 'harvest' : 'carry', tap: 'carry' };
+      return { kind: 'carcass', id: t.id, x: t.x, y: t.y + 0.25, z: t.z, title: fill(STR.carcass, { name: STR.animals[t.animal] }), note: this.note(weightClass(thingMass(t), true), carcassPrice(t)), act: this.knife ? 'harvest' : 'carry', tap: 'carry' };
     }
     const def = ITEMS[t.stack.type];
     const find = { kind: 'item', id: t.id, type: t.stack.type, x: t.x, y: t.y + reachOf(t.stack.type) + 0.1, z: t.z, ...describe(t.stack), act: def.size === 'big' ? 'carry' : 'pick' };
@@ -176,7 +176,7 @@ export function describe(stack) {
   if (stack.up) title += ` (${STR.upgrades[stack.type]})`;
   if (stack.n > 1) title += ` × ${stack.n}`;
   const price = def.kind === 'weapon' ? Math.round(WEAPONS[stack.type].price * 0.5) : itemPrice(stack) * (stack.n ?? 1);
-  return { title, note: `${STR.weight[weightClass(def.mass)]} · $${price}` };
+  return { title, note: `${STR.weight[weightClass(def.mass, def.size === 'big')]} · $${price}` };
 }
 
 // What each fixed place offers right now. Nothing means it stays silent.
@@ -194,7 +194,7 @@ const SPOTS = {
   radio: () => ({ act: 'radio' }),
   van: (r, s, state) => (state.trophies?.n >= 5 ? { act: 'van' } : { title: STR.act.vanBlocked, act: '' }),
   vendor: (r, s, state) => (inShop(state) && !state.vendor.gone ? { title: STR.places.vendor.replace(/'s$/, ''), act: 'talk' } : null),
-  story: (r, s, state) => (inShop(state) && !state.vendor.gone && state.journal?.told.length ? { act: 'open', title: STR.journal.title } : null),
+  story: (r, s, state) => (inShop(state) && (state.vendor.gone || state.journal?.told.length) ? { act: 'open', title: STR.journal.title } : null),
   counter: (r, s, state) => (inShop(state) && r.held && !r.busy ? { act: 'sell', ...describe(r.held) } : null),
   door: (r, s, state) => (state.vendor?.open ? null : { title: STR.act.door, act: '' }),
   offer(r, s, state, mirror) {

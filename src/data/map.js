@@ -4,7 +4,7 @@
 export const MAP_SIZE = 400;
 export const HALF = MAP_SIZE / 2;
 export const MAP_SEED = 7741;
-export const SOUTH_END = 179; // the road goes on, but nobody gets further
+export const SOUTH_END = 179; // the road goes on round a bend, but nobody gets further
 
 // r: radius kept clear of trees. flat: radius levelled for building. h: ground height there.
 export const PLACES = {
@@ -62,7 +62,7 @@ export const TRAILS = [
   { w: 1.1, pts: [[-73, 53], [-90, 46], [-102, 36], [-113, 28]] },
   { w: 1.1, pts: [[-62, 68], [-54, 92], [-62, 114], [-60, 131]] },
   { w: 1.1, pts: [[-71, 144], [-90, 138], [-104, 128], [-117, 123]] },
-  { w: 3.0, road: true, pts: [[3, 20], [-5, 44], [-2, 76], [7, 108], [5, 140], [4, 166], [6, 204]] },
+  { w: 3.0, road: true, pts: [[3, 20], [-5, 44], [-2, 76], [7, 108], [5, 140], [4, 166], [5, 184], [10, 204], [22, 222], [40, 236], [62, 244], [92, 248]] },
   { w: 1.2, pts: [[8, 112], [18, 118], [28, 118]] },
   { w: 1.2, pts: [[53, 116], [70, 108], [84, 110], [95, 106]] },
   { w: 1.1, pts: [[113, 110], [126, 124], [136, 138], [144, 143]] },

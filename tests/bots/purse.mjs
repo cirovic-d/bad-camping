@@ -39,7 +39,7 @@ export class Purse {
   due() {
     if (this.greedy) return [];
     const ids = openRiddles(this.sim).filter((r) => this.have(r) >= r.count).map((r) => r.id);
-    if (this.sim.final.ready && this.sim.endings.first) ids.push('rade');
+    if (this.sim.final.ready && (this.sim.endings.first || this.secretFirst)) ids.push('rade');
     return ids;
   }
 

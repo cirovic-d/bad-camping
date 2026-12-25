@@ -54,6 +54,7 @@ export class Sight {
     const list = mirror.players.filter((p) => p?.last?.online && p.index !== game.index && p.last.state !== 'dead');
     const friend = list[game.watching % Math.max(1, list.length)] ?? me;
     game.watchingFriend = true;
+    game.standing = list.length;
     game.friend = friend === me ? null : friend;
     controls.zoom = 1;
     eye.watch(dt, friend, controls.yaw, controls.pitch, friend.last.state === 'down' || friend === me ? 0.7 : 1.5);

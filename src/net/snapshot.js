@@ -1,4 +1,5 @@
 import { Reader, Writer, packPos, unpackPos, packAngle, unpackAngle, packUnit, unpackUnit, packShare, unpackShare } from './bytes.js';
+import { SNAPSHOT_EVERY } from '../config.js';
 import { FAST, ITEM_IDS, NO_ITEM, KNIFE_IN_HAND, PLAYER_STATES, ANIMAL_STATES, BOSS_IDS, BOSS_ACTS, codeOf } from './protocol.js';
 import { BTN } from '../sim/movement.js';
 import { KNIFE } from '../sim/inventory.js';
@@ -10,7 +11,8 @@ import { EAT_TIME } from '../sim/combat.js';
 const MAX_BYTES = 1150;
 const THING_BYTES = 16;
 const ANIMAL_BYTES = 13;
-const NEAR = 130; // metres within which a client hears about animals at once
+const NEAR = 130; // metres within which a client hears about animals and things at once
+const FAR_EVERY = 30; // ticks between two words about something that moves further away
 
 const writer = new Writer(4096);
 
@@ -201,7 +203,8 @@ function writeThings(w, sim, me) {
   w.u8(0);
   for (const t of sim.moving) {
     if (n >= 255 || w.at + THING_BYTES > MAX_BYTES) break;
-    if (Math.abs(t.x - me.body.x) > NEAR || Math.abs(t.z - me.body.z) > NEAR) continue;
+    const near = Math.abs(t.x - me.body.x) < NEAR && Math.abs(t.z - me.body.z) < NEAR;
+    if (!near && (sim.tick + t.id) % FAR_EVERY >= SNAPSHOT_EVERY) continue;
     w.u16(t.id);
     w.i16(packPos(t.x));
     w.i16(packPos(t.y));

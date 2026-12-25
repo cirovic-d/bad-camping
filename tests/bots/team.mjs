@@ -25,10 +25,11 @@ const NIGHT_RATE = 600 / 360;
 const SET_OUT = { rabbit: [840, 1150], frog: [930, 1165], deer: [900, 1150], bear: [450, 705], owl: [880, 1150] };
 
 export class Team extends Purse {
-  constructor(sim, { human = false } = {}) {
+  constructor(sim, { human = false, secretFirst = false } = {}) {
     super();
     this.sim = sim;
     this.human = human;
+    this.secretFirst = secretFirst; // settles things with Uncle Rade before anybody drives home
     this.campers = [];
     this.greedy = false; // turns everything into money and has no ear for stories
     this.swept = {}; // place: day it was searched
@@ -214,8 +215,9 @@ export class Team extends Purse {
     if (this.hungry(me) && this.inChests(isFood)) return say('takes supper along', chores.unstash(me, isFood, () => me.count(isFood) >= 4));
     const call = nextCall(sim);
     if (call && this.dueSoon(me, call) && this.ready(call.riddle.id)) return say(`waits for ${call.riddle.id}`, waitFor(me, call.riddle));
-    if (countTrophies(sim) === 5 && !sim.endings.first) return say('drives home', chores.driveHome(me));
-    if (sim.final.ready && sim.endings.first && inWindow(sim.minutes, 1140, 300) && this.ready('rade')) return say('last evening', lastEvening(me));
+    const { first, secret } = sim.endings;
+    if (countTrophies(sim) === 5 && !first && (secret || !this.secretFirst)) return say('drives home', chores.driveHome(me));
+    if (sim.final.ready && (first || this.secretFirst) && inWindow(sim.minutes, 1140, 300) && this.ready('rade')) return say('last evening', lastEvening(me));
     const treasure = (s) => ITEMS[s.type].kind === 'legend';
     if (me.slotOf(treasure) >= 0 && !inWindow(sim.minutes, 1140, 300)) return say('hides a treasure', chores.stash(me, treasure));
     const legend = this.legend(me);

@@ -97,7 +97,8 @@ export const SPOILED_PRICE = 1;
 export const COOK_TIME = 14;
 export const BURN_TIME = 26;
 
-export const weightClass = (mass) => (mass < 0.4 ? 'light' : mass < 2.5 ? 'handy' : mass < 6.5 ? 'heavy' : 'huge');
+// How it feels to carry. Whatever takes both hands says so, however little it weighs.
+export const weightClass = (mass, bothHands) => (bothHands ? 'huge' : mass < 0.4 ? 'light' : mass < 2.5 ? 'handy' : 'heavy');
 
 // What one unit sells for, given its condition.
 export function itemPrice(stack) {

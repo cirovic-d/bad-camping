@@ -4,6 +4,7 @@ import { glove } from '../../models/creatures/rade.js';
 import { Mesher } from '../../models/mesher.js';
 import { clamp01, ease, lerp } from '../anim/ease.js';
 import { SEATS, VIEWS } from '../menu/scene.js';
+import { roadHeight } from '../render/beyond.js';
 
 // The shots of both films. Each says how long it lasts, what the clock shows, which line
 // appears when, and where the camera is. f: the Film.
@@ -30,8 +31,8 @@ function drive(f, metres, dt) {
   const at = clamp01(metres / f.long);
   f.way.getPointAt(at, spot);
   f.way.getTangentAt(at, ahead);
-  const y = world.height(spot.x, spot.z);
-  const slope = world.height(spot.x + ahead.x * 1.6, spot.z + ahead.z * 1.6) - world.height(spot.x - ahead.x * 1.6, spot.z - ahead.z * 1.6);
+  const y = roadHeight(world, spot.x, spot.z);
+  const slope = roadHeight(world, spot.x + ahead.x * 1.6, spot.z + ahead.z * 1.6) - roadHeight(world, spot.x - ahead.x * 1.6, spot.z - ahead.z * 1.6);
   const bump = Math.sin(metres * 2.1) * 0.02 + Math.sin(metres * 5.3 + 1) * 0.012;
   f.home ??= { position: van.position.clone(), yaw: van.rotation.y };
   // It stands beside the road and has to find its way onto it.
@@ -114,7 +115,7 @@ export const FIRST = [
       f.engine = true;
       drive(f, 116 + t * 9.5, dt);
       const { van } = f.game.land.scenery;
-      f.aim(9.6, 1.0, 170, van.position.x, 1.2, van.position.z, 48);
+      f.aim(7.7, 1.0, 172.5, van.position.x, 1.2, van.position.z, 48);
     },
   },
   {
@@ -128,7 +129,7 @@ export const FIRST = [
       f.engine = false;
     },
   },
-  view([83.4, 1.9, 21.5], [97, 1.7, 5], 1172, 46, { drift: [0, -0.1], cast: [['deer', 87.2, 5.6, -1.45, 'eat'], ['deer', 84.8, 3.4, -2.2, 'alert']], before: (f) => (f.game.land.scenery.van.visible = false) }),
+  view([82.7, 1.9, 21.5], [97, 1.7, 5], 1172, 46, { drift: [0, -0.1], cast: [['deer', 87.2, 5.6, -1.45, 'eat'], ['deer', 84.8, 3.4, -2.2, 'alert']], before: (f) => (f.game.land.scenery.van.visible = false) }),
   view([52.5, 1.5, 126.5], [40, 2.2, 116.5], 1176, 44, { drift: [-0.12, 0.06], cast: [['wolf', 41.2, 115.4, -2.3, 'alert'], ['wolf', 37.6, 118.8, -1.2, 'idle']] }),
   view([-53.6, 1.35, -34.2], [-61, 1.5, -41.5], 1180, 44, { drift: [-0.05, 0.09], cast: [['fox', -60.3, -39.7, -2.3, 'alert', 0.92]] }),
   view([92.6, 1.4, 109.5], [104, 8, 104], 1184, 48, { drift: [0.02, 0.1] }),

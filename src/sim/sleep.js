@@ -58,7 +58,6 @@ export function stepSleep(sim) {
   const wake = wakeTime(sim);
   const blocked = wake.early && wake.at <= sim.minutes + 0.01;
   sim.minutes = Math.max(sim.minutes, wake.at);
-  sim.lastAged = Math.min(sim.lastAged, sim.minutes);
   for (const p of living) leaveBed(sim, p);
   sim.event('wake', { early: wake.early });
   if (wake.early) sim.event('notice', { key: 'cantSleep' });
