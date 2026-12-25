@@ -1,0 +1,128 @@
+import { MeshLambertMaterial, MeshDepthMaterial, RGBADepthPacking } from 'three';
+import { shared, hazeChunk, windChunk } from './shared.js';
+
+// Every solid thing in the world uses one of these. They are ordinary Lambert materials with
+// vertex colours, plus our own haze, wind, glow and light through leaves.
+
+const cache = new Map();
+
+// options: wind (needs aSway), glow (needs aGlow), leafy, facets (normals from the shape,
+// for anything that bends), see (opacity), flash (own uniform that whitens the surface).
+export function worldMaterial(options = {}) {
+  const key = JSON.stringify(options);
+  if (!options.own && cache.has(key)) return cache.get(key);
+  const material = new MeshLambertMaterial({ vertexColors: options.plain !== true, flatShading: !!options.facets });
+  if (options.color) material.color.set(options.color);
+  if (options.see !== undefined) {
+    material.transparent = true;
+    material.opacity = options.see;
+    material.depthWrite = options.depthWrite ?? false;
+  }
+  if (options.side !== undefined) material.side = options.side;
+  if (options.own) material.userData.flash = { value: 0 };
+  patch(material, options);
+  if (!options.own) cache.set(key, material);
+  return material;
+}
+
+function patch(material, options) {
+  const flags = ['wind', 'glow', 'leafy', 'own', 'ghost'].filter((k) => options[k]);
+  material.customProgramCacheKey = () => `world-${flags.join('-')}`;
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, shared);
+    if (options.own) shader.uniforms.uFlash = material.userData.flash;
+    const defs = flags.map((f) => `#define IS_${f.toUpperCase()}\n`).join('');
+    shader.vertexShader = defs + shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERTEX_BODY}`)
+      .replace('#include <fog_vertex>', WORLD_POSITION);
+    shader.fragmentShader = defs + shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${FRAGMENT_HEAD}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${FRAGMENT_GLOW}`)
+      .replace('#include <opaque_fragment>', `${FRAGMENT_LEAF}\n#include <opaque_fragment>`)
+      .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyHaze(gl_FragColor.rgb, vWorld);');
+  };
+}
+
+const VERTEX_HEAD = /* glsl */ `
+varying vec3 vWorld;
+#ifdef IS_GLOW
+attribute float aGlow;
+varying float vGlow;
+#endif
+#ifdef IS_WIND
+attribute float aSway;
+${windChunk}
+#endif
+`;
+
+const VERTEX_BODY = /* glsl */ `
+#ifdef IS_GLOW
+vGlow = aGlow;
+#endif
+#ifdef IS_WIND
+#ifdef USE_INSTANCING
+  mat3 turn = mat3(instanceMatrix);
+  vec3 rootAt = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+  transformed += (windAt(rootAt, aSway) * turn) / dot(turn[0], turn[0]);
+#else
+  transformed += windAt((modelMatrix * vec4(transformed, 1.0)).xyz, aSway) * mat3(modelMatrix);
+#endif
+#endif
+`;
+
+const WORLD_POSITION = /* glsl */ `
+vec4 worldAt = vec4(transformed, 1.0);
+#ifdef USE_INSTANCING
+worldAt = instanceMatrix * worldAt;
+#endif
+vWorld = (modelMatrix * worldAt).xyz;
+`;
+
+const FRAGMENT_HEAD = /* glsl */ `
+varying vec3 vWorld;
+#ifdef IS_GLOW
+varying float vGlow;
+#endif
+#ifdef IS_OWN
+uniform float uFlash;
+#endif
+#ifdef IS_LEAFY
+uniform float uLeafLight;
+uniform vec3 uSunColor;
+#endif
+uniform float uStrange;
+${hazeChunk}
+`;
+
+const FRAGMENT_GLOW = /* glsl */ `
+#ifdef IS_GLOW
+totalEmissiveRadiance += diffuseColor.rgb * vGlow;
+#endif
+#ifdef IS_OWN
+totalEmissiveRadiance += vec3(1.0, 0.86, 0.74) * uFlash;
+#endif
+`;
+
+// Low sun shining through a leaf toward the eye.
+const FRAGMENT_LEAF = /* glsl */ `
+#ifdef IS_LEAFY
+{
+  vec3 toEye = normalize(vWorld - cameraPosition);
+  float through = pow(max(dot(toEye, uSunDir), 0.0), 3.0);
+  outgoingLight += diffuseColor.rgb * uSunColor * through * uLeafLight;
+}
+#endif
+#ifdef IS_GHOST
+{
+  vec3 toEye = normalize(vWorld - cameraPosition);
+  float rim = 1.0 - abs(dot(toEye, normalize(vNormal)));
+  outgoingLight = vec3(0.45, 0.95, 0.88) * (0.35 + rim * 1.4);
+}
+#endif
+`;
+
+// Used by the sun's shadow pass for skinned or swaying meshes.
+export function shadowMaterial() {
+  return new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+}

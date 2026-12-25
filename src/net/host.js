@@ -1,0 +1,145 @@
+import { SNAPSHOT_EVERY, TICK_RATE, MAX_PLAYERS } from '../config.js';
+import { Replicator, forPlayer } from './replicator.js';
+import { encodeSnapshot } from './snapshot.js';
+import { decodeInputs } from './inputs.js';
+import { Sim } from '../sim/sim.js';
+import { serialize, restore } from '../sim/save.js';
+
+export const PROTOCOL = 1;
+const SILENCE = 12 * TICK_RATE; // ticks without a word before a guest counts as gone
+
+// Runs the simulation and talks to every client, including the one on the same page.
+// A link is anything with send, sendFast, close and the callbacks onMessage, onFast, onClose.
+export class Host {
+  constructor({ options = {}, save = null } = {}) {
+    this.sim = save ? restore(save) : new Sim(options);
+    this.replicator = new Replicator(this.sim);
+    this.clients = [];
+    this.started = false; // the trip has begun, the lobby is closed
+    this.beforeTick = null;
+    this.onSave = null;
+    this.onChange = null; // somebody came or went
+  }
+
+  accept(link, local = false) {
+    const client = { link, local, player: null, sentTick: 0, turn: 0, heard: this.sim.tick, voice: null };
+    link.onMessage = (text) => this.read(client, text);
+    link.onFast = (buffer) => this.readFast(client, buffer);
+    link.onClose = () => this.drop(client);
+    this.clients.push(client);
+    return client;
+  }
+
+  read(client, text) {
+    let msg;
+    try {
+      msg = JSON.parse(text);
+    } catch {
+      return;
+    }
+    client.heard = this.sim.tick;
+    if (msg.k === 'hello') return this.greet(client, msg);
+    if (!client.player) return;
+    if (msg.k === 'cmd') this.sim.command(client.player, msg.c);
+    else if (msg.k === 'bye') this.drop(client);
+  }
+
+  greet(client, msg) {
+    if (client.player) return;
+    if (msg.v !== PROTOCOL) return this.deny(client, 'version');
+    const twin = this.clients.find((c) => c !== client && c.player?.id === msg.id);
+    if (twin) this.drop(twin); // the same person came back before the old line was noticed dead
+    const known = this.sim.playerList.some((p) => p.id === msg.id);
+    if (!known && this.sim.playerList.length >= MAX_PLAYERS) return this.deny(client, 'full');
+    client.player = this.sim.join({ id: String(msg.id), name: cleanName(msg.name), look: msg.look ?? {} });
+    client.voice = msg.voice ?? null;
+    if (client.local) this.sim.hostIndex = client.player.index;
+    // Changes up to now go to the others first, so nobody hears them twice.
+    this.flush(client);
+    client.link.send(JSON.stringify({ ...this.replicator.full(client.player), started: this.started, seats: this.seats() }));
+    client.ready = true;
+    this.tellSeats();
+  }
+
+  deny(client, why) {
+    client.link.send(JSON.stringify({ k: 'deny', why }));
+    setTimeout(() => client.link.close(), 400);
+    this.clients = this.clients.filter((c) => c !== client);
+  }
+
+  drop(client) {
+    if (!this.clients.includes(client)) return;
+    this.clients = this.clients.filter((c) => c !== client);
+    if (client.player) this.sim.leave(client.player);
+    client.link.close();
+    this.tellSeats();
+  }
+
+  // Who can be called for a voice line, by player.
+  seats() {
+    return this.clients.filter((c) => c.player).map((c) => ({ index: c.player.index, voice: c.voice }));
+  }
+
+  tellSeats() {
+    this.broadcast(JSON.stringify({ k: 'seats', seats: this.seats() }));
+    this.onChange?.();
+  }
+
+  broadcast(text) {
+    for (const c of this.clients) if (c.ready) c.link.send(text);
+  }
+
+  readFast(client, buffer) {
+    if (!client.player) return;
+    client.heard = this.sim.tick;
+    let packet;
+    try {
+      packet = decodeInputs(buffer);
+    } catch {
+      return;
+    }
+    for (const input of packet.inputs) this.sim.input(client.player, input);
+    client.loud = packet.loud;
+  }
+
+  start() {
+    this.started = true;
+    this.broadcast(JSON.stringify({ k: 'start' }));
+  }
+
+  // One step of the game. The caller keeps the time, see clock.js.
+  tick() {
+    this.beforeTick?.();
+    const { sim } = this;
+    if (this.started) {
+      for (const c of this.clients) if (c.player) sim.loudness(c.player, c.loud ?? 0);
+      sim.step();
+    } else sim.tick++;
+    this.flush();
+    for (const c of this.clients) {
+      if (!c.ready) continue;
+      if (c.local || sim.tick % SNAPSHOT_EVERY === 0) c.link.sendFast(encodeSnapshot(sim, c.player, c));
+      if (!c.local && sim.tick - c.heard > SILENCE) this.drop(c);
+    }
+    if (sim.wantSave) this.save();
+  }
+
+  flush(except = null) {
+    const update = this.replicator.collect();
+    if (!update) return;
+    for (const c of this.clients) if (c.ready && c !== except) c.link.send(forPlayer(update, c.player.index));
+  }
+
+  save() {
+    this.sim.wantSave = false;
+    this.onSave?.(serialize(this.sim));
+  }
+
+  stop() {
+    this.broadcast(JSON.stringify({ k: 'bye' }));
+    for (const c of this.clients) c.link.close();
+    this.clients = [];
+  }
+}
+
+const cleanName = (name) => String(name ?? '').replace(/[<>&"]/g, '').trim().slice(0, 14) || 'Camper';

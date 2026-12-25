@@ -123,6 +123,7 @@ export class Sim {
     p.name = name;
     p.look = look;
     p.lastSeq = 0;
+    p.selN = 0;
     p.queue.length = 0;
     p.idle = 0;
     if (p.state === 'bed') p.state = 'up';

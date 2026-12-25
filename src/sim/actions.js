@@ -1,7 +1,7 @@
 import { ITEMS } from '../data/items.js';
 import { PLACES } from '../data/map.js';
 import { OFFERS, STORY_BOOK, VENDOR_SPOT } from '../data/shop.js';
-import { KNIFE, moveBetween, takeFrom, isBig } from './inventory.js';
+import { moveBetween, takeFrom, isBig } from './inventory.js';
 import { canAct, heldStack, updateMods } from './players.js';
 import { pickUp, dropHeld, throwHeld } from './hands.js';
 import { putOnGrill, takeOffGrill, lightFire } from './fire.js';
@@ -66,15 +66,6 @@ const COMMANDS = {
     if (Number.isFinite(c.yaw)) p.yaw = c.yaw;
     if (Number.isFinite(c.pitch)) p.pitch = c.pitch;
     return throwHeld(sim, p, c.power ?? 0.5);
-  },
-  slot: (sim, p, c) => {
-    if (!Number.isInteger(c.i) || c.i < 0 || c.i > KNIFE || c.i === p.sel) return false;
-    p.sel = c.i;
-    p.eat = 0;
-    p.gun.reload = 0;
-    p.gun.cool = Math.max(p.gun.cool, 0.25);
-    sim.event('select', { p: p.index, i: c.i });
-    return true;
   },
   use: (sim, p, c) => canAct(p) && !!USES[c.on]?.(sim, p, c.a),
   move: (sim, p, c) => moveItem(sim, p, c),

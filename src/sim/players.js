@@ -13,9 +13,11 @@ import { newGunState } from './gunstate.js';
 export const MAX_HP = 100;
 export const HELP_TIME = 4;
 export const REVIVE_TIME = 6;
+export const DRAW_TIME = 0.25; // seconds before a newly drawn weapon can be used
 const MAX_QUEUE = 6;
 
-const emptyInput = () => ({ seq: 0, mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0, view: 0 });
+// view: the tick the player was looking at. sel/selN: chosen slot and how often they chose.
+export const emptyInput = () => ({ seq: 0, mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0, view: 0, sel: KNIFE, selN: 0 });
 const emptyAmmo = () => Object.fromEntries(Object.keys(AMMO).map((k) => [k, 0]));
 
 export function createPlayer(sim, id, name, look, index) {
@@ -26,7 +28,7 @@ export function createPlayer(sim, id, name, look, index) {
     input: emptyInput(), queue: [], idle: 0, lastSeq: 0,
     hp: MAX_HP, state: 'up', // up, down, dead, bed, tumble, inside
     timer: 0, soloRevives: 0,
-    slots: new Array(SLOTS).fill(null), sel: KNIFE, ammo: emptyAmmo(), sharp: 0,
+    slots: new Array(SLOTS).fill(null), sel: KNIFE, selN: 0, ammo: emptyAmmo(), sharp: 0,
     carry: 0, lantern: false, gun: newGunState(), hold: null, eat: 0, charge: 0,
     limp: null, // Rapier body while tumbling or dead
     carriedBy: null, loud: 0, stepT: 0, hurtT: 99, snared: 0, lastHurtBy: '', trail: new Float32Array(48),
@@ -60,6 +62,7 @@ export function queueInput(player, input) {
 
 export function stepPlayers(sim) {
   for (const p of sim.playerList) {
+    if (p.limp) followLimp(p);
     if (!p.online) continue;
     updateMods(sim, p);
     const n = p.queue.length > MAX_QUEUE ? 2 : 1;
@@ -68,7 +71,6 @@ export function stepPlayers(sim) {
     p.snared = Math.max(0, p.snared - DT);
     if (p.state === 'tumble') stepTumble(sim, p);
     else if (p.state === 'down') stepDowned(sim, p);
-    if (p.limp) followLimp(p);
     recordTrail(sim, p);
   }
   separatePlayers(sim);
@@ -82,6 +84,7 @@ function takeInput(sim, p) {
   } else if (++p.idle > 10) {
     p.input = { ...p.input, mx: 0, mz: 0, b: 0 };
   }
+  if (p.input.selN !== p.selN) selectSlot(sim, p, p.input.sel, p.input.selN);
   p.yaw = p.input.yaw;
   p.pitch = clamp(p.input.pitch, -1.55, 1.55);
   if (p.mods.mode === 'none') return;
@@ -89,6 +92,16 @@ function takeInput(sim, p) {
   stepBody(p.body, p.input, p.mods, sim.world);
   if (p.body.landed) onLanded(sim, p, p.body.landed);
   if (wasAir || p.body.ground) stepNoise(sim, p);
+}
+
+function selectSlot(sim, p, slot, times) {
+  p.selN = times;
+  if (slot === p.sel || slot < 0 || slot > KNIFE) return;
+  p.sel = slot;
+  p.eat = 0;
+  p.gun.reload = 0;
+  p.gun.cool = Math.max(p.gun.cool, DRAW_TIME);
+  sim.event('select', { p: p.index, i: slot });
 }
 
 export function updateMods(sim, p) {
