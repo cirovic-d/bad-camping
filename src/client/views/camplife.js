@@ -1,4 +1,4 @@
-import { Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, OctahedronGeometry, Quaternion, Vector3 } from 'three';
+import { Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, OctahedronGeometry } from 'three';
 import { PLACES } from '../../data/map.js';
 import { LAYOUT } from '../../data/layout.js';
 import { RIDDLE_IDS } from '../../data/riddles.js';
@@ -8,17 +8,13 @@ import { Mesher } from '../../models/mesher.js';
 import { TROPHY_HOOKS } from '../../models/props/camp.js';
 import { worldMaterial } from '../render/material.js';
 import { follow, ease } from '../anim/ease.js';
+import { Flames } from './flames.js';
 
 // What lives at camp: the fire, meat on the grill, light bulbs, trophies on the post.
 
-const TONGUES = 9;
 const RAW = new Color('#ffffff');
 const BROWN = new Color('#a06a3c');
 const m = new Matrix4();
-const q = new Quaternion();
-const up = new Vector3(0, 1, 0);
-const p = new Vector3();
-const s = new Vector3();
 
 export class CampLife {
   constructor(scene, world, bursts, bulbs) {
@@ -39,11 +35,8 @@ export class CampLife {
     this.evening = 0;
   }
 
-  // Tongues of flame: crooked leaves of light that lick upward, one inside the other.
   addFlames() {
-    this.flames = new InstancedMesh(flameShape(), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }), TONGUES);
-    this.flames.frustumCulled = false;
-    this.root.add(this.flames);
+    this.flames = new Flames(this.root);
     this.coals = new Mesh(coalShape(), worldMaterial({ glow: true, dial: true, own: true }));
     this.root.add(this.coals);
   }
@@ -105,7 +98,7 @@ export class CampLife {
     this.t += dt;
     this.heat = follow(this.heat, state.lit ? 1 : 0, state.lit ? 1.6 : 4, dt);
     this.evening = follow(this.evening, state.dark ? 0 : state.evening, 1.5, dt);
-    this.licks();
+    this.flames.update(this.t, this.heat);
     this.coals.material.userData.dial.value = this.heat * (1.3 + Math.sin(this.t * 7) * 0.2 + Math.sin(this.t * 13.7) * 0.15);
     this.glow(state.stage, state.soft ?? 1);
     this.cook(dt);
@@ -115,22 +108,6 @@ export class CampLife {
     if (this.smokeT > 0) return;
     this.smokeT = 0.085;
     this.puff(state.far, state.calm);
-  }
-
-  licks() {
-    const { t, heat } = this;
-    this.flames.visible = heat > 0.02;
-    for (let i = 0; i < TONGUES; i++) {
-      const a = i * 2.4;
-      const r = i === 0 ? 0 : 0.1 + (i % 3) * 0.07;
-      const beat = 0.5 + 0.5 * Math.sin(t * (5.1 + (i % 4) * 1.3) + i * 1.9);
-      const tall = heat * (i === 0 ? 1.05 : 0.5 + (i % 3) * 0.16) * (0.72 + beat * 0.42);
-      q.setFromAxisAngle(up, a + t * (i % 2 ? 0.7 : -0.5));
-      p.set(Math.cos(a) * r + Math.sin(t * 3.1 + i) * 0.025, 0.1, Math.sin(a) * r + Math.cos(t * 2.7 + i) * 0.025);
-      s.set(heat * (0.62 + (i % 2) * 0.2) * (1.12 - beat * 0.22), tall, heat * 0.72);
-      this.flames.setMatrixAt(i, m.compose(p, q, s));
-    }
-    this.flames.instanceMatrix.needsUpdate = true;
   }
 
   glow(stage, soft) {
@@ -199,17 +176,6 @@ export class CampLife {
 }
 
 const LIT = new Color('#ffd58c').multiplyScalar(1.9);
-
-function flameShape() {
-  const mesher = new Mesher(5);
-  mesher.color('#ffe28a', 0).loft([
-    { p: [0, -0.04, 0], r: [0.13, 0.1], c: '#ff7a1e' }, { p: [0.01, 0.16, 0.01], r: [0.2, 0.16], c: '#ffb52e' }, { p: [0.05, 0.42, 0], r: [0.13, 0.11], c: '#ffcf4a' }, { p: [-0.02, 0.7, 0.03], r: [0.06, 0.05], c: '#ff9a2a' }, { p: [0.04, 0.95, 0.01], r: 0.008, c: '#e8431c' },
-  ], { sides: 6, rough: 0.12, ref: [0, 0, 1] });
-  const g = mesher.build();
-  const c = g.attributes.color;
-  for (let i = 0; i < c.array.length; i++) c.array[i] *= 1.75;
-  return g;
-}
 
 function coalShape() {
   const mesher = new Mesher(9);

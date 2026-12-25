@@ -134,33 +134,6 @@ export function ruin(m) {
   for (let i = 0; i < 4; i++) m.color('#86694c', 0.1).at([0.4 + i * 0.6, 0.03, 0.2 + (i % 2) * 0.3], [0, 0.2 - i * 0.12, 0], 1, () => m.box([0, 0, 0], [0.4, 0.05, 2.2], { rough: 0.02 }));
 }
 
-export function wreck(m) {
-  // Somebody else's van. Same make. It has been here a while.
-  const half = (z, low, belt, roof, w) => [[w * 0.9, low], [w, belt], [w * 0.98, belt + 0.4], [w * 0.82, roof]].flatMap(([x, y]) => [[x, y, z]]);
-  const ring = (z, low, belt, roof, w) => {
-    const h = half(z, low, belt, roof, w);
-    return [...h, ...h.map(([x, y, q]) => [-x, y, q]).reverse()];
-  };
-  m.at([0, -0.18, 0], [0.03, 0, 0.1], 1, () => {
-    m.color('#8f7f63', 0.09).shell([ring(-2.95, 0.4, 0.75, 1.0, 0.9), ring(-2.0, 0.34, 0.85, 1.35, 1.05), ring(-1.4, 0.34, 0.9, 2.05, 1.08), ring(0.3, 0.34, 0.92, 2.12, 1.1), ring(2.0, 0.34, 0.92, 2.1, 1.08), ring(2.8, 0.42, 0.9, 1.9, 1.0)], {
-      paint: (gap, side) => ((gap === 1 && side >= 2 && side <= 4) ? '#22201f' : side === 0 || side === 6 ? '#7c4c34' : (gap * 5 + side * 3) % 7 === 0 ? 'rust' : null),
-    });
-    m.color('#22201f', 0.05);
-    for (const s of [-1, 1]) for (const z of [-0.9, 0.35, 1.5]) {
-      const q = [[1.1 * s, 1.34, z - 0.42], [1.1 * s, 1.34, z + 0.42], [0.95 * s, 1.9, z + 0.38], [0.95 * s, 1.9, z - 0.38]];
-      m.poly(s > 0 ? q.reverse() : q);
-    }
-    m.color('rubber', 0.08).loft([{ p: [0.8, 0.3, -1.8], r: 0.36 }, { p: [1.08, 0.3, -1.8], r: 0.34 }], { sides: 9 }).loft([{ p: [-0.8, 0.3, 1.5], r: 0.36 }, { p: [-1.08, 0.3, 1.5], r: 0.34 }], { sides: 9 });
-    m.color('#6f6350', 0.07).at([1.12, 0.95, 0.4], [0, -0.75, 0.08], 1, () => m.box([0.0, 0.1, 0.62], [0.06, 1.25, 1.2], { rough: 0.02 }));
-    // Claw marks from the inside.
-    m.color('#2c2826', 0.03);
-    for (let i = 0; i < 4; i++) m.sheet([[-1.115, 0.75 + i * 0.02, -0.6 + i * 0.17], [-1.115, 0.72 + i * 0.02, -0.54 + i * 0.17], [-1.115, 1.2, -0.3 + i * 0.17], [-1.115, 1.22, -0.36 + i * 0.17]]);
-  });
-  m.color('moss', 0.12).blob([0.1, 1.98, 0.6], [0.8, 0.14, 1.3], { detail: 1, lump: 0.2 }).blob([-0.3, 1.24, -2.3], [0.5, 0.12, 0.5], { detail: 0 });
-  m.color('fern', 0.1);
-  for (let i = 0; i < 7; i++) m.wind(0.25).stick([[0.2, 1.1, -2.4], [0.2 + Math.cos(i * 0.9) * 0.5, 1.75, -2.4 + Math.sin(i * 0.9) * 0.4], [0.2 + Math.cos(i * 0.9) * 0.95, 1.6, -2.4 + Math.sin(i * 0.9) * 0.8]], 0.035, 0.012, { sides: 3 }).wind(0);
-}
-
 export function meteor(m) {
   // Half buried, cracked, and warm. The cracks breathe, see uStrange.
   m.color('#3b3540', 0.1).blob([0, 0.7, 0], [2.9, 2.6, 2.7], { detail: 2, lump: 0.1, shadeY: 0.3 });

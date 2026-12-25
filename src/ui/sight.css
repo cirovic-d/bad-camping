@@ -1,0 +1,172 @@
+/* The middle of the screen while playing. */
+
+.aim {
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.aim .dot {
+  position: absolute;
+  left: -0.17em;
+  top: -0.17em;
+  width: 0.36em;
+  height: 0.34em;
+  background: var(--chalk);
+  clip-path: polygon(20% 0, 80% 8%, 100% 55%, 70% 100%, 15% 88%, 0 40%);
+  filter: drop-shadow(0 0 1px rgb(20 14 16 / 90%));
+  opacity: 0.85;
+}
+
+.aim svg {
+  position: absolute;
+  left: -2em;
+  top: -2em;
+  width: 4em;
+  height: 4em;
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 1px rgb(20 14 16 / 80%));
+}
+
+.aim svg.charge {
+  stroke: var(--fire);
+}
+
+.aim .hitmark {
+  opacity: 0;
+}
+
+.aim .hitmark.show {
+  animation: hitmark 0.22s ease-out;
+}
+
+@keyframes hitmark {
+  from {
+    opacity: 1;
+    transform: scale(0.7);
+  }
+}
+
+.aim .no {
+  position: absolute;
+  top: 1.5em;
+  left: -10em;
+  width: 20em;
+  text-align: center;
+  opacity: 0;
+}
+
+.aim .no.show {
+  animation: refuse 1.4s;
+}
+
+@keyframes refuse {
+  0% {
+    opacity: 1;
+    transform: translateX(-0.5em);
+  }
+  8% {
+    transform: translateX(0.5em);
+  }
+  16% {
+    transform: translateX(-0.35em);
+  }
+  24% {
+    transform: translateX(0.2em);
+  }
+  32% {
+    transform: none;
+  }
+  75% {
+    opacity: 1;
+  }
+}
+
+.find {
+  left: 0;
+  top: 0;
+  text-align: center;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.find > div {
+  transform: translate(-50%, -100%);
+}
+
+.find .name {
+  font-size: 1.12em;
+}
+
+.find .note,
+.find .act {
+  font-size: 0.86em;
+}
+
+.find .act {
+  margin-top: 0.25em;
+}
+
+.key {
+  display: inline-block;
+  padding: 0.05em 0.42em 0.1em;
+  margin-right: 0.3em;
+  color: var(--ink);
+  -webkit-text-stroke: 0;
+  background: var(--chalk);
+  clip-path: polygon(3% 10%, 50% 0, 97% 7%, 100% 55%, 96% 95%, 48% 100%, 4% 93%, 0 45%);
+  letter-spacing: 0;
+}
+
+.words,
+.tags {
+  inset: 0;
+}
+
+.words span,
+.tags > div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.words .hurt {
+  font-size: 1.15em;
+}
+.words .crit {
+  font-size: 1.75em;
+  color: #ffc24a;
+}
+.words .money {
+  font-size: 1.4em;
+  color: #ffd777;
+}
+.words .got {
+  font-size: 0.98em;
+}
+
+.tags > div {
+  text-align: center;
+  font-size: 0.92em;
+}
+
+.tags .inner {
+  transform: translate(-50%, -100%);
+}
+
+.tags .inner .icon {
+  margin: 0 auto 0.1em;
+}
+
+.tags .down .icon {
+  color: #ff8a5c;
+  width: 1.9em;
+  height: 1.9em;
+  animation: beat 1s infinite;
+}

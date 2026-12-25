@@ -2,6 +2,7 @@ import { STR, languageIds } from '../data/strings.js';
 import { keyName, resetSettings, saveSettings } from '../client/settings.js';
 import { clear, el, pencilRing, rough } from './dom.js';
 import { icon } from './icons.js';
+import { doodle } from './doodles.js';
 
 // The settings, on a sheet of paper pinned in front of the world. Every change counts at once.
 
@@ -54,6 +55,8 @@ export class SettingsSheet {
     clear(this.body).className = `rows ${this.tab}`;
     this.meter = null;
     for (const row of TABS[this.tab]) this.body.append(...this[row.kind](row));
+    const drawing = doodle(this.tab);
+    if (drawing) this.body.append(el('div.doodle', { html: drawing }));
   }
 
   turn(id) {

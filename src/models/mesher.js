@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Matrix4, Vector3, Quaternion, Euler } from 'three';
 import { Rng } from '../sim/rng.js';
 import { rgb } from './palette.js';
-import { faceNormals, ico, pathFrames } from './shapes.js';
+import { axes, faceNormals, ico, pathFrames } from './shapes.js';
 
 const v = new Vector3();
 const TAU = Math.PI * 2;
@@ -281,16 +281,22 @@ export class Mesher {
 
   // Eyes that look slightly the wrong way. dir: where the eye bulges out, look: [side, up].
   // lid: colour of a half closed lid. shut: colour of the lid it blinks with, on its own bone.
-  eye([x, y, z], r, dir, { look = [0, 0], white = 'white', pupil = 'ink', size = 0.42, corners = 7, glow = 0, lid = null, shut = null } = {}) {
+  // asleep: colour of a lid that never opens.
+  eye([x, y, z], r, dir, { look = [0, 0], white = 'white', pupil = 'ink', size = 0.42, corners = 7, glow = 0, lid = null, shut = null, asleep = null } = {}) {
     const d = new Vector3(...dir).normalize();
     const q = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), d);
     const before = this.jitter;
     const e = new Euler().setFromQuaternion(q);
     this.at([x, y, z], [e.x, e.y, e.z], 1, () => {
+      if (asleep) {
+        this.color(asleep, 0.04).blob([0, 0, 0], r * 1.15, { detail: 1, lump: 0.02 });
+        this.color(pupil, 0).stick([-1.2, -0.6, 0, 0.6, 1.2].map((a) => [Math.sin(a) * r * 1.1, -0.42 * r, Math.cos(a) * r * 1.1]), r * 0.08, r * 0.08, { sides: 4 });
+        return;
+      }
       this.color(white, 0.02).emit(glow).blob([0, 0, 0], r, { detail: 1, lump: 0.02 }).emit(0);
       const [px, py] = look.map((k) => k * 0.5);
       this.color(pupil, 0).spot(r, [px, py, Math.sqrt(Math.max(0.05, 1 - px * px - py * py))], size, corners);
-      if (lid) this.color(lid, 0.03).lid(r * 1.08);
+      if (lid) this.color(lid, 0.03).lid(r * 1.14);
       if (shut && this.joint) this.eyelid(r, shut);
     });
     this.jitter = before;
@@ -298,18 +304,27 @@ export class Mesher {
   }
 
   // A patch on a ball of radius r around the origin, toward `dir`. It bends with the ball, so
-  // a pupil lies on its eye from every side.
+  // a pupil lies on its eye from every side. Flat faces cut corners: the wider the patch, the
+  // further it has to stand off for the ball not to poke through.
   spot(r, dir, size, corners = 7) {
-    const n = new Vector3(...dir).normalize();
-    const side = new Vector3(0, 1, 0).cross(n);
-    if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
-    side.normalize();
-    const up = new Vector3().crossVectors(n, side);
-    const deep = Math.sqrt(1 - size * size);
-    const on = (a, k) => ['x', 'y', 'z'].map((i) => (n[i] * deep + (side[i] * Math.cos(a) + up[i] * Math.sin(a)) * size * k) * r * 1.035);
-    const rim = Array.from({ length: corners }, (_, i) => on((i / corners) * TAU, 1 + this.r(0.07)));
-    const top = n.toArray().map((k) => k * r * 1.06);
-    rim.forEach((p, i) => this.tri(top, p, rim[(i + 1) % corners]));
+    const [n, side, up] = axes(dir);
+    const steps = corners < 6 ? corners * 2 : corners;
+    const bend = Math.cos(Math.PI / steps);
+    const on = (i, size) => {
+      const wide = steps > corners && i % 2 ? size * Math.cos(Math.PI / corners) : size;
+      const deep = Math.sqrt(1 - wide * wide);
+      const k = (r * 1.03) / Math.hypot(deep, wide * bend);
+      const a = (i / steps) * TAU;
+      return ['x', 'y', 'z'].map((c) => (n[c] * deep + (side[c] * Math.cos(a) + up[c] * Math.sin(a)) * wide) * k);
+    };
+    const rim = Array.from({ length: steps }, (_, i) => on(i, size * (1 + this.r(0.07))));
+    const ring = rim.map((_, i) => on(i, size * 0.5));
+    const top = on(0, 0);
+    rim.forEach((p, i) => {
+      const j = (i + 1) % steps;
+      this.tri(top, ring[i], ring[j]);
+      this.quad(ring[i], p, rim[j], ring[j]);
+    });
     return this;
   }
 
@@ -324,11 +339,7 @@ export class Mesher {
 
   // A flat many-sided spot facing `dir`.
   disc([x, y, z], r, dir = [0, 0, 1], sides = 7) {
-    const n = new Vector3(...dir).normalize();
-    const side = new Vector3(0, 1, 0).cross(n);
-    if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
-    side.normalize();
-    const up = new Vector3().crossVectors(n, side);
+    const [, side, up] = axes(dir);
     const pts = [];
     for (let i = 0; i < sides; i++) {
       const a = (i / sides) * TAU;
@@ -339,15 +350,15 @@ export class Mesher {
     return this;
   }
 
-  // The upper half of a shell around an eye.
+  // The upper half of a shell around an eye. Nothing within 0.92 of its radius shows through.
   lid(r) {
-    const rows = [[0.02, 1.02], [0.55, 0.88], [1, 0.05]];
-    const loops = rows.map(([y, k]) => Array.from({ length: 8 }, (_, i) => {
-      const a = (i / 8) * TAU;
-      return [Math.cos(a) * r * k, y * r, Math.sin(a) * r * k];
-    }));
-    this.bridge(loops[1], loops[0]);
-    this.bridge(loops[2], loops[1]);
+    const loop = (up, k = 1) => Array.from({ length: 10 }, (_, i) => {
+      const a = (i / 10) * TAU;
+      return [Math.cos(a) * Math.cos(up) * r * k, Math.sin(up) * r, Math.sin(a) * Math.cos(up) * r * k];
+    });
+    const loops = [loop(0, 0.85), loop(0), loop(0.5), loop(1.02)];
+    for (let i = 1; i < loops.length; i++) this.bridge(loops[i], loops[i - 1]);
+    loops[3].forEach((p, i) => this.tri([0, r, 0], loops[3][(i + 1) % 10], p));
     return this;
   }
 

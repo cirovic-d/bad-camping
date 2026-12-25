@@ -1,0 +1,238 @@
+/* Slips of paper on the board, the look of a camper, the lobby. */
+
+.slip {
+  left: 50%;
+  top: 42%;
+  width: 25em;
+  transform: translate(-50%, -50%) rotate(-1.4deg);
+  animation: pinned 0.3s ease-out;
+  z-index: 4;
+}
+
+.slip .paper {
+  font-size: 1.3em;
+  padding: 1.6em 1.7em 1.3em;
+}
+
+.slip .word {
+  margin-top: 0.7em;
+  font-size: 1.15em;
+}
+
+.looks {
+  right: 7vw;
+  top: 50%;
+  width: 24em;
+  transform: translateY(-50%) rotate(1.1deg);
+}
+
+.look-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.55em 0;
+}
+
+.look-part {
+  text-align: center;
+}
+
+.blobs {
+  display: flex;
+  gap: 0.35em;
+  margin-top: 0.25em;
+}
+
+.blob {
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0.2em;
+}
+
+.blob span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgb(58 44 36 / 30%);
+  clip-path: polygon(18% 6%, 70% 0, 100% 34%, 92% 80%, 52% 100%, 8% 84%, 0 38%);
+}
+
+.blob.on {
+  transform: scale(1.4);
+}
+
+.blob.on span:not([style*='#']):not([style*='rgb']) {
+  background: #c4512a;
+}
+
+.line {
+  width: 100%;
+  font-size: 1.35em;
+  text-align: center;
+  border-bottom: 0.1em solid rgb(58 44 36 / 60%);
+  outline: none;
+  pointer-events: auto;
+  user-select: text;
+}
+
+.line:focus {
+  border-color: #c4512a;
+}
+
+.look-end {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.8em;
+}
+
+.board {
+  pointer-events: none;
+}
+
+.board .note {
+  position: absolute;
+}
+
+.board .trips {
+  left: 6%;
+  top: 6%;
+  width: 60%;
+  transform: rotate(-1.3deg);
+}
+
+.board .hard {
+  left: 34%;
+  top: 50%;
+  width: 60%;
+  transform: rotate(1.2deg);
+}
+
+.board .friendly {
+  left: 5%;
+  top: 77%;
+  width: 50%;
+  transform: rotate(-0.8deg);
+}
+
+.board .mods {
+  right: 4%;
+  top: 9%;
+  width: 29%;
+  transform: rotate(2.2deg);
+}
+
+.board .paper {
+  font-size: 1.08em;
+  padding: 1em 1em 0.95em;
+}
+
+.trip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5em;
+  width: 100%;
+  text-align: left;
+  padding: 0.18em 0;
+  color: inherit;
+}
+
+.trip:hover:not(:disabled),
+.trip:focus-visible {
+  color: #a3441c;
+  outline: none;
+}
+
+.trip i {
+  width: 1.15em;
+  height: 1em;
+  color: #c4512a;
+}
+
+.trip i .icon {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.trip b {
+  font-family: var(--cut);
+  font-weight: normal;
+}
+
+.trip small {
+  flex: 0 0 100%;
+  padding-left: 1.7em;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1em 0.4em;
+  margin-top: 0.4em;
+  font-size: 0.92em;
+}
+
+.chosen {
+  font-family: var(--cut);
+  font-size: 1.2em;
+}
+
+/* ---- the code */
+
+.code-line {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  color: var(--ink);
+  pointer-events: auto;
+  cursor: text;
+}
+
+.code-line span {
+  width: 14%;
+  text-align: center;
+  font-size: 3em;
+  line-height: 1;
+  border-bottom: 0.07em solid rgb(58 44 36 / 55%);
+  min-height: 1.02em;
+}
+
+.code-line span.now {
+  border-color: #c4512a;
+}
+
+.code-line input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: text;
+}
+
+.ask {
+  left: 4.4vw;
+  bottom: 65.5vh;
+  font-size: 1.5em;
+}
+
+.ask small {
+  display: block;
+  font-size: 0.74em;
+}
+
+.lobby-say {
+  left: 3vw;
+  bottom: 2.6vh;
+  max-width: 22em;
+}
+
+.crowd-names {
+  inset: 0;
+}
+
+.crowd-names div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+}

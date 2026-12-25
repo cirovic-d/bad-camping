@@ -1,6 +1,12 @@
 import '../ui/base.css';
 import '../ui/hud.css';
+import '../ui/sight.css';
+import '../ui/words.css';
 import '../ui/paper.css';
+import '../ui/journal.css';
+import '../ui/settings.css';
+import '../ui/lobby.css';
+import '../ui/credits.css';
 import { STR } from '../data/strings.js';
 import { loadingWord, titleArt } from '../ui/title.js';
 

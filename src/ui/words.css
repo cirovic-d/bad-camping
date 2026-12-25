@@ -1,0 +1,155 @@
+/* Words from the game, large and small. */
+
+.big {
+  left: 0;
+  right: 0;
+  top: 17%;
+  text-align: center;
+  font-size: 4.2em;
+  opacity: 0;
+}
+
+.big.show {
+  animation: big 4.2s ease-out;
+}
+
+@keyframes big {
+  0% {
+    opacity: 0;
+    transform: translateY(0.25em) rotate(-1.2deg);
+  }
+  12%,
+  70% {
+    opacity: 1;
+    transform: rotate(-1.2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-1.2deg);
+  }
+}
+
+.notes {
+  left: 1.6em;
+  top: 1.3em;
+  max-width: 24em;
+}
+
+.notes p {
+  margin: 0 0 0.35em;
+  transition: opacity 0.5s;
+  animation: slip 0.25s ease-out;
+}
+
+@keyframes slip {
+  from {
+    transform: translateX(-1.2em);
+    opacity: 0;
+  }
+}
+
+.subs {
+  left: 50%;
+  bottom: 8.2em;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 34em;
+  text-align: center;
+  font-family: var(--hand);
+  font-size: 1.42em;
+  line-height: 1.18;
+}
+
+.state {
+  left: 0;
+  right: 0;
+  top: 58%;
+  text-align: center;
+  font-size: 1.35em;
+}
+
+.state small {
+  display: block;
+  font-size: 0.74em;
+  opacity: 0.88;
+  margin-top: 0.25em;
+}
+
+.state b {
+  display: block;
+  font-weight: normal;
+  font-size: 2em;
+}
+
+.hints {
+  right: 1.6em;
+  bottom: 6em;
+  text-align: right;
+  font-size: 0.95em;
+}
+
+.hints p {
+  margin: 0.35em 0;
+  animation: slip 0.3s ease-out;
+}
+
+.hurts {
+  left: 50%;
+  top: 50%;
+}
+
+.hurts svg {
+  position: absolute;
+  left: -11em;
+  top: -11em;
+  width: 22em;
+  height: 22em;
+  fill: #d8432b;
+  opacity: 0;
+}
+
+.hurts svg.show {
+  animation: hurt 0.9s ease-out;
+}
+
+@keyframes hurt {
+  from {
+    opacity: 0.95;
+  }
+}
+
+.fps {
+  left: 50%;
+  top: 0.5em;
+  transform: translateX(-50%);
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.scope {
+  inset: 0;
+}
+
+.scope svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300vmax;
+  height: 300vmax;
+  margin: -150vmax 0 0 -150vmax;
+}
+
+/* Behind the signpost only the far side grows dark, or the wood would too. */
+.dim {
+  inset: 0;
+  background: rgb(18 14 22 / 38%);
+}
+
+.dim.pause {
+  background: linear-gradient(90deg, transparent 30%, rgb(18 14 22 / 52%) 62%);
+}
+
+.hud.quiet > :not(.subs, .big, .notes),
+.subs.hidden {
+  opacity: 0;
+}

@@ -84,3 +84,12 @@ function unit([x, y, z]) {
   const len = Math.hypot(x, y, z);
   return [x / len, y / len, z / len];
 }
+
+// The way `dir` points, and two more ways square to it and to each other.
+export function axes(dir) {
+  const n = new Vector3(...dir).normalize();
+  const side = new Vector3(0, 1, 0).cross(n);
+  if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
+  side.normalize();
+  return [n, side, new Vector3().crossVectors(n, side)];
+}

@@ -109,9 +109,13 @@ const DOGS = {
 
 const SKETCHES = { rabbit: RABBIT, frog: FROG, deer: DEER, bear: BEAR, owl: OWL, unicorn: HORN, centaur: RIDER, cerberus: DOGS };
 
-export function sketch(id) {
-  const s = SKETCHES[id];
-  const roll = dice(id.length * 77 + id.charCodeAt(0));
+export const sketch = (id) => ink(SKETCHES[id], id);
+
+// s: a drawing like those above, but for its own box if it has one. name: always the same hand
+// for the same name.
+export function ink(s, name) {
+  const [wide, high] = s.box ?? [200, 150];
+  const roll = dice(name.length * 77 + name.charCodeAt(0));
   const shaky = (points, k) => points.map(([x, y]) => [x + (roll() - 0.5) * k, y + (roll() - 0.5) * k]);
   // Every line is drawn once with care and once in a hurry.
   const strokes = s.lines.map((l) => `<path d="${curve(shaky(l, 0.8))}"/><path class="again" d="${curve(shaky(l, 2.6))}"/>`).join('');
@@ -122,5 +126,5 @@ export function sketch(id) {
     const x = x0 + i * 5 + roll() * 2;
     return `<path class="again" d="M${x.toFixed(1)} ${(y1 - roll() * 5).toFixed(1)}L${(x + 9).toFixed(1)} ${(y0 + roll() * 6).toFixed(1)}"/>`;
   }).join('')).join('');
-  return `<svg class="sketch" viewBox="0 0 200 150" aria-hidden="true">${strokes}${hatch}${feet}${leaves}${dots}</svg>`;
+  return `<svg class="sketch" viewBox="0 0 ${wide} ${high}" aria-hidden="true">${strokes}${hatch}${feet}${leaves}${dots}</svg>`;
 }

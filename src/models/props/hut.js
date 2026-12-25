@@ -63,16 +63,18 @@ function walls(m) {
   for (const z of [-3.12, 3.12]) m.stick([[-4.1, 3.04, z], [0, 2.98, z], [4.1, 3.05, z]], 0.1, 0.1, { sides: 6, rough: 0.05 });
   for (const [x, z] of [[-4, 3.2], [4, 3.2], [-4, -3.2], [4, -3.2]]) m.stick([[x, -0.5, z], [x + m.r(0.08), 3.1, z]], 0.14, 0.12, { sides: 6, rough: 0.07 });
   m.box([-2.2, 1.3, 3.2], [0.14, 2.75, 0.2]).box([-1.1, 1.3, 3.2], [0.14, 2.75, 0.2]).at([-1.65, 2.62, 3.22], [0, 0, 0.03], 1, () => m.box([0, 0, 0], [1.5, 0.16, 0.24]));
-  frame(m, [1.55, 1.65, 3.2], 0, 2.1, 1.0);
-  frame(m, [-1.9 + 0.0, 1.7, -3.2], Math.PI, 1.2, 0.8, 0.8);
-  frame(m, [-4.02, 1.68, 0.0], -Math.PI / 2, 1.3, 0.95);
+  // Each window has one frame outside and one inside.
+  for (const [at, yaw, w, h] of [
+    [[1.55, 1.65, 3.2], 0, 2.1, 1], [[1.55, 1.65, 3.08], Math.PI, 2.1, 1], [[1.9, 1.7, -3.2], Math.PI, 1.2, 0.8], [[1.9, 1.7, -3.08], 0, 1.2, 0.8],
+    [[-4.02, 1.68, 0], -Math.PI / 2, 1.3, 0.95], [[-3.88, 1.68, 0], Math.PI / 2, 1.3, 0.95],
+  ]) frame(m, at, yaw, w, h);
 }
 
-function frame(m, [x, y, z], yaw, w, h, shift = 0) {
-  m.at([x + (yaw === Math.PI ? 3.8 : 0), y, z], [0, yaw, 0], 1, () => {
+function frame(m, at, yaw, w, h) {
+  m.at(at, [0, yaw, 0], 1, () => {
     m.color('#5b4836', 0.07);
     m.box([0, h / 2 + 0.05, 0.02], [w + 0.24, 0.12, 0.16]).box([0, -h / 2 - 0.05, 0.04], [w + 0.3, 0.12, 0.24]).box([-w / 2 - 0.05, 0, 0.02], [0.11, h, 0.16]).box([w / 2 + 0.05, 0, 0.02], [0.11, h, 0.16]);
-    m.box([shift * 0, 0, 0.02], [0.06, h, 0.06]).box([0, 0.02, 0.02], [w, 0.05, 0.06]);
+    m.box([0, 0, 0.02], [0.06, h, 0.06]).box([0, 0.02, 0.02], [w, 0.05, 0.06]);
   });
 }
 
@@ -84,7 +86,7 @@ export function hutWindows(m) {
       const out = [[0, 0, 0], [(sx * w) / 2, 0, 0], [(sx * w) / 2, (sy * h) / 2, 0], [0, (sy * h) / 2, 0]];
       if (sx * sy < 0) out.reverse();
       m.color('#ffc873', 0.1).emit(1).poly(out);
-      m.color('#7d97a0', 0.06).emit(0).poly(out.reverse());
+      m.color('#b4cdd0', 0.05).emit(0).poly(out.reverse());
     }
   });
   pane(1.55, 1.65, 3.14, 0, 2.1, 1.0);
@@ -219,7 +221,12 @@ export function hutLamp(m) {
 
 // Things leaning on the outside. He throws nothing away.
 function outsideClutter(m) {
-  m.color('metal', 0.07).at([3.4, 0.6, 3.46], [0.28, 0.2, 0], 1, () => m.lathe([[0.42, -0.05], [0.44, 0.0], [0.4, 0.05]], { sides: 11 }));
+  // A zinc tub, bottom outwards.
+  m.at([3.42, 0.48, 3.56], [-1.79, 0, 0], 1, () => {
+    m.color('metal', 0.05).lathe([[0.34, 0], [0.42, 0.23]], { sides: 11, rough: 0.004 });
+    m.color(shade('metal', 0.8), 0.04).lathe([[0.45, 0.21], [0.45, 0.245]], { sides: 11 }).lathe([[0.27, -0.012], [0.29, 0.002]], { sides: 11 });
+    for (const s of [-1, 1]) m.stick([[0.4 * s, 0.17, -0.09], [0.49 * s, 0.17, -0.07], [0.49 * s, 0.17, 0.07], [0.4 * s, 0.17, 0.09]], 0.013, 0.013, { sides: 4 });
+  });
   m.color('rust', 0.09).stick([[4.25, 0, -1.2], [4.12, 1.9, -1.1]], 0.03, 0.03, { sides: 5 }).stick([[4.3, 0, -1.7], [4.12, 1.7, -1.5]], 0.03, 0.03, { sides: 5 });
   m.color('#7f6142', 0.08).at([-4.35, 0.45, -1.6], [0, 0.08, 0.1], 1, () => { m.box([0, 0, 0], [0.5, 0.9, 1.2], { rough: 0.02 }); m.box([0, 0.5, 0], [0.62, 0.07, 1.34]); });
   // Antlers on the edge of the porch.
@@ -239,7 +246,7 @@ export function hutDoor(m) {
 export function barrel(m) {
   m.color('#8c6b48', 0.08).lathe([[0.29, 0], [0.36, 0.28], [0.37, 0.5], [0.35, 0.72], [0.29, 0.95]], { sides: 10, rough: 0.015, colors: ['#7b5c3d', '#8c6b48', '#8c6b48', '#7b5c3d'] });
   m.color('metalDark', 0.05);
-  for (const y of [0.16, 0.74]) m.loft([{ p: [0, y, 0], r: 0.355 }, { p: [0, y + 0.06, 0], r: 0.36 }], { sides: 10, ref: [0, 0, 1], rough: 0.01, cap: false });
+  for (const [y, r] of [[0.16, 0.36], [0.72, 0.375]]) m.loft([{ p: [0, y, 0], r }, { p: [0, y + 0.06, 0], r: r + 0.004 }], { sides: 10, ref: [0, 0, 1], rough: 0.004, cap: false });
   m.color('#5d4733', 0.05).disc([0, 0.9505, 0], 0.27, [0, 1, 0], 10);
 }
 

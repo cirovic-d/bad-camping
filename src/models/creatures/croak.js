@@ -83,8 +83,8 @@ function head(m, b) {
   m.bone(b.head).color(SKIN, 0.08).blob([0.93, 2.42, 0.66], [0.42, 0.42, 0.42], { detail: 1, lump: 0.05 }).blob([-0.93, 2.34, 0.7], [0.36, 0.38, 0.36], { detail: 1, lump: 0.05 });
   m.bone(b.eyeL).eye([0.99, 2.62, 0.86], 0.35, [0.35, 0.2, 0.9], { look: [0, 0], size: 0.5, corners: 4, white: '#e8d98a' });
   m.bone(b.eyeR).eye([-0.98, 2.52, 0.88], 0.28, [-0.4, 0.15, 0.9], { look: [0, 0], size: 0.3, white: '#e8d98a' });
-  m.bone(b.lidL).color(shade(SKIN, 0.86), 0.06).at([0.99, 2.62, 0.86], [-0.5, 0.35, 0], 1, () => m.lid(0.385));
-  m.bone(b.lidR).at([-0.98, 2.52, 0.88], [-0.15, -0.4, 0], 1, () => m.lid(0.31));
+  m.bone(b.lidL).color(shade(SKIN, 0.86), 0.06).at([0.99, 2.62, 0.86], [-0.5, 0.35, 0], 1, () => m.lid(0.402));
+  m.bone(b.lidR).at([-0.98, 2.52, 0.88], [-0.15, -0.4, 0], 1, () => m.lid(0.322));
   for (const [p, r, dir, bone] of MANY) {
     m.bone(b.head).color(shade(SKIN, 0.9), 0.08).blob([p[0], p[1] - r * 0.5, p[2] - r * 0.2], r * 1.12, { detail: 0 });
     m.bone(b[bone]).eye(p, r, dir, { look: [0, 0], size: 0.4, white: '#d9f0c0', glow: 0.25, pupil: 'growthDark' });

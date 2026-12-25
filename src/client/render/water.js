@@ -45,12 +45,15 @@ vec3 across(vec3 dir) {
   return mix(woods, hazeTint(dir), smoothstep(crowns, crowns + 0.09, dir.y));
 }
 
+// A net of triangles: every one has a number of its own.
+vec2 facet(vec2 q) {
+  vec2 f = fract(q);
+  return floor(q) + (f.x + f.y > 1.0 ? vec2(0.37) : vec2(0.0));
+}
+
 // Small facets that wander over the big ones, so that the surface never lies still.
 vec2 ripple(vec2 p) {
-  vec2 q = p * 0.62 + vec2(uTime * 0.11, uTime * -0.07);
-  vec2 cell = floor(q);
-  vec2 f = fract(q);
-  cell += f.x + f.y > 1.0 ? vec2(0.37) : vec2(0.0);
+  vec2 cell = facet(p * 0.62 + vec2(uTime * 0.11, uTime * -0.07));
   float a = hash(cell) * 6.2831853 + uTime * (0.5 + hash(cell + 7.0) * 0.7);
   return vec2(cos(a), sin(a));
 }
@@ -72,9 +75,11 @@ void main() {
   float glint = pow(max(dot(mirror, uSunDir), 0.0), 90.0);
   c += uSunColor * glint * 3.0;
   float lap = sin(uTime * 0.8 + ground * 3.0) * 0.05;
-  float foam = smoothstep(0.16 + lap, 0.10 + lap, depth);
-  float ring = smoothstep(0.05, 0.02, abs(depth - 0.34 - lap * 1.6));
-  c = mix(c, uFoam * (uSkyLight * 1.3 + uSunColor * 1.6), (foam * 0.75 + ring * 0.4) * step(0.02, uSwell));
+  // Foam lies in flakes, or the shore would look taped.
+  float flake = hash(facet(vWorld.xz * mat2(1.9, 0.7, -0.6, 2.2))) - 0.5;
+  float foam = smoothstep(0.15 + lap, 0.11 + lap, depth + flake * 0.13);
+  float ring = smoothstep(0.05, 0.03, abs(depth - 0.34 - lap * 1.6 + flake * 0.1)) * step(-0.18, flake);
+  c = mix(c, uFoam * (uSkyLight * 1.3 + uSunColor * (0.15 + 1.8 * max(uSunDir.y, 0.0))), (foam * 0.75 + ring * 0.4) * step(0.02, uSwell));
   float alpha = clamp(0.5 + d * 0.62 + grazing * 0.3 + foam, 0.0, 0.97);
   gl_FragColor = vec4(applyHaze(c, vWorld), alpha);
 }`;

@@ -80,7 +80,9 @@ export class Lettering {
   material() {
     const material = worldMaterial({ plain: true, own: true });
     material.map = this.texture;
-    material.alphaTest = 0.45;
+    // Blended instead of cut out, so that a word stays readable from afar.
+    material.transparent = true;
+    material.depthWrite = false;
     material.polygonOffset = true;
     material.polygonOffsetFactor = -2;
     material.polygonOffsetUnits = -2;

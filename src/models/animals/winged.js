@@ -14,7 +14,7 @@ const birdLimbs = (long, leg) => ({
 });
 
 // A wing of overlapping quills, from the shoulder out along +x (or -x).
-function wing(m, b, side, { at, elbow, tip, chord, inner, outer, bar }) {
+function wing(m, b, side, { at, elbow, tip, chord, inner, outer, bar, dark = 0.84 }) {
   const s = side === 'L' ? 1 : -1;
   const w1 = b[`wing${side}`];
   const w2 = b[`wing${side}2`];
@@ -25,7 +25,7 @@ function wing(m, b, side, { at, elbow, tip, chord, inner, outer, bar }) {
     const a = i / 4;
     const x0 = at[0] + (elbow[0] - at[0]) * a;
     const x1 = at[0] + (elbow[0] - at[0]) * (a + 0.34);
-    sheet([p([x0, at[1] + 0.006 * i, at[2] + chord * 0.3]), p([x1, at[1] + 0.006 * i, at[2] + chord * 0.32]), p([x1, at[1] - 0.012, at[2] - chord * (0.62 + a * 0.12)]), p([x0, at[1] - 0.012, at[2] - chord * (0.55 + a * 0.12)])], i % 2 ? inner : shade(inner, 0.88), bar);
+    sheet([p([x0, at[1] + 0.006 * i, at[2] + chord * 0.3]), p([x1, at[1] + 0.006 * i, at[2] + chord * 0.32]), p([x1, at[1] - 0.012, at[2] - chord * (0.62 + a * 0.12)]), p([x0, at[1] - 0.012, at[2] - chord * (0.55 + a * 0.12)])], i % 2 ? inner : shade(inner, 0.88), i % 2 ? bar : shade(bar, 0.88));
   }
   m.bone(w2);
   for (let i = 0; i < 6; i++) {
@@ -33,7 +33,7 @@ function wing(m, b, side, { at, elbow, tip, chord, inner, outer, bar }) {
     const x0 = elbow[0] + (tip[0] - elbow[0]) * a * 0.55;
     const spread = 0.1 + a * 0.9;
     const end = [elbow[0] + (tip[0] - elbow[0]) * (0.25 + a * 0.75), tip[1], elbow[2] - chord * (0.95 - spread * 0.62)];
-    sheet([p([x0 - 0.02, elbow[1] + 0.008, elbow[2] + chord * 0.28]), p([x0 + chord * 0.3, elbow[1] + 0.008, elbow[2] + chord * 0.26]), p([end[0] + chord * 0.1, end[1], end[2] + chord * 0.16]), p(end), p([end[0] - chord * 0.18, end[1], end[2] + chord * 0.02])], i % 2 ? outer : shade(outer, 0.84), bar);
+    sheet([p([x0 - 0.02, elbow[1] + 0.008, elbow[2] + chord * 0.28]), p([x0 + chord * 0.3, elbow[1] + 0.008, elbow[2] + chord * 0.26]), p([end[0] + chord * 0.1, end[1], end[2] + chord * 0.16]), p(end), p([end[0] - chord * 0.18, end[1], end[2] + chord * 0.02])], i % 2 ? outer : shade(outer, dark), i % 2 ? bar : shade(bar, dark));
   }
 }
 
@@ -54,12 +54,12 @@ export const pheasant = {
       for (const a of angles) for (const s of [1, -1]) m.disc([Math.cos(a) * ry * 0.985 * s, y0 + Math.sin(a) * ry * 0.985, z], 0.0135, [Math.cos(a) * s, Math.sin(a), 0.25], 5);
     }
     m.bone(b.head).color('#35604f', 0.07).blob([0, 0.505, 0.165], [0.05, 0.05, 0.056], { lump: 0.05 });
-    m.color('red', 0.06).blob([0.036, 0.505, 0.183], [0.026, 0.034, 0.03], { detail: 0 }).blob([-0.036, 0.505, 0.183], [0.026, 0.034, 0.03], { detail: 0 });
+    m.color('red', 0.06).blob([0.036, 0.498, 0.183], [0.026, 0.034, 0.03], { detail: 0 }).blob([-0.036, 0.498, 0.183], [0.026, 0.034, 0.03], { detail: 0 });
     m.color('beak', 0.05).loft([{ p: [0, 0.505, 0.205], r: [0.02, 0.018] }, { p: [0, 0.5, 0.25], r: 0.004 }], { sides: 5 });
     m.bone(b.jaw).color('#c98a3a', 0.05).loft([{ p: [0, 0.488, 0.205], r: [0.014, 0.008] }, { p: [0, 0.487, 0.236], r: 0.003 }], { sides: 5 });
-    m.bone(b.head).eye([0.044, 0.523, 0.188], 0.016, [0.8, 0.2, 0.5], { look: [0.3, -0.3], size: 0.42, shut: shade('red', 0.75) }).eye([-0.044, 0.523, 0.188], 0.016, [-0.8, 0.2, 0.5], { look: [-0.3, -0.3], size: 0.42, shut: shade('red', 0.75) });
+    m.bone(b.head).eye([0.046, 0.52, 0.194], 0.0205, [0.72, 0.05, 0.6], { look: [0.1, -0.1], size: 0.44, shut: shade('red', 0.75) }).eye([-0.046, 0.52, 0.194], 0.0205, [-0.72, 0.05, 0.6], { look: [-0.1, -0.1], size: 0.44, shut: shade('red', 0.75) });
     // One eyebrow for both eyes. Nothing has ever pleased this bird.
-    m.color('ink', 0.03).stick([[-0.062, 0.528, 0.185], [-0.028, 0.542, 0.215], [0, 0.531, 0.222], [0.028, 0.542, 0.215], [0.062, 0.528, 0.185]], 0.0095, 0.0095, { sides: 4 });
+    m.color('ink', 0.03).stick([[-0.07, 0.537, 0.182], [-0.034, 0.547, 0.221], [0, 0.533, 0.224], [0.034, 0.547, 0.221], [0.07, 0.537, 0.182]], 0.0095, 0.0095, { sides: 4 });
     // A tail longer than the bird, barred, and roof-shaped so that it shows from every side.
     m.bone(b.tail);
     for (const [x, long, w, lift] of [[0, 0.66, 0.044, 0.1], [0.036, 0.46, 0.031, 0.055], [-0.036, 0.42, 0.031, 0.05]]) {
@@ -76,7 +76,7 @@ export const pheasant = {
         m.color(bar, 0.06).sheet([a.left, a.ridge, z.ridge, z.left]).sheet([a.ridge, a.right, z.right, z.ridge]);
       }
     }
-    for (const side of ['L', 'R']) wing(m, b, side, { at: [0.08, 0.32, 0.03], elbow: [0.27, 0.32, 0.02], tip: [0.52, 0.32, 0], chord: 0.19, inner: '#b9794a', outer: '#8a6547', bar: '#c9a77d' });
+    for (const side of ['L', 'R']) wing(m, b, side, { at: [0.08, 0.32, 0.03], elbow: [0.27, 0.32, 0.02], tip: [0.52, 0.32, 0], chord: 0.19, inner: '#c98a55', outer: '#b98a58', bar: '#cf9a62', dark: 0.6 });
     birdLegs(m, b, { x: 0.045, top: 0.2, r: 0.011, z: 0.0, color: '#b79a6c', toe: 0.055 });
   },
 };
@@ -107,7 +107,9 @@ export const owl = {
     // One eye has seen too much, and shows it.
     m.eye([0.068, 0.464, 0.128], 0.061, [0.2, 0.02, 1], { white: 'yellow', size: 0.48, look: [-0.2, 0.1], glow: 0.5, shut: '#d9c39a' }).eye([-0.064, 0.462, 0.13], 0.04, [-0.2, 0.02, 1], { white: 'yellow', size: 0.42, look: [0.35, -0.1], glow: 0.5, shut: '#d9c39a' });
     m.color('beak', 0.05).stick([[0, 0.45, 0.135], [0, 0.428, 0.17], [0, 0.4, 0.165]], 0.017, 0.003, { sides: 5 });
-    for (let i = 0; i < 4; i++) m.bone(b.tail).color(i % 2 ? '#7d6146' : brown, 0.06).sheet([[(i - 2) * 0.04, 0.12, -0.09], [(i - 1) * 0.04, 0.12, -0.09], [(i - 0.9) * 0.05, 0.03, -0.19], [(i - 2.1) * 0.05, 0.03, -0.19]].reverse());
+    // Roof-shaped too, or it would be a needle from the side.
+    const roof = (x, y, z) => [x, y - Math.abs(x) * 0.55, z];
+    for (let i = 0; i < 4; i++) m.bone(b.tail).color(i % 2 ? '#7d6146' : brown, 0.06).sheet([roof((i - 2) * 0.04, 0.14, -0.09), roof((i - 1) * 0.04, 0.14, -0.09), roof((i - 0.9) * 0.05, 0.065, -0.2), roof((i - 2.1) * 0.05, 0.065, -0.2)].reverse());
     for (const side of ['L', 'R']) wing(m, b, side, { at: [0.11, 0.34, 0.0], elbow: [0.36, 0.34, -0.01], tip: [0.72, 0.34, -0.02], chord: 0.24, inner: brown, outer: '#7d6146', bar: '#d9c7a4' });
     birdLegs(m, b, { x: 0.05, top: 0.09, r: 0.016, z: 0.04, color: 'beak', toe: 0.05 });
   },

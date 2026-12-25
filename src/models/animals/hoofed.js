@@ -81,8 +81,8 @@ const boarFrame = { front: [[0.17, 0.46, 0.22], [0.165, 0.23, 0.21]], back: [[0.
 
 export const boar = {
   seed: 23,
-  bones: hoofedBones({ hip: [0, 0.58, -0.28], chest: [0, 0.6, 0.1], neck: [0, 0.6, 0.26], head: [0, 0.56, 0.36], jaw: [0, 0.42, 0.55], ears: [0.17, 0.84, 0.42], tail: [0, 0.66, -0.52], front: boarFrame.front, back: boarFrame.back }),
-  limbs: { earL: { tip: [0.06, 0.12, -0.02], stiff: 280, drag: 10 }, earR: { tip: [-0.06, 0.12, -0.02], stiff: 240, drag: 9 }, tail: { tip: [0.02, -0.12, -0.06], stiff: 160, drag: 5 }, head: { tip: [0, -0.04, 0.3], dead: true, limit: 0.5 }, ...legLimbs(0.45) },
+  bones: hoofedBones({ hip: [0, 0.58, -0.28], chest: [0, 0.6, 0.1], neck: [0, 0.6, 0.26], head: [0, 0.56, 0.36], jaw: [0, 0.42, 0.55], ears: [0.16, 0.74, 0.42], tail: [0, 0.66, -0.52], front: boarFrame.front, back: boarFrame.back }),
+  limbs: { earL: { tip: [0.13, 0.2, -0.02], stiff: 280, drag: 10 }, earR: { tip: [-0.13, 0.2, -0.02], stiff: 240, drag: 9 }, tail: { tip: [0.02, -0.12, -0.06], stiff: 160, drag: 5 }, head: { tip: [0, -0.04, 0.3], dead: true, limit: 0.5 }, ...legLimbs(0.45) },
   draw(m, b, look) {
     const fur = BRISTLE[look % 4];
     // All head. The rest is there to carry it.
@@ -90,7 +90,7 @@ export const boar = {
       { p: [0, 0.58, -0.56], r: [0.1, 0.12], bone: [b.body, 0, 0] }, { p: [0, 0.57, -0.4], r: [0.2, 0.23], bone: [b.body, 0, 0] }, { p: [0, 0.58, -0.12], r: [0.235, 0.26], bone: [b.body, b.chest, 0.3] }, { p: [0, 0.62, 0.14], r: [0.26, 0.31], bone: [b.chest, 0, 0] }, { p: [0, 0.62, 0.32], r: [0.24, 0.29], bone: [b.chest, b.head, 0.6] },
     ], { sides: 9, rough: 0.07 });
     m.bone(b.head).loft([{ p: [0, 0.62, 0.26], r: [0.25, 0.28] }, { p: [0, 0.6, 0.46], r: [0.25, 0.26] }, { p: [0, 0.54, 0.68], r: [0.17, 0.17] }, { p: [0, 0.47, 0.86], r: [0.115, 0.105] }, { p: [0, 0.46, 0.93], r: [0.12, 0.105], c: '#c08a7c' }], { sides: 9, rough: 0.06 });
-    m.color('#c08a7c', 0.04).disc([0, 0.46, 0.934], 0.105, [0, 0.05, 1], 8);
+    m.color('#c08a7c', 0.04).disc([0, 0.46, 0.934], 0.09, [0, 0.05, 1], 8);
     m.color('nose', 0.02).disc([0.04, 0.47, 0.94], 0.024, [0, 0, 1], 6).disc([-0.04, 0.462, 0.94], 0.028, [0, 0, 1], 6);
     m.bone(b.jaw).color(shade(fur, 0.85), 0.07).loft([{ p: [0, 0.42, 0.46], r: [0.17, 0.08] }, { p: [0, 0.35, 0.68], r: [0.1, 0.05] }, { p: [0, 0.35, 0.84], r: [0.066, 0.03] }], { sides: 7 });
     m.color('tooth', 0.04);
@@ -98,7 +98,7 @@ export const boar = {
     m.bone(b.head);
     for (const s of [1, -1]) {
       m.eye([0.14 * s, 0.7, 0.58], 0.034, [0.6 * s, 0.4, 0.75], { look: [-0.5 * s, 0.2], size: 0.38, lid: shade(fur, 0.8), shut: shade(fur, 0.8) });
-      m.bone(b[s > 0 ? 'earL' : 'earR']).color(fur, 0.07).shell([[[0.1 * s, 0.83, 0.44], [0.24 * s, 0.79, 0.42], [0.17 * s, 0.82, 0.35]], [[0.235 * s, 0.985, 0.42], [0.25 * s, 0.98, 0.42], [0.24 * s, 0.98, 0.4]]]);
+      m.bone(b[s > 0 ? 'earL' : 'earR']).color(fur, 0.07).shell([[[0.09 * s, 0.81, 0.45], [0.225 * s, 0.67, 0.44], [0.15 * s, 0.76, 0.33]], [[0.285 * s, 0.945, 0.41], [0.3 * s, 0.935, 0.41], [0.29 * s, 0.94, 0.39]]]);
       m.bone(b.head);
     }
     for (let i = 0; i < 9; i++) m.bone(i < 4 ? b.body : i < 7 ? b.chest : b.head).color(shade(fur, 0.62), 0.08).stick([[0, 0.8 + Math.sin(i * 0.36) * 0.1, -0.36 + i * 0.095], [m.r(0.02), 0.96 + Math.sin(i * 0.36) * 0.12 + (i % 2) * 0.03, -0.46 + i * 0.095]], 0.045, 0.005, { sides: 4 });
@@ -118,7 +118,7 @@ export const unicorn = {
     m.color(coat, 0.04).loft([{ p: [0, 1.08, 0.34], r: [0.19, 0.24], bone: [b.chest, 0, 0] }, { p: [0, 1.25, 0.48], r: [0.14, 0.2], bone: [b.neck, 0, 0] }, { p: [0, 1.44, 0.57], r: [0.11, 0.16], bone: [b.neck, b.neck2, 0.5] }, { p: [0, 1.6, 0.62], r: [0.092, 0.125], bone: [b.neck2, 0, 0] }, { p: [0, 1.7, 0.63], r: 0.09, bone: [b.neck2, b.head, 0.7] }], { sides: 8, rough: 0.04, ref: [0, 0, 1] });
     m.bone(b.head).loft([{ p: [0, 1.74, 0.54], r: [0.085, 0.09] }, { p: [0, 1.75, 0.66], r: [0.108, 0.105] }, { p: [0, 1.7, 0.84], r: [0.075, 0.075] }, { p: [0, 1.63, 1.02], r: [0.065, 0.06], c: 'skinPink' }, { p: [0, 1.62, 1.07], r: [0.045, 0.04], c: 'skinPink' }], { sides: 8, rough: 0.04 });
     m.bone(b.jaw).color('#e6d5cc', 0.04).loft([{ p: [0, 1.65, 0.74], r: [0.055, 0.035] }, { p: [0, 1.58, 0.98], r: [0.045, 0.024] }], { sides: 6 });
-    m.bone(b.head).color('nose', 0.02).disc([0.03, 1.65, 1.075], 0.011, [0.4, 0.1, 1], 5).disc([-0.03, 1.65, 1.075], 0.011, [-0.4, 0.1, 1], 5);
+    m.bone(b.head).color('nose', 0.02).disc([0.024, 1.632, 1.076], 0.011, [0.25, 0.2, 1], 5).disc([-0.024, 1.632, 1.076], 0.011, [-0.25, 0.2, 1], 5);
     for (const s of [1, -1]) {
       m.eye([0.092 * s, 1.785, 0.72], 0.046, [0.85 * s, 0.2, 0.5], { look: [0.2 * s, 0.1], size: 0.5, lid: '#e3d3da', shut: '#e3d3da' });
       // Eyelashes, a little too many.

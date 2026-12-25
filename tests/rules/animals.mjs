@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { MeshBasicMaterial, Vector3 } from 'three';
 import { PLACES, CRATER } from '../../src/data/map.js';
 import { ANIMALS } from '../../src/data/animals.js';
 import { inSight } from '../../src/sim/sight.js';
@@ -7,12 +8,37 @@ import { fillForest } from '../../src/sim/animals/population.js';
 import { harvest } from '../../src/sim/harvest.js';
 import { restore, serialize } from '../../src/sim/save.js';
 import { trailDistance } from '../../src/sim/world/trails.js';
+import { AnimalPose } from '../../src/client/anim/animals.js';
+import { animalRig } from '../../src/models/animals/index.js';
+import { spawnRig } from '../../src/models/rig.js';
 import { newGame, run, put } from '../lib/stage.mjs';
 
 // Animals and legends come and go only where nobody sees it, and a herd stays a herd.
 
 const all = (sim, type) => [...sim.animals.values()].filter((a) => !type || a.type === type);
 const nearestCamper = (sim, a) => Math.min(...sim.playerList.map((p) => Math.hypot(p.body.x - a.x, p.body.z - a.z)));
+
+// How big the lids of an animal are drawn, compared with the eyes under them, for ten seconds.
+function lidSizes(type) {
+  const rig = spawnRig(animalRig(type, 0), new MeshBasicMaterial());
+  const { mesh, bones } = rig;
+  const { position, skinIndex } = mesh.geometry.attributes;
+  const pose = new AnimalPose(type, rig, 0.3);
+  const lids = Object.keys(bones).filter((name) => name.startsWith('lid')).map((name) => {
+    const own = mesh.skeleton.bones.indexOf(bones[name]);
+    const vertex = Array.from({ length: position.count }, (_, i) => i).find((i) => skinIndex.getX(i) === own);
+    const [x, y, z] = rig.rig.bones[name][1];
+    return { bone: bones[name], vertex, r: Math.hypot(position.getX(vertex) - x, position.getY(vertex) - y, position.getZ(vertex) - z) };
+  });
+  const [at, joint] = [new Vector3(), new Vector3()];
+  const sizes = [];
+  for (let t = 0; t < 10; t += 0.02) {
+    pose.update(0.02, { state: 'idle', speed: 0, yaw: 0 });
+    mesh.updateMatrixWorld(true);
+    for (const { bone, vertex, r } of lids) sizes.push(mesh.getVertexPosition(vertex, at).distanceTo(joint.setFromMatrixPosition(bone.matrixWorld)) / r);
+  }
+  return sizes;
+}
 
 // Plays on and reports every animal that came or went in front of somebody.
 function watch(sim, seconds, turn = 0) {
@@ -97,6 +123,14 @@ export default [
     const { sim, a } = legend('unicorn', [[PLACES.jetty.x, PLACES.jetty.z, 0]], 1440 + 302);
     assert.ok(a, 'it comes');
     assert.ok(nearestCamper(sim, a) >= 30, `${nearestCamper(sim, a).toFixed(0)} m`);
+  }],
+  ['animals keep their eyes open and blink now and then', () => {
+    for (const type in ANIMALS) {
+      const sizes = lidSizes(type);
+      const shut = sizes.filter((s) => s > 0.3).length / sizes.length;
+      assert.ok(shut > 0.005 && shut < 0.12, `${type}: shut ${(shut * 100).toFixed(1)} % of the time`);
+      assert.ok(Math.max(...sizes) < 1.2, `${type}: a lid grows to ${Math.max(...sizes).toFixed(1)} times its size`);
+    }
   }],
   ['one deer of a herd stands guard, also after the trip was saved', () => {
     const sim = newGame({ at: 700 });

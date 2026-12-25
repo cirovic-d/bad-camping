@@ -1,0 +1,185 @@
+/* The journal. */
+
+.book {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(62em, 92vw);
+  height: min(39em, 82vh);
+  transform: translate(-50%, -48%) rotate(-0.7deg);
+  animation: rise 0.42s cubic-bezier(0.2, 1.2, 0.4, 1);
+  filter: drop-shadow(0.3em 0.9em 0.5em rgb(20 14 16 / 50%));
+  pointer-events: auto;
+}
+
+@keyframes rise {
+  from {
+    transform: translate(-50%, 40%) rotate(5deg);
+  }
+}
+
+.cover {
+  position: absolute;
+  inset: -0.8em -1em -0.9em;
+  background: linear-gradient(90deg, #6d4630 0 48.6%, #4a2f22 48.6% 51.4%, #6d4630 51.4%);
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+}
+
+.leaf.right {
+  left: 50%;
+}
+
+.leaf .paper {
+  position: absolute;
+  inset: 0;
+  padding: 2.1em 2.4em;
+  font-size: 1.22em;
+  overflow: hidden;
+}
+
+.leaf.left .paper {
+  background: linear-gradient(90deg, #eadfc6 82%, #cdbf9f);
+}
+
+.leaf.right .paper {
+  background: linear-gradient(270deg, #ecdfc4 82%, #cbbc9b);
+}
+
+.book.turned1 .leaf.right .paper,
+.book.turned-1 .leaf.left .paper {
+  animation: leaf 0.3s ease-out;
+}
+
+@keyframes leaf {
+  from {
+    transform: scaleX(0.2) skewY(-6deg);
+    opacity: 0.6;
+  }
+}
+
+.leaf.right .paper {
+  transform-origin: 0 50%;
+}
+
+.leaf.left .paper {
+  transform-origin: 100% 50%;
+}
+
+.tale {
+  font-size: 1.12em;
+  line-height: 1.42;
+  margin: 0.6em 0;
+}
+
+.struck h3 {
+  text-decoration: line-through;
+}
+
+.sketch {
+  display: block;
+  width: 100%;
+  margin-top: 0.6em;
+  overflow: visible;
+}
+
+.sketch path {
+  fill: none;
+  stroke: #3a2c24;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sketch .again {
+  stroke-width: 0.8;
+  opacity: 0.55;
+}
+
+.sketch ellipse {
+  fill: #3a2c24;
+}
+
+.torn {
+  padding: 1em 1.3em;
+  background: #dccfae;
+  transform: rotate(1.4deg);
+}
+
+.leaf.right .torn {
+  transform: rotate(-1.6deg);
+}
+
+.torn .sketch {
+  width: 72%;
+  margin: 0 auto;
+}
+
+.turn {
+  position: absolute;
+  bottom: 0.7em;
+  color: var(--ink);
+  opacity: 0.7;
+  padding: 0.6em;
+  z-index: 2;
+}
+
+.turn:hover {
+  color: #a3441c;
+  opacity: 1;
+}
+
+.turn.back {
+  left: 0.6em;
+}
+
+.turn.next {
+  right: 0.6em;
+}
+
+.pouch,
+.team {
+  list-style: none;
+  margin: 0.8em 0;
+  padding: 0;
+  font-size: 1.16em;
+}
+
+.pouch li {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0.55em 0;
+}
+
+.pouch li .icon {
+  width: 1.7em;
+  height: 1.7em;
+}
+
+.pouch li b {
+  margin-left: auto;
+  font-family: var(--cut);
+  font-weight: normal;
+  font-size: 1.3em;
+}
+
+.team li {
+  margin: 0.45em 0;
+}
+
+.tip-line {
+  position: absolute;
+  bottom: 1.8em;
+}
+
+.paper .key {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--cut);
+}

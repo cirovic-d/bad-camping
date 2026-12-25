@@ -17,6 +17,10 @@ Choices made where the spec left room. Newest at the bottom.
 - **Losing the last fight** returns the three legend items to where they were found. They can be laid down again.
 - **A friend who dies keeps their pockets** until the morning. Then the things fall out where the body lies, unless it was carried home.
 - **Friendly fire is on by default**, at a quarter of the damage, as the spec says. The host can turn it off.
+- **A full party can still take somebody in.** A new browser, or a fifth person, gets the tent and the things of a camper who is away.
+- **Trophies and legend finds in the pockets of somebody who left** come back the next morning, so nobody can take the end of the game home with them.
+- **Uncle Rade's book lies on the counter once he is gone**, and tells the stories he did not get to.
+- **Big heads are as big to a bullet as to the eye**, for friends, animals and creatures alike.
 
 ## Playing
 
@@ -27,6 +31,7 @@ Choices made where the spec left room. Newest at the bottom.
 - **Big things look smaller in the hands** than they are, or a television would hide the whole forest.
 - **Things in a chest are shown as themselves**, with a camera that leans over the box, not as a grid of icons.
 - **A second window in the same browser is a different camper.** Otherwise testing with yourself would kick you out.
+- **The microphone is asked for even when one plays alone**, because the owl listens to it. Saying no is fine.
 
 ## Animals and creatures
 
@@ -42,6 +47,8 @@ Choices made where the spec left room. Newest at the bottom.
 - **A creature leaves** when nobody is in reach for 25 seconds, or nobody hurts it for 80. The bait then follows the rule for a lost fight.
 - **Legends appear only when nobody is within 30 metres**, and they wait 12 seconds for somebody to get up again.
 - **The three-headed hound stays near the crater.** It does not follow anybody home.
+- **Difficulty changes the health of whatever bites back**, wolves and boars included. A rabbit is a rabbit on every level.
+- **The first morning after the first night there is a torn deer beside a path.** What was torn gives no hide.
 
 ## Time, saving and endings
 
@@ -50,7 +57,8 @@ Choices made where the spec left room. Newest at the bottom.
 - **A trip saved in the middle of a fight opens before the fight.** The bait lies in its place again, so nobody loses a week of hunting to a closed laptop.
 - **Endings stop when everybody has watched them** and the trip goes on the next morning. Meat does not age during the film.
 - **Guns cost what the table says, and what things sell for was tuned with test campers.** A pair buys the pistol on day one and the sniper at about the fourth trophy.
-- **Hard trips are long.** Test campers finish Normal in 4 to 6 hours, and need 8 to 14 on Hard, because they lose more fights and must gather the bait again.
+- **Hard trips are long.** Two test campers finish Normal in about four hours. On Hard four of them need about six, two about nine and one about twelve, because they lose more fights and must gather the bait again. They never talk to each other, so people may well be faster.
+- **Meat ages over a lost night too.** Whoever dies does not get a free cooler.
 
 ## Look
 
@@ -62,9 +70,14 @@ Choices made where the spec left room. Newest at the bottom.
 - **The morning sun climbs fast** in the first hour. The true angle left the first minutes of every day dark.
 - **Shade in hollows comes from depth**, not from textures, and fades where the haze begins.
 - **The campfire is a big soft light**, not a point, or everybody sitting round it would have a white face.
+- **Flames come in three colours**, and the inner ones are drawn as if they stood nearer. So the fire has a yellow heart from every side.
+- **Somebody has scribbled on the settings.** The sheet keeps one size for all tabs, and the drawings fill what the short ones leave empty.
 - **The crater glows and has a pale column of light at night**, so that it can be seen from the hills and nobody has to be told where to look.
 - **Windows are dark by day** and light up in the evening. That makes the last shot of the first ending work.
 - **All three quality levels stay within the budget** of 300 draw calls and 500k triangles.
+- **The road leaves through a gorge with a bend in it**, so nobody sees where the world ends. Steep rock is slippery, so nobody climbs over it either.
+- **Every eye has a lid.** Lids are small balls that sit inside the eye until it blinks.
+- **The wrecked van is the same make as yours.** One function draws both. Whoever notices may feel uneasy.
 
 ## Sound
 

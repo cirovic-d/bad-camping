@@ -35,12 +35,11 @@ export function spawnRig(rig, material) {
   const bones = names.map(() => new Bone());
   const at = {};
   names.forEach((name, i) => {
-    const [parent, p, size = 1] = rig.bones[name];
+    const [parent, p] = rig.bones[name];
     const from = parent ? rig.bones[parent][1] : [0, 0, 0];
     bones[i].position.set(p[0] - from[0], p[1] - from[1], p[2] - from[2]);
     bones[i].userData.rest = bones[i].position.clone();
     bones[i].rotation.order = 'YXZ';
-    bones[i].scale.setScalar(size);
     if (parent) bones[names.indexOf(parent)].add(bones[i]);
     at[name] = bones[i];
   });
@@ -50,6 +49,8 @@ export function spawnRig(rig, material) {
   });
   mesh.updateMatrixWorld(true);
   mesh.bind(new Skeleton(bones));
+  // Only now, or the skeleton would take the small size for the full one.
+  names.forEach((name, i) => bones[i].scale.setScalar(rig.bones[name][2] ?? 1));
   mesh.boundingSphere = new Sphere(rig.center.clone(), rig.radius * 1.7);
   mesh.castShadow = true;
   mesh.receiveShadow = true;

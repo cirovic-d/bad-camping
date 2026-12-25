@@ -37,7 +37,8 @@ const animal = (type, { x, z, day = 1, hour, minute = 0, yaw, state = 'idle', li
     const spot = cam.portrait(a, o.view);
     const toCamera = Math.atan2(x - spot.x, z - spot.z);
     stand(toCamera);
-    await cam.pose(o.type, o.place, o.view.gaze && ((it) => cam.faces(it, toCamera)));
+    // gaze: how far from the camera the head is turned when the picture is taken.
+    await cam.pose(o.type, o.place, o.view.gaze === undefined ? null : (it) => cam.faces(it, toCamera + o.view.gaze));
   },
 });
 
@@ -117,12 +118,12 @@ export const SHOTS = [
   },
   animal('rabbit', { x: -16.9, z: -9.1, yaw: -1.88, hour: 10, far: 1.4, up: 0.32, look: 0.26, turn: 0.5 }),
   animal('frog', { x: 88, z: 20, yaw: -2.45, hour: 10, far: 0.72, up: 0.18, look: 0.1 }),
-  animal('pheasant', { x: -3.6, z: 59.2, yaw: -2.39, hour: 10, far: 1.7, up: 0.45, look: 0.36, turn: 0.54 }),
+  animal('pheasant', { x: -3.6, z: 59.2, yaw: -2.39, hour: 10, far: 1.7, up: 0.45, look: 0.36, turn: 0.54, gaze: -0.95 }),
   animal('fox', { x: -6, z: 47, yaw: -2.83, hour: 10, far: 2.2, up: 0.55, look: 0.38, turn: 0.72 }),
   animal('deer', { x: -4.6, z: 37.1, yaw: -1.92, hour: 10, far: 4.8, up: 1.2, look: 1.2, turn: 0.83 }),
   animal('boar', { x: 74.2, z: -11.6, yaw: -2.46, hour: 10, far: 2.9, up: 0.75, look: 0.5, turn: -0.68 }),
   animal('wolf', { x: -73.7, z: -46.7, yaw: -2.5, hour: 22, minute: 20, far: 3, up: 0.7, look: 0.6, turn: 0.71 }),
-  animal('owl', { x: -60, z: -40, yaw: -2.4, hour: 22, state: 'perch', lift: 0.92, far: 1.9, up: 0.3, look: 0.36, turn: 1.6, gaze: true }),
+  animal('owl', { x: -60, z: -40, yaw: -2.4, hour: 22, state: 'perch', lift: 0.92, far: 1.9, up: 0.3, look: 0.36, turn: 1.6, gaze: 0 }),
   animal('bat', { x: 1.2, z: 5.6, yaw: -2.6, hour: 21, minute: 30, state: 'fly', lift: 2.1, far: 1.05, up: -0.35, look: 0, turn: 0.4 }),
   animal('unicorn', { x: 87.6, z: 30.5, yaw: 0.67, day: 2, hour: 6, minute: 5, far: 5.6, up: 1, look: 1.15, turn: 0.9 }),
   animal('centaur', { x: 33, z: 113, yaw: 0.33, day: 2, hour: 18, minute: 35, far: 5.4, up: 1.1, look: 1.45, turn: 0.6 }),
@@ -131,6 +132,6 @@ export const SHOTS = [
   creature('frog', { spot: 'jetty', x: 84.7, z: 19.4, yaw: 2.3, act: 'gape', k: 0.7, time: [18, 50], far: 10, up: 1.7, look: 1.5 }),
   creature('deer', { spot: 'ridge', x: 48.7, z: -117.6, yaw: 4.12, act: 'pace', time: [6, 40], far: 10, up: 1.5, look: 2.5 }),
   creature('bear', { spot: 'wreck', x: 148.9, z: 145.5, yaw: 2.1, act: 'roar', far: 10, up: 1.5, look: 1.9 }),
-  creature('owl', { spot: 'ruin', x: -62, z: 145.6, yaw: 3.5, act: 'eyes', lift: 6.5, far: 9.5, up: -5, look: -0.7, fov: 56 }),
-  creature('rade', { spot: '', x: 39.4, z: -23.3, yaw: 1.72, act: 'stroll', time: [19, 20], far: 8.6, up: 1.5, look: 2.2 }),
+  creature('owl', { spot: 'ruin', x: -62, z: 145.6, yaw: 3.5, act: 'intro', k: 0.8, lift: 6.4, far: 8.4, up: -4.7, look: -1.1, fov: 56 }),
+  creature('rade', { spot: '', x: 39.4, z: -23.3, yaw: 1.72, act: 'gather', k: 0.42, time: [19, 20], far: 8.4, up: 1.4, look: 2.2 }),
 ];

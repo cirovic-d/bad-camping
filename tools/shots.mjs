@@ -14,7 +14,7 @@ const draft = args.includes('--draft');
 const folder = args.find((a) => a.startsWith('--to='))?.slice(5) ?? fileURLToPath(new URL('../shots', import.meta.url));
 const wanted = args.filter((a) => !a.startsWith('--'));
 const want = (name) => !wanted.length || wanted.some((w) => name.startsWith(w));
-const LOOKS = [{ body: 0, outfit: 0, hat: 1, face: 0 }, { body: 2, outfit: 1, hat: 4, face: 1 }, { body: 4, outfit: 3, hat: 2, face: 4 }, { body: 5, outfit: 4, hat: 5, face: 3 }];
+const LOOKS = [{ color: 0, outfit: 0, hat: 1, face: 0 }, { color: 2, outfit: 1, hat: 4, face: 1 }, { color: 4, outfit: 3, hat: 2, face: 4 }, { color: 5, outfit: 4, hat: 5, face: 3 }];
 
 mkdirSync(folder, { recursive: true });
 const site = await serve();
