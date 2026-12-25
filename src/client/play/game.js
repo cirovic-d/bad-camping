@@ -1,16 +1,18 @@
-import { Quaternion, Vector3 } from 'three';
+import { Vector3 } from 'three';
 import { gunStats } from '../../data/weapons.js';
 import { PLACES } from '../../data/map.js';
-import { shotSpread } from '../../sim/gunstate.js';
-import { raycastWorld } from '../../sim/world/raycast.js';
+import { BOSSES } from '../../data/bosses.js';
 import { BTN } from '../../sim/movement.js';
 import { clamp01, ease, follow } from '../anim/ease.js';
 import { Particles } from '../effects/particles.js';
 import { Bursts } from '../effects/bursts.js';
 import { Tracers } from '../effects/tracers.js';
 import { AnimalsView } from '../views/animals.js';
+import { Belly, BELLY_HEIGHT } from '../views/belly.js';
 import { CampersView } from '../views/campers.js';
 import { CampLife } from '../views/camplife.js';
+import { Falls } from '../views/falls.js';
+import { FoeView } from '../views/foe.js';
 import { Hands } from '../views/hands.js';
 import { HutLife } from '../views/hutlife.js';
 import { Omens } from '../views/omens.js';
@@ -20,6 +22,9 @@ import { Reach } from './reach.js';
 import { Deeds } from './deeds.js';
 import { Campers } from './campers.js';
 import { Steps } from './steps.js';
+import { Gunfire } from './gunfire.js';
+import { Talk } from './talk.js';
+import { Voices } from './voices.js';
 import { EVENTS, onState } from './events.js';
 
 // The trip as one player sees it. Takes what the client knows and turns it into pictures,
@@ -28,7 +33,7 @@ import { EVENTS, onState } from './events.js';
 const dir = new Vector3();
 const point = new Vector3();
 const warm = new Vector3();
-const spare = new Quaternion();
+const DARK_ACTS = new Set(['eyes', 'dive', 'grounded', 'climb', 'glide']);
 
 export class Game {
   // land: the drawn valley. ui: shows words, screens and the HUD (see ui/hud.js).
@@ -48,17 +53,22 @@ export class Game {
     this.camp = new CampLife(scene, this.world, this.bursts, land.scenery.bulbs);
     this.hut = new HutLife(scene, this.world);
     this.omens = new Omens(scene, this.world);
+    this.foe = new FoeView(scene, this.world, this.bursts, this.stage);
+    this.falls = new Falls(scene, this.world, this.bursts);
+    this.belly = new Belly(scene);
     this.eye = new Eye(camera, this.world, settings);
     this.hands = new Hands();
     this.reach = new Reach(this.client);
     this.deeds = new Deeds(this);
     this.campers = new Campers(this);
     this.steps = new Steps(this);
+    this.gunfire = new Gunfire(this);
+    this.talk = new Talk(this);
+    this.voices = new Voices(this);
     this.feet = { x: 0, y: 0, z: 0 };
     this.watching = 0; // whom a dead player looks over the shoulder of
     this.nightEyes = false;
     this.mood = { hurt: 0, black: 1, belly: 0, night: 0, pale: 0 };
-    this.flashT = 9;
     this.wasYaw = 0;
     this.t = 0;
     this.sudden = true;
@@ -137,9 +147,8 @@ export class Game {
     const alpha = this.session.frame(dt);
     if (!this.begun || !this.me) return;
     this.t += dt;
-    this.flashT += dt;
     this.alpha = alpha;
-    const { client, stage, land, eye } = this;
+    const { client, stage } = this;
     client.predictor.view(alpha, this.feet);
     this.minutes = client.minutesAt(alpha);
     this.deeds.update(dt);
@@ -150,12 +159,18 @@ export class Game {
     this.animals.update(dt, this.mirror, at);
     this.things.update(dt, this.mirror, at, this.campers.carriedAt);
     this.steps.update(dt);
+    this.foe.update(dt, this.mirror, at);
+    this.falls.update(dt);
+    this.talk.update(dt);
+    this.voices.update(dt);
     this.updateCamp(dt, at);
+    this.gunfire.update(dt);
     this.particles.update(dt);
     this.tracers.update(dt);
     this.lookAround();
     this.updateHands(dt);
     this.updateMood(dt);
+    this.belly.update(dt, this.how === 'inside' ? at : null, stage, this.hands.stabbing ?? 0);
     this.updateLand(dt);
     this.hear(dt);
     this.ui.frame(dt, this);
@@ -195,6 +210,7 @@ export class Game {
     });
     const { settings } = this;
     controls.zoom = this.scoped ? settings.scopeSensitivity * 0.55 : eye.aim > 0.4 ? settings.aimSensitivity : 1;
+    if (this.me.last.lantern) this.stage.lights.ask(this.feet.x + s * -0.3 - c * 0.35, this.feet.y + 1.15, this.feet.z - c * 0.3 + s * 0.35, '#ffb768', 11, 15, 2);
     if (stats?.scope && aiming) controls.blocked.add('sprint');
     else controls.blocked.delete('sprint');
   }
@@ -209,11 +225,12 @@ export class Game {
     eye.watch(dt, friend, controls.yaw, controls.pitch, friend.last.state === 'down' || friend === this.me ? 0.7 : 1.5);
   }
 
+  // The belly is a room of its own, high over the place where she sits.
   seeBelly(dt, controls) {
     const { camera } = this.stage;
     const { boss } = this.mirror;
     const at = boss ?? this.me;
-    this.eye.own(dt, { feet: { x: at.x, y: at.y - 0.3, z: at.z }, yaw: controls.yaw, pitch: controls.pitch, state: 'down', speed: 0, strafe: 0, aim: 0, ground: false });
+    this.eye.own(dt, { feet: { x: at.x, y: at.y + BELLY_HEIGHT, z: at.z }, yaw: controls.yaw, pitch: controls.pitch, state: 'down', speed: 0, strafe: 0, aim: 0, ground: false });
     camera.rotation.z += Math.sin(this.t * 1.7) * 0.09;
     camera.rotation.x += Math.sin(this.t * 2.3) * 0.05;
   }
@@ -237,9 +254,10 @@ export class Game {
     });
     const near = this.nearestGlow();
     hands.light(stage, warm, near);
-    if (this.flashT < 0.06) {
+    const { since } = this.gunfire;
+    if (since < 0.06) {
       warm.set(0.1, 0, -0.7);
-      hands.light(stage, warm, 9 * (1 - this.flashT / 0.06));
+      hands.light(stage, warm, 9 * (1 - since / 0.06));
     }
   }
 
@@ -260,13 +278,13 @@ export class Game {
     const night = land.day?.night ?? 0;
     const far = Math.hypot(eye.x - PLACES.camp.x, eye.z - PLACES.camp.z);
     const vendor = state.vendor ?? {};
-    const dark = this.darkArea?.(PLACES.camp.x, PLACES.camp.z) ?? false;
+    const dark = this.darkArea(PLACES.camp.x, PLACES.camp.z);
     camp.update(dt, { lit: state.fire?.lit && !dark, evening: ease(0.25, 0.8, night), far, stage: this.stage, dark });
     const nearHut = Math.hypot(eye.x - this.world.hut.x, eye.z - this.world.hut.z);
     this.hutLight = vendor.open && !vendor.fighting ? 1 : vendor.fighting ? 0.35 : 0;
     this.inHut = nearHut < 4.4;
     hut.update(dt, {
-      here: vendor.open && !vendor.gone && !vendor.fighting, near: nearHut < 45, light: this.hutLight * (0.55 + night * 0.6), folk: this.campers.eyes, thing: (id) => this.mirror.things.get(id), stage: this.stage,
+      here: vendor.open && !vendor.gone && !vendor.fighting, near: nearHut < 45, light: this.hutLight * (0.55 + night * 0.6), folk: this.campers.eyes, loud: this.talk.away ? 0 : this.talk.level, thing: (id) => this.mirror.things.get(id), stage: this.stage,
     });
   }
 
@@ -289,6 +307,14 @@ export class Game {
     return this.mirror.boss ? 0.35 : k;
   }
 
+  // The Quiet puts out every flame around it.
+  darkArea(x, z) {
+    const { boss } = this.mirror;
+    const reach = boss && BOSSES[boss.type].dark;
+    if (!reach || (boss.type === 'rade' && !DARK_ACTS.has(boss.act))) return false;
+    return Math.hypot(boss.x - x, boss.z - z) < reach;
+  }
+
   updateMood(dt) {
     const { mood, how, me } = this;
     const uniforms = this.stage.post.mood;
@@ -307,57 +333,10 @@ export class Game {
 
   hear(dt) {
     const { sound, voice, how } = this;
-    sound.listen(this.stage.camera);
+    sound.listen(this.stage.camera, how === 'inside' ? BELLY_HEIGHT : 0);
     sound.muffle(how === 'inside' ? 0.8 : how === 'dead' ? 0.35 : this.mood.black * 0.5);
     voice.update((i, out) => this.campers.mouthOf(i, out));
     sound.update(dt);
-  }
-
-  // ---- own shots, at once
-
-  ownShot(stack) {
-    const stats = gunStats(stack);
-    const { camera } = this.stage;
-    const { eye, hands, tracers, controls, client } = this;
-    this.flashT = 0;
-    hands.shot(stats.recoil);
-    eye.kick(stats.recoil * (this.aiming ? 0.8 : 1.1));
-    controls.pitch = Math.min(1.54, controls.pitch + stats.recoil * 0.0035);
-    if (stats.recoil > 3) eye.shake(stats.recoil * 0.05);
-    this.sound.play(`shot_${stack.type}`);
-    hands.muzzle(point);
-    // From the overlay's space into the world, so that streaks start at the barrel.
-    const from = camera.localToWorld(point.clone().multiplyScalar(this.scoped ? 1.5 : 1));
-    camera.getWorldDirection(dir);
-    this.muzzleFlash(from, dir, stats.pellets > 1 ? 1.7 : stats.recoil > 3 ? 1.5 : 1);
-    if (stack.type !== 'shotgun') this.bursts.shell(from.x, from.y, from.z, Math.cos(controls.yaw) * 1.8, 1.9, -Math.sin(controls.yaw) * 1.8, false);
-    const spread = shotSpread(stats, client.predictor.body, this.aiming);
-    for (let i = 0; i < stats.pellets; i++) {
-      const a = Math.random() * 6.28;
-      const r = Math.sqrt(Math.random()) * spread;
-      const to = point.copy(dir).applyQuaternion(spare.setFromAxisAngle(camera.up, Math.cos(a) * r));
-      to.y += Math.sin(a) * r;
-      to.normalize();
-      this.bulletTo(from, camera.position, to);
-    }
-  }
-
-  bulletTo(from, eye, to) {
-    const hit = raycastWorld(this.world, eye.x, eye.y, eye.z, to.x, to.y, to.z, 220);
-    const { t } = hit;
-    const [x, y, z] = [eye.x + to.x * t, eye.y + to.y * t, eye.z + to.z * t];
-    this.tracers.add(from.x, from.y, from.z, x, y, z);
-    if (hit.hit && t < 90) this.impact(x, y, z, hit.nx, hit.ny, hit.nz, hit.mat, t / 260);
-  }
-
-  impact(x, y, z, nx, ny, nz, mat, later = 0) {
-    this.bursts.chips(x, y, z, nx, ny, nz, mat);
-    this.sound.play(IMPACT[mat] ?? 'hit_dirt', { at: { x, y, z }, delay: later });
-  }
-
-  muzzleFlash(at, way, big) {
-    this.bursts.muzzle(at.x, at.y, at.z, way.x, way.y, way.z, big);
-    this.stage.lights.ask(at.x + way.x * 0.4, at.y + way.y * 0.4, at.z + way.z * 0.4, '#ffd08a', 26 * big, 13, 5);
   }
 
   get buttons() {
@@ -369,4 +348,3 @@ export class Game {
   }
 }
 
-const IMPACT = { wood: 'hit_wood', leaves: 'hit_dirt', grass: 'hit_dirt', dirt: 'hit_dirt', rock: 'hit_rock', metal: 'hit_metal', water: 'splash_small', cloth: 'hit_dirt' };

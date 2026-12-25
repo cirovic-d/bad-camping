@@ -163,3 +163,56 @@ window.creatures = async (list, options) => {
   const { creatureRig } = await import('../src/models/creatures/index.js');
   return drawGrid(list.map(([type, look]) => creatureRig(type, look ?? null).geometry), options).join(', ');
 };
+
+// Moments of a creature's act: acts([{ type, act, k, since, phase, speed, tongue }], options)
+window.acts = async (list, { cols = 4, cell = 400, yaw = 0.7, pitch = 0.14, at = [0, 1.6, 0], size = 3.2 } = {}) => {
+  const { creatureRig } = await import('../src/models/creatures/index.js');
+  const { spawnRig, Loose } = await import('../src/models/rig.js');
+  const { POSES } = await import('../src/client/anim/creatures/index.js');
+  const { shared } = await import('../src/client/render/shared.js');
+  void shared;
+  renderer.setSize(cols * cell, Math.ceil(list.length / cols) * cell);
+  renderer.setScissorTest(true);
+  renderer.setClearColor(new Color('#8fa68f'));
+  const none = () => {};
+  const bursts = new Proxy({}, { get: () => none });
+  list.forEach((one, i) => {
+    const rig = spawnRig(creatureRig(one.type, one.type === 'rade' ? { bare: true } : null), mat);
+    rig.mesh.frustumCulled = false;
+    const view = { tongue: null, bursts, head: () => new Vector3() };
+    const pose = new POSES[one.type](rig, view);
+    rig.mesh.traverse((o) => { if (o.isMesh && o !== rig.mesh) o.material = o.material.transparent ? new MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: o.material.opacity }) : mat; });
+    const loose = new Loose(rig, rig.rig.limbs);
+    const dt = 1 / 60;
+    const boss = { x: 0, y: 0, z: 0, yaw: 0, phase: one.phase ?? 1, hidden: false, act: one.act, dur: 1 };
+    const warm = 60;
+    const dur = one.dur ?? 1.2;
+    const n = Math.round((dur * one.k) / dt);
+    for (let j = 0; j < warm + n; j++) {
+      const own = j >= warm;
+      boss.z -= (one.speed ?? 0) * dt;
+      if (one.tongue && j >= warm + n - Math.round(one.tongue.t / dt)) view.tongue = { ...one.tongue, t: (view.tongue?.t ?? 0) + dt };
+      const act = own ? one.act : one.before ?? 'none';
+      pose.update(dt, { boss, act, k: own ? (j - warm) / (dur / dt) : 0, since: 0, ground: 0, eye: { x: 0, y: 0, z: 5 } });
+      if (one.swing !== undefined && j === warm + n - Math.round(one.swing / dt)) pose.strike();
+      rig.mesh.updateMatrixWorld(true);
+      loose.update(dt);
+    }
+    const scene = new Scene();
+    scene.add(new HemisphereLight('#c9dcee', '#8a7c5c', 1.5));
+    const sun = new DirectionalLight('#fff0d2', 2.9);
+    sun.position.set(-0.7, 1, 0.75);
+    scene.add(sun, rig.mesh);
+    const c = new Vector3(...(one.at ?? at));
+    const cam = new PerspectiveCamera(24, 1, 0.01, 500);
+    const d = ((one.size ?? size) / Math.sin((24 * Math.PI) / 360)) * 0.92;
+    const y = one.yaw ?? yaw;
+    cam.position.set(c.x + Math.sin(y) * Math.cos(pitch) * d, c.y + Math.sin(pitch) * d, c.z + Math.cos(y) * Math.cos(pitch) * d);
+    cam.lookAt(c);
+    const row = Math.ceil(list.length / cols) - 1 - Math.floor(i / cols);
+    renderer.setViewport((i % cols) * cell, row * cell, cell, cell);
+    renderer.setScissor((i % cols) * cell, row * cell, cell, cell);
+    renderer.render(scene, cam);
+  });
+  return 'ok';
+};

@@ -70,7 +70,10 @@ export const FOE_EVENTS = {
     g.bursts.soil(d.x, d.y, d.z, 60, 1.7, 1.3);
     g.bursts.dust(d.x, d.y + 0.4, d.z, 14, { mat: 'dirt', size: 0.7, power: 2 });
   },
-  swing: (g, d) => g.sound.play('swing_big', { at: at(d) }),
+  swing(g, d) {
+    g.foe.strike();
+    g.sound.play('swing_big', { at: at(d) });
+  },
   charge(g, d) {
     g.sound.play(d.type === 'bear' ? 'rotgut_roar' : 'crown_charge', { at: at(d) });
     g.bursts.dust(d.x, d.y + 0.2, d.z, 12, { size: 0.5, power: 1.6 });

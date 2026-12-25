@@ -207,7 +207,7 @@ export class Deeds {
         body.vx -= dirX(input.yaw) * c * kick;
         body.vz -= dirZ(input.yaw) * c * kick;
       }
-      game.ownShot(stack);
+      game.gunfire.own(stack);
     } else if (did === 'reload') {
       this.reloadFor = gunStats(stack).reload;
       game.sound.play(`reload_${stack.type}`);

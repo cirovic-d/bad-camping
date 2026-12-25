@@ -137,7 +137,7 @@ export const EVENTS = {
     const c = Math.cos(d.pitch);
     const way = { x: dirX(d.yaw) * c, y: Math.sin(d.pitch), z: dirZ(d.yaw) * c };
     const muzzle = { x: from.x + way.x * 0.7, y: from.y + way.y * 0.7, z: from.z + way.z * 0.7 };
-    g.muzzleFlash(muzzle, way, d.w === 'shotgun' ? 1.7 : 1.1);
+    g.gunfire.muzzleFlash(muzzle, way, d.w === 'shotgun' ? 1.7 : 1.1);
     g.sound.play(`shot_${d.w}`, { at: muzzle });
     g.crowd.act(d.p, 'shot', WEAPONS[d.w].recoil);
     const marks = d.at.length ? d.at : [[from.x + way.x * 90, from.y + way.y * 90, from.z + way.z * 90, '']];
@@ -155,7 +155,7 @@ export const EVENTS = {
   },
   cut(g, d) {
     if (d.mat === 'flesh') return g.sound.play('stab', { at: at(d) });
-    g.impact(d.x, d.y, d.z, 0, 0.6, 0, d.mat);
+    g.gunfire.impact(d.x, d.y, d.z, 0, 0.6, 0, d.mat);
     if (me(g, d)) g.eye.kick(0.6);
     return undefined;
   },
@@ -329,8 +329,10 @@ const STATE = {
     if (!old) g.camp.showTrophies(t.hung);
   },
   grill: (g, grill) => g.camp.setGrill(grill),
-  trees: (g, ids) => g.land.setTreesDown(ids),
-  boss: (g, boss) => g.foe.appears(boss),
+  trees(g, ids) {
+    g.land.setTreesDown(ids);
+    g.falls.keep(ids);
+  },
   money: (g, money, old) => g.ui.money(money, old),
   journal: (g) => g.ui.changed('journal'),
 };

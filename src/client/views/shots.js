@@ -16,7 +16,7 @@ const SHAPES = {
   foot: (m) => m.color('#cdb99a', 0.1).loft([{ p: [0, 0, -0.18], r: 0.07 }, { p: [0, 0.01, 0], r: [0.09, 0.07] }, { p: [0, 0.03, 0.2], r: [0.1, 0.06] }], { sides: 6 }).color('#b3262a', 0.08).disc([0, 0, -0.185], 0.06, [0, 0, -1], 6).color('#8a5a9a', 0.05).stick([[-0.09, 0, -0.1], [0.09, 0, -0.1]], 0.02),
   rock: (m) => m.color('#7a6c5c', 0.12).blob([0, 0, 0], [0.3, 0.26, 0.28], { detail: 1, lump: 0.2 }),
   log: (m) => m.color('bark', 0.1).loft([{ p: [-1.5, 0, 0], r: 0.3 }, { p: [0, 0.03, 0], r: 0.33 }, { p: [1.5, 0, 0], r: 0.28 }], { sides: 8, rough: 0.06 }).color('woodLight', 0.05).disc([-1.51, 0, 0], 0.27, [-1, 0, 0], 8).disc([1.51, 0, 0], 0.25, [1, 0, 0], 8).color('bark', 0.1).stick([[0.5, 0.2, 0], [0.7, 0.62, 0.1]], 0.08, 0.05),
-  dart: (m) => m.color('#8a7358', 0.1).loft([{ p: [0, 0, -0.5], r: 0.012 }, { p: [0, 0, -0.2], r: [0.09, 0.02] }, { p: [0, 0, 0.3], r: [0.07, 0.018] }, { p: [0, 0, 0.55], r: 0.006 }], { sides: 5 }).color('#58d0b4', 0.05).emit(0.7).stick([[0, 0, -0.5], [0, 0, 0.55]], 0.014, 0.008),
+  feather: (m) => m.color('#8a7358', 0.1).loft([{ p: [0, 0, -0.5], r: 0.012 }, { p: [0, 0, -0.2], r: [0.09, 0.02] }, { p: [0, 0, 0.3], r: [0.07, 0.018] }, { p: [0, 0, 0.55], r: 0.006 }], { sides: 5 }).color('#58d0b4', 0.05).emit(0.7).stick([[0, 0, -0.5], [0, 0, 0.55]], 0.014, 0.008),
 };
 
 function shapeOf(kind) {
@@ -42,7 +42,7 @@ export class Shots {
     mesh.position.set(d.x, d.y, d.z);
     mesh.castShadow = true;
     this.scene.add(mesh);
-    const long = d.k === 'dart';
+    const long = d.k === 'feather';
     if (long) mesh.rotation.set(-Math.atan2(d.vy, Math.hypot(d.vx, d.vz)), Math.atan2(d.vx, d.vz), 0, 'YXZ');
     if (d.k === 'log') mesh.rotation.y = Math.atan2(d.vx, d.vz);
     this.list.set(d.id, { ...d, mesh, long, t: 0 });

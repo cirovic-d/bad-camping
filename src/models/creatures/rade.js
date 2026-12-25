@@ -77,7 +77,7 @@ function coat(m, b, bare) {
   for (const [dx, h] of [[-0.03, 0.12], [0.0, 0.16], [0.035, 0.11]]) m.box([-0.35 + dx, 1.17 - h / 2, 0.15 + dx], [0.02, h, 0.01], { rough: 0.02 }).box([-0.34 + dx, 1.18 - h, 0.15 + dx], [0.045, 0.025, 0.01], { rough: 0.02 });
   if (bare) return;
   // A tin cup and a spoon that nobody ever saw him use.
-  m.bone(hips).color('enamel' in {} ? 'white' : '#dfe3de', 0.04).lathe([[0.045, 0], [0.05, 0.1]], { sides: 7, at: [0.32, 1.12, 0.14] });
+  m.bone(hips).color('#dfe3de', 0.04).lathe([[0.045, 0], [0.05, 0.1]], { sides: 7, at: [0.32, 1.12, 0.14] });
 }
 
 function arms(m, b, bare) {
@@ -120,7 +120,6 @@ function head(m, b, bare) {
     m.at([x, y + 0.008, z + 0.004], [0, x * 4.2, 0], 1, () => m.box([0, 0, 0], [0.03, 0.022, 0.014], { rough: 0.06 }));
   }
   m.bone(b.head).color(shade(SKIN, 1.05), 0.04).loft([{ p: [0, 2.98, 0.2], r: [0.028, 0.026] }, { p: [0.01, 2.89, 0.27], r: [0.042, 0.036] }, { p: [0.015, 2.8, 0.31], r: [0.05, 0.042] }, { p: [0.012, 2.765, 0.295], r: [0.028, 0.024] }], { sides: 7, rough: 0.06, ref: [0, 0, 1] });
-  m.eye([0.095, 2.97, 0.185], 0.072, [0.18, 0.05, 1], { look: [0, 0], size: 0.2 });
   m.bone(b.eyeL).eye([0.095, 2.97, 0.19], 0.072, [0.18, 0.05, 1], { look: [0, 0], size: 0.2 });
   m.bone(b.eyeR).eye([-0.095, 2.95, 0.19], 0.058, [-0.18, 0.05, 1], { look: [0, 0], size: 0.24 });
   m.bone(b.brows).color('#8b8579', 0.08);

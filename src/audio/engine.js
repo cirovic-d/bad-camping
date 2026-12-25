@@ -88,10 +88,12 @@ export class AudioEngine {
   }
 
   // Follows the camera.
-  listen(camera) {
+  // drop: how far below the camera the listener really is.
+  listen(camera, drop = 0) {
     const { ctx } = this;
     if (!ctx) return;
-    const e = camera.matrixWorld.elements;
+    const e = [...camera.matrixWorld.elements];
+    e[13] -= drop;
     this.ear.x = e[12];
     this.ear.y = e[13];
     this.ear.z = e[14];
