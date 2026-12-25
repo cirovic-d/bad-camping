@@ -24,15 +24,15 @@ const HOURS = [
   },
   {
     at: 450, sun: ['#ffdba8', 3.7], sky: ['#b9cfe4', 1.42], ground: ['#8b7a5c', 0.65], haze: ['#b4cdd8', '#ffe7bd', 0.0038], mist: 0.008,
-    top: '#6aa2cf', horizon: '#d8e2da', grade: [1.14, 1.1, 1.02], cool: '#22304a', warm: '#fff0d8', night: 0,
+    top: '#6aa2cf', horizon: '#d8e2da', grade: [1.14, 1.05, 1.02], cool: '#22304a', warm: '#fff0d8', night: 0,
   },
   {
     at: 720, sun: ['#fff0d2', 4.0], sky: ['#bcd8ee', 1.5], ground: ['#90835f', 0.7], haze: ['#aecbd8', '#e9eedd', 0.0029], mist: 0.002,
-    top: '#4f92cb', horizon: '#c9dfe4', grade: [1.12, 1.12, 1.0], cool: '#20344a', warm: '#fff6e4', night: 0,
+    top: '#4f92cb', horizon: '#c9dfe4', grade: [1.12, 1.05, 1.0], cool: '#20344a', warm: '#fff6e4', night: 0,
   },
   {
     at: 990, sun: ['#ffe2ac', 3.9], sky: ['#bad0e4', 1.44], ground: ['#957f58', 0.7], haze: ['#b6c9d2', '#ffe4b0', 0.0031], mist: 0.003,
-    top: '#5a97c9', horizon: '#dfe0cf', grade: [1.13, 1.12, 1.02], cool: '#23304c', warm: '#fff0d2', night: 0,
+    top: '#5a97c9', horizon: '#dfe0cf', grade: [1.13, 1.07, 1.02], cool: '#23304c', warm: '#fff0d2', night: 0,
   },
   {
     at: 1130, sun: ['#ffb364', 3.5], sky: ['#b0bcdc', 1.42], ground: ['#957668', 0.8], haze: ['#a9a6b8', '#ffc584', 0.0036], mist: 0.005,

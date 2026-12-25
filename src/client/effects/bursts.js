@@ -84,14 +84,6 @@ export class Bursts {
     this.p.add('smoke', { x: x + r(0.12), y, z: z + r(0.12), vx: r(0.12) + 0.12, vy: 0.55 + Math.random() * 0.4, vz: r(0.12) + 0.05, color, size, grow: 2.4, life: 2.4 + Math.random() * 1.6, spin: r(0.8), curve: 1 });
   }
 
-  spore(x, y, z) {
-    this.p.add('glow', { x: x + r(9), y: y + Math.random() * 3.4, z: z + r(9), vx: r(0.16), vy: 0.05 + Math.random() * 0.12, vz: r(0.16), color: Math.random() > 0.4 ? '#58e0c4' : '#a878e8', bright: 1.5, size: 0.025 + Math.random() * 0.03, life: 5 + Math.random() * 4, flutter: 0.35, curve: 1 });
-  }
-
-  firefly(x, y, z) {
-    this.p.add('glow', { x: x + r(12), y: y + 0.3 + Math.random() * 1.8, z: z + r(12), vx: r(0.25), vy: r(0.08), vz: r(0.25), color: '#e6f07a', bright: 1.8, size: 0.022, life: 3 + Math.random() * 3, flutter: 0.6, curve: 1 });
-  }
-
   fly(x, y, z) {
     this.p.add('chunk', { x: x + r(0.16), y: y + 0.08 + Math.random() * 0.2, z: z + r(0.16), vx: r(0.5), vy: r(0.3), vz: r(0.5), color: '#1f1c1c', size: 0.016, life: 0.6 + Math.random() * 0.5, flutter: 1.6, spin: 20, curve: 2 });
   }

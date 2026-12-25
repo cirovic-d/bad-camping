@@ -7,6 +7,8 @@ import { Grass } from './grass.js';
 import { buildDecor, buildRocks } from './decor.js';
 import { Water } from './water.js';
 import { Scenery } from './scenery.js';
+import { Motes } from './motes.js';
+import { Afterglow } from './afterglow.js';
 import { shared } from './shared.js';
 import { follow } from '../anim/ease.js';
 
@@ -37,7 +39,6 @@ export class Landscape {
     this.cover = 0;
     this.fog = 0;
     this.hush = 0; // 0 to 1: the wind holds its breath
-    this.strange = 0;
     this.clock = 0;
     this.skyT = 9;
     this.fallen = [];
@@ -58,6 +59,8 @@ export class Landscape {
   addPlants() {
     this.decor = buildDecor(this.scene, this.world);
     this.grass = new Grass(this.scene, this.map);
+    this.motes = new Motes(this.scene, this.map);
+    this.afterglow = new Afterglow(this.scene, this.world);
   }
 
   addBuildings() {
@@ -107,6 +110,8 @@ export class Landscape {
       this.skyT = 0;
       this.sky.update(day, this.clock);
       this.water.update(day);
+      this.motes.update(day, minutes % 1440);
+      this.afterglow.update(day);
     }
     this.day = day;
     this.scenery.update(dt, { hutLight: s.hutLight, open: s.hutOpen, evening: day.night });
@@ -129,8 +134,10 @@ export class Landscape {
     this.rocks.update(camera, [this.view * 0.6], reach);
     this.decor.update(camera, [quality.decor], reach * 0.55);
     this.grass.follow(x, z, fx, fz);
-    this.stage.lights.settle({ x, y, z });
+    this.motes.follow(x + fx * 9, y, z + fz * 9);
     this.nearCrater = Math.max(0, 1 - Math.hypot(x - CRATER.x, z - CRATER.z) / 95);
+    this.afterglow.light(this.stage.lights, this.nearCrater);
+    this.stage.lights.settle({ x, y, z });
   }
 
   levels([near, middle], far) {

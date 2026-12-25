@@ -252,8 +252,9 @@ export function plantGeometry(name) {
 // Loose rocks. variant changes the shape.
 export function rockGeometry(variant) {
   const m = new Mesher(variant * 13 + 5);
-  const c = variant % 2 ? 'rockCool' : 'rock';
-  m.color(c, 0.07).blob([0, 0.28, 0], [1, 0.78, 0.92], { detail: 1, lump: 0.16, shadeY: 0.32, top: mix(c, 'moss', 0.75) });
+  // The fourth one lies near the crater, where the moss has another colour.
+  const c = variant === 3 ? '#6b6078' : variant % 2 ? 'rockCool' : 'rock';
+  m.color(c, 0.07).blob([0, 0.28, 0], [1, 0.78, 0.92], { detail: 1, lump: 0.16, shadeY: 0.32, top: mix(c, variant === 3 ? 'growthTeal' : 'moss', variant === 3 ? 0.4 : 0.75) });
   if (variant > 0) m.color(c).blob([0.72, 0.05, 0.5], [0.42, 0.34, 0.36], { detail: 0, lump: 0.15, shadeY: 0.3 });
   return m.build();
 }

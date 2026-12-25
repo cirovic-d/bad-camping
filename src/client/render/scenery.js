@@ -216,7 +216,7 @@ export class Scenery {
     }
     this.doorAt += ((open ? 1 : 0) - this.doorAt) * Math.min(1, dt * 3.5);
     this.door.rotation.y = -this.doorAt * 1.9;
-    this.windows.userData.dial.value = hutLight * (0.35 + evening * 1.5);
+    this.windows.userData.dial.value = hutLight * (0.14 + evening * 1.7);
     this.lamp.userData.dial.value = hutLight * (1.2 + evening * 1.8);
   }
 }

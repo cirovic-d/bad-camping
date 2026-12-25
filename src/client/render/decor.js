@@ -72,6 +72,6 @@ export function buildDecor(scene, world) {
 }
 
 export function buildRocks(scene, rocks) {
-  const kinds = [0, 1, 2].map((v) => ({ shapes: [rockGeometry(v)], material: worldMaterial({}), shadow: true }));
-  return new ScatterView(scene, kinds, rocks.map((r) => ({ kind: r.id % 3, x: r.x, y: r.y - 0.1 * r.s, z: r.z, yaw: r.yaw, s: r.s })));
+  const kinds = [0, 1, 2, 3].map((v) => ({ shapes: [rockGeometry(v)], material: worldMaterial({}), shadow: true }));
+  return new ScatterView(scene, kinds, rocks.map((r) => ({ kind: strangeness(r.x, r.z) > 0.45 ? 3 : r.id % 3, x: r.x, y: r.y - 0.1 * r.s, z: r.z, yaw: r.yaw, s: r.s })));
 }

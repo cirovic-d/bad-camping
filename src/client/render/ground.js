@@ -131,7 +131,7 @@ const fract = (v) => v - Math.floor(v);
 function groundMaterial(map) {
   const material = new MeshLambertMaterial({ vertexColors: true });
   const c = (name) => new Vector4(...rgb(name), 1);
-  const own = { tMap: { value: map }, uDirt: { value: c('dirt') }, uLitter: { value: c('litter') }, uLitterDark: { value: c('litterDark') }, uScrapA: { value: c('#b5713f') }, uScrapB: { value: c('#c59a50') }, uScrapC: { value: c('#7b5d42') }, uScrapD: { value: c('#a39a86') }, uWet: { value: 0 } };
+  const own = { tMap: { value: map }, uDirt: { value: c('dirt') }, uLitter: { value: c('litter') }, uLitterDark: { value: c('litterDark') }, uScrapA: { value: c('#b5713f') }, uScrapB: { value: c('#c59a50') }, uScrapC: { value: c('#7b5d42') }, uScrapD: { value: c('#a39a86') }, uBurnt: { value: c('#4d4353') }, uAsh: { value: c('#7c6c80') }, uCrater: { value: new Vector4(CRATER.x, CRATER.z, CRATER.r, CRATER.rim) }, uWet: { value: 0 } };
   material.userData.uniforms = own;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared, own);
@@ -141,6 +141,7 @@ function groundMaterial(map) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWorld;\n${hazeChunk}\n${PAINT}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = paint(diffuseColor.rgb, vWorld);')
+      .replace('#include <opaque_fragment>', 'outgoingLight += vec3(0.1, 0.95, 0.74) * veins * (0.7 + 0.8 * uStrange);\n#include <opaque_fragment>')
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = applyHaze(gl_FragColor.rgb, vWorld);');
   };
   return material;
@@ -156,7 +157,13 @@ uniform vec4 uScrapA;
 uniform vec4 uScrapB;
 uniform vec4 uScrapC;
 uniform vec4 uScrapD;
+uniform vec4 uBurnt;
+uniform vec4 uAsh;
+uniform vec4 uCrater;
 uniform float uWet;
+uniform float uStrange;
+uniform float uTime;
+float veins = 0.0;
 
 float cellNoise(vec2 p) {
   vec2 i = floor(p);
@@ -188,6 +195,30 @@ vec4 scraps(vec2 p, float many) {
   return vec4(tone * (0.85 + 0.3 * fract(h * 7.7)), shape * step(h, many));
 }
 
+// The crater: earth that was thrown outward in rays, burnt black at the bottom, with veins of
+// light that creep up the slope from the stone.
+vec3 burn(vec3 c, vec2 at, float n, float bit) {
+  vec2 off = at - uCrater.xy;
+  float d = length(off);
+  if (d > uCrater.w * 1.6) return c;
+  float turn = atan(off.y, off.x);
+  float rays = cellNoise(vec2(turn * 5.1, 3.0)) * 0.65 + cellNoise(vec2(turn * 13.0, 9.0)) * 0.35;
+  float reach = uCrater.w * (0.72 + rays * 0.72);
+  vec3 scorched = mix(uBurnt.rgb, uAsh.rgb, smoothstep(0.25, 0.95, d / uCrater.w + (n - 0.5) * 0.5) * 0.8);
+  scorched *= 0.86 + 0.26 * step(0.6, bit) - 0.16 * step(0.86, bit);
+  c = mix(c, scorched, smoothstep(reach, reach * 0.62, d + (n - 0.5) * 5.0));
+  float bent = turn * 1.4324 + 0.16 * sin(d * 0.55 + turn * 2.0) + 0.09 * sin(d * 1.3);
+  float line = abs(fract(bent) - 0.5) * d / 1.4324;
+  float fork = abs(fract(bent * 2.0 + 0.23 + 0.12 * sin(d * 0.8)) - 0.5) * d / 2.8648;
+  float wide = 0.12 * smoothstep(uCrater.w * 0.86, 3.0, d + rays * 6.0);
+  // From far away a vein is thinner than a point of the picture: then it gets wider and dimmer.
+  float fine = max(wide, fwidth(line) * 1.1);
+  float finer = max(wide * 0.7, fwidth(fork) * 1.1);
+  veins = max(smoothstep(fine, fine * 0.35, line) * wide / fine, 0.8 * smoothstep(finer, finer * 0.3, fork) * step(6.0, d) * wide * 0.7 / finer) * step(0.004, wide);
+  veins *= 0.55 + 0.45 * sin(d * 0.7 - uTime * 1.1);
+  return mix(c, uBurnt.rgb * 0.55, smoothstep(wide * 3.0, wide, min(line, fork)) * step(0.004, wide) * 0.7);
+}
+
 vec3 paint(vec3 base, vec3 world) {
   vec4 m = texture2D(tMap, world.xz / 400.0 + 0.5);
   float n = cellNoise(world.xz * 0.9) * 0.6 + cellNoise(world.xz * 2.7) * 0.4;
@@ -204,7 +235,7 @@ vec3 paint(vec3 base, vec3 world) {
   vec3 dirt = uDirt.rgb * mix(vec3(0.86, 0.85, 0.86), vec3(1.13, 1.1, 1.02), smoothstep(0.3, 0.72, dry));
   dirt *= 0.97 + 0.07 * step(0.72, patches(world.xz * 1.3 + 7.0));
   dirt *= 1.0 - 0.12 * smoothstep(0.35, 0.0, abs(edge + 0.02));
-  c = mix(c, dirt, bare * step(-900.0, world.y));
+  c = burn(mix(c, dirt, bare), world.xz, n, spot);
   // Nobody sweeps a forest. Far away the scraps would only flicker, so they fade.
   float close = smoothstep(30.0, 11.0, length(world - cameraPosition));
   if (close > 0.0) {

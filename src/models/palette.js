@@ -9,7 +9,7 @@ export const PAL = {
   spruce: '#47705a', spruceTip: '#6b8f63', pine: '#6d8450', birchLeaf: '#b9b454', birchGold: '#d9b04c', oak: '#87994c', oakDark: '#6b8145',
   maple: '#d07f3c', mapleRed: '#bd5a38', mapleGold: '#e0a544', willow: '#93a75a', dead: '#8d7f6e',
 
-  grass: '#8f9e55', grassDry: '#b3a55c', litter: '#96774a', litterDark: '#7d6642', dirt: '#ab875c', mud: '#6a6040', sand: '#c4b083',
+  grass: '#8b995f', grassDry: '#ab9f68', litter: '#94794f', litterDark: '#7b6646', dirt: '#a68a67', mud: '#6a6040', sand: '#c4b083',
   rock: '#969089', rockDark: '#77726e', rockCool: '#8a8f96', moss: '#7c8d4c', fern: '#6f8f4a',
 
   metal: '#a3a7a8', metalDark: '#62676b', gun: '#4b5055', gunDark: '#33373b', brass: '#d0a24c', gold: '#e6b843', rust: '#a75f3b', rubber: '#3b3a3c',

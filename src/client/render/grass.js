@@ -2,6 +2,7 @@ import { BufferAttribute, DoubleSide, InstancedBufferAttribute, InstancedBufferG
 import { shared, hazeChunk, windChunk } from './shared.js';
 import { hash01 } from '../../sim/rng.js';
 import { rgb } from '../../models/palette.js';
+import { CRATER } from '../../data/map.js';
 
 // Two carpets of grass that follow the viewer: a thick one close by, and a wide one of
 // simpler tufts that begins where the first one ends. Tufts stand on a fixed pattern in the
@@ -17,6 +18,9 @@ uniform vec3 uHole; // x, z and radius of the ground that the other carpet cover
 uniform vec4 uWalkers[8];
 uniform vec4 uGreen;
 uniform vec4 uGold;
+uniform vec4 uTeal;
+uniform vec4 uViolet;
+uniform vec4 uCrater; // x, z, where the strangeness begins and where it is complete
 varying vec3 vWorld;
 varying float vTip;
 varying vec3 vTone;
@@ -38,6 +42,9 @@ if (uHole.z > 0.0) grow *= smoothstep(uHole.z * 0.74, uHole.z * 0.96, length(at 
 float tall = 0.65 + 0.75 * fract(aSpot.z * 17.31);
 float meadow = sin(at.x * 0.11 + 2.0) * cos(at.y * 0.09) * 0.5 + 0.5;
 tall *= 0.75 + meadow * 0.75;
+float odd = smoothstep(uCrater.z, uCrater.w, length(at - uCrater.xy));
+grow *= 1.0 - odd * step(0.45, fract(aSpot.z * 31.7));
+tall *= 1.0 + odd * 0.35 * fract(aSpot.z * 11.3);
 grow *= step(0.05, grow);
 float turn = aSpot.z * 43.0;
 vec2 dir = vec2(cos(turn), sin(turn));
@@ -58,7 +65,8 @@ for (int i = 0; i < 8; i++) {
 transformed = root + p + push;
 vTip = aTip;
 vec3 tone = mix(uGreen.rgb, uGold.rgb, smoothstep(0.25, 0.95, meadow * 0.7 + aSpot.z * 0.45));
-vTone = tone * mix(0.62, 1.22, aTip) * (0.9 + 0.2 * fract(aSpot.z * 7.7));
+tone = mix(tone, mix(uTeal.rgb, uViolet.rgb, smoothstep(0.35, 0.65, fract(aSpot.z * 5.9))), smoothstep(0.08, 0.7, odd));
+vTone = tone * mix(0.62, 1.16, aTip) * (0.9 + 0.2 * fract(aSpot.z * 7.7));
 `;
 
 export class Grass {
@@ -88,6 +96,7 @@ class Carpet {
     this.blades = blades;
     this.uniforms = {
       tMap: { value: map }, uCenter: { value: new Vector2() }, uArea: { value: 30 }, uHole: { value: new Vector3() }, uGreen: { value: new Vector4(...rgb('grass'), 1) }, uGold: { value: new Vector4(...rgb('grassDry'), 1) },
+      uTeal: { value: new Vector4(...rgb('#4c8f86'), 1) }, uViolet: { value: new Vector4(...rgb('#77619a'), 1) }, uCrater: { value: new Vector4(CRATER.x, CRATER.z, 88, 30) },
     };
     this.mesh = new Mesh(blades, this.makeMaterial());
     this.mesh.frustumCulled = false;
@@ -121,7 +130,7 @@ class Carpet {
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;')
         .replace('#include <color_fragment>', 'diffuseColor.rgb = vTone;')
         .replace('#include <opaque_fragment>', `
-          outgoingLight += diffuseColor.rgb * uSunColor * pow(max(dot(normalize(vWorld - cameraPosition), uSunDir), 0.0), 3.0) * uLeafLight * vTip;
+          outgoingLight += diffuseColor.rgb * uSunColor * pow(max(dot(normalize(vWorld - cameraPosition), uSunDir), 0.0), 3.0) * uLeafLight * vTip * 0.7;
           #include <opaque_fragment>`)
         .replace('#include <fog_fragment>', 'gl_FragColor = vec4(applyHaze(gl_FragColor.rgb, vWorld), 0.0);');
     };

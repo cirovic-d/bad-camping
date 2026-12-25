@@ -21,9 +21,10 @@ const ring = (n, r, start, make) =>
 export const LAYOUT = {
   camp: [
     { p: 'firepit', x: 0, z: 0 },
-    { p: 'logseat', x: 0.2, z: -2.7, yaw: 0.06 },
-    { p: 'logseat', x: -2.75, z: 0.3, yaw: 1.5 },
-    { p: 'logseat', x: 2.7, z: -0.1, yaw: -1.62 },
+    { p: 'logseat', x: -1.45, z: -2.35, yaw: 0.55 },
+    { p: 'logseat', x: 1.5, z: -2.3, yaw: -0.58 },
+    { p: 'logseat', x: -2.85, z: 0.75, yaw: 1.62 },
+    { p: 'logseat', x: 2.9, z: 0.6, yaw: -1.7 },
     { p: 'logseat', x: -0.3, z: 2.8, yaw: 3.2 },
     { p: 'van', x: 7.2, z: 9.6, yaw: 2.5 },
     { p: 'trophypost', x: -7.8, z: 4.6, yaw: 1.0 },
@@ -108,7 +109,7 @@ export const LAYOUT = {
     { p: 'wreck', x: 0, z: 0, yaw: 0.9 },
     { p: 'barrel', x: 3.4, z: -2.4 },
   ],
-  crater: [{ p: 'meteor', x: 0, z: 0 }],
+  crater: [{ p: 'meteor', x: 0, z: 0, s: 1.45 }],
   road: [{ p: 'roadblock', x: 0, z: 0, yaw: 0.12 }],
 };
 

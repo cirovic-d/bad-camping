@@ -12,10 +12,10 @@ import { ease, follow } from '../anim/ease.js';
 
 export const VIEWS = {
   menu: { minutes: 418, weather: 'clear', eye: [-6.7, 1.6, 2.6], look: [5, 2.75, -0.2], fov: 58, sway: 1, fire: 1, tents: 4 },
-  lobby: { minutes: 1194, weather: 'clear', eye: [0.7, 1.95, 5.5], look: [0.35, 1.0, -2.4], fov: 52, sway: 0.45, fire: 1, tents: 1 },
+  lobby: { minutes: 1194, weather: 'clear', eye: [0.1, 1.95, 6.1], look: [0.5, 0.95, -2.4], fov: 50, sway: 0.45, fire: 1, tents: 1 },
 };
 // Where the party sits: round the fire, all faces toward whoever looks on.
-export const SEATS = [[-0.62, -2.62], [0.92, -2.58], [-2.62, 0.05], [2.58, -0.32]];
+export const SEATS = [[-1.02, -2.6], [1.08, -2.57], [-1.88, -2.08], [1.92, -2.02]];
 // Animals cross behind the tents or right through the camp: [from, to]
 const WALKS = [
   { type: 'deer', from: [24, -13], to: [-20, -15], speed: 1.5 },

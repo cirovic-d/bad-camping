@@ -142,6 +142,7 @@ if (vLeaf > 0.5) gl_FragColor.a = smoothstep(1.8, 3.4, distance(vWorld, cameraPo
 const FRAGMENT_GLOW = /* glsl */ `
 #ifdef IS_DIAL
 totalEmissiveRadiance += diffuseColor.rgb * vGlow * uDial;
+diffuseColor.rgb *= 1.0 - 0.8 * vGlow; // glass and coals are dark when no light comes from within
 #elif defined(IS_GLOW)
 totalEmissiveRadiance += diffuseColor.rgb * vGlow;
 #endif
