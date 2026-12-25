@@ -3,23 +3,20 @@
 Read this first after a break, then `SPEC.md` and `git log`.
 
 ## Done
-- Data for every item, weapon, animal, creature, riddle, shop offer, place and line of text (`src/data`).
-- The whole rule set without a screen (`src/sim`), saving included.
-- Networking (`src/net`): host authority, snapshots, prediction, PeerJS links, simulated bad links for tests.
-- Font, all models (items, camp, hut, landmarks, animals, legends, campers, hands, six creatures) and their animation.
-- Renderer: sky, light by time of day, forest, grass, water, quality levels, screen moods.
-- Client game loop (`src/client/play`) with views for everything the simulation knows. It runs in Chrome.
-- Audio engine and voice chat (`src/audio`), not yet heard with real files.
+- **Milestone 1, playable slice.** Networking with host authority and prediction, camp, forest, animals, weapons, menu, lobby, sounds, voice chat. Four real browsers play together and agree.
+- **Milestone 2, full game rules.** Every rule was tried by hand in the browser: hunting, cutting, grill, coolers, selling, buying, stories, bait, six creatures, trophies, torn pages, three legends, both endings, dying and coming back, saves, late joiners.
+- **All 14 checks of `npm run verify` are written** (`tests/checks`) and each has passed on its own.
+- **Milestone 3, world and art.** Light for every hour, soft shade, water with a reflected treeline, clouds, a glowing crater, spores, fireflies, falling leaves. `npm run shots` takes every picture for `shots/`.
 
 ## In progress
-- Sounds: cutting CC0 recordings (`tools/sounds`), then `src/data/sounds.js` and `CREDITS.md`.
+- Milestone 4, sound and UI: a last look at every screen and at the balance of the fight music.
 
 ## Next
-- HUD, menus, journal, settings, camp mirror, loading screen (`src/ui`), `index.html`.
-- Both endings on screen, music and ambience director.
-- Play everything in the browser and fix what breaks.
-- `npm run verify` with its 14 checks, `npm run shots`, balance, README, CREDITS, deploy workflow, final review.
+- Milestone 5: run the slow balance checks again after all rule changes (3, 4, 5, 6), measure the budget again (14), polish.
+- Milestone 6: fresh-context review against the spec, fixes, `README.md` in Serbian, `.github/workflows/deploy.yml`, remove `dev/`, one last `npm run verify`, all pictures in full size, final report.
 
-## Known bugs
-- Camp fire smoke is too dark and chunky. Lowest spruce skirts hang into the paths. Dawn mist is thick.
-- The meteor in the crater can not be seen from the rim.
+## Good to know
+- `npm run verify 5 7` runs single checks, `--details` shows what they found. Checks 4, 5 and 7 are the slow ones.
+- `npm run shots camp animal-fox -- --draft --to=/tmp/x` takes small quick pictures.
+- `dev/` holds pages for looking at models and scenes during development. It is not part of the game.
+- Sounds come from `tools/sounds` (raw files are fetched into `.cache/sounds`, which is not in git).

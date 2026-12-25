@@ -83,7 +83,11 @@ void main() {
   c *= uGrade.x;
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   if (uNightEyes > 0.0) {
-    vec3 seen = vec3(0.42, 1.0, 0.72) * pow(l * 6.0 + 0.02, 0.62) * 0.75;
+    // Sharper than any eye: what differs from its surroundings gets an outline of its own.
+    vec2 px = 2.2 / vec2(textureSize(tScene, 0));
+    vec3 sum = texture2D(tScene, vUv + px).rgb + texture2D(tScene, vUv - px).rgb + texture2D(tScene, vUv + vec2(px.x, -px.y)).rgb + texture2D(tScene, vUv + vec2(-px.x, px.y)).rgb;
+    float sharp = max(l + (l - dot(sum, vec3(0.2126, 0.7152, 0.0722)) * 0.25) * 1.2, l * 0.4) * 2.4;
+    vec3 seen = vec3(0.4, 1.0, 0.7) * sharp / (sharp + 0.7);
     c = mix(c, seen, uNightEyes);
     l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   }

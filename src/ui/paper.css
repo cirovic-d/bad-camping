@@ -323,6 +323,10 @@
   flex: 0 0 15.5em;
 }
 
+.rows.keys .row {
+  min-height: 1.85em;
+}
+
 .rows.keys .row > label {
   flex: 1;
 }
@@ -642,7 +646,7 @@
 
 .ask {
   left: 4.4vw;
-  bottom: 60vh;
+  bottom: 65.5vh;
   font-size: 1.5em;
 }
 

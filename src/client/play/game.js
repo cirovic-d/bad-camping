@@ -2,6 +2,7 @@ import { Group, Vector3 } from 'three';
 import { PLACES } from '../../data/map.js';
 import { BOSSES } from '../../data/bosses.js';
 import { BTN } from '../../sim/movement.js';
+import { shared } from '../render/shared.js';
 import { clamp01, ease, follow } from '../anim/ease.js';
 import { Particles } from '../effects/particles.js';
 import { Bursts } from '../effects/bursts.js';
@@ -339,6 +340,7 @@ export class Game {
     uniforms.uBlack.value = mood.black;
     uniforms.uBelly.value = mood.belly;
     uniforms.uNightEyes.value = mood.night;
+    shared.uRim.value += mood.night * 9; // whatever lives stands out
     uniforms.uPale.value = mood.pale;
   }
 

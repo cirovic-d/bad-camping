@@ -77,7 +77,7 @@ export class MenuScene {
     this.frameIn(dt, camera, view);
     camera.updateMatrixWorld();
     const night = land.day?.night ?? 0;
-    this.camp.update(dt, { lit: view.fire > 0, evening: ease(0.2, 0.7, night), far: 8, stage: land.stage, calm: this.name === 'lobby', soft: 1 - this.close * 0.72 });
+    this.camp.update(dt, { lit: view.fire > 0, evening: ease(0.2, 0.7, night), far: 8, stage: land.stage, calm: this.name === 'lobby', soft: (this.name === 'lobby' ? 0.72 : 1) * (1 - this.close * 0.72) });
     this.party.forEach((p, i) => this.sit(dt, i, p));
     this.wander(dt);
     this.animals.update(dt, this.mirror, camera.position);

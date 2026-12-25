@@ -153,11 +153,11 @@ function fightOne() {
   const bars = 14;
   const long = bars * 16 * step;
   const tape = new Tape(long + 6);
-  drone(tape, 'A1', long, 0.22);
+  drone(tape, 'A1', long, 0.1);
   beat16(tape, bars, step, ['X.....x.X.......', 'X.....x.X...x...', 'X.....x.X.......', 'X..x..x.X..xx.x.'], DRUMS.deep, 1.1);
-  beat16(tape, bars, step, ['....x.......x...', '....x..x....x..x'], (i) => DRUMS.djembe(i, 0.9), 0.34, -0.35);
-  beat16(tape, bars, step, ['x.x...x.x.x...x.', 'x.x...x.x..x..x.'], (i) => DRUMS.stick(i), 0.12, 0.5);
-  beat16(tape, bars, step, ['................', '..............x.', '................', '............x.xx'], (i) => DRUMS.bones(i, 0.8), 0.5, 0.4);
+  beat16(tape, bars, step, ['....x.......x...', '....x..x....x..x'], (i) => DRUMS.djembe(i, 0.9), 0.95, -0.35);
+  beat16(tape, bars, step, ['x.x...x.x.x...x.', 'x.x...x.x..x..x.'], (i) => DRUMS.stick(i), 1, 0.5);
+  beat16(tape, bars, step, ['................', '..............x.', '................', '............x.xx'], (i) => DRUMS.bones(i, 0.8), 1.9, 0.4);
   const low = (note) => fade(drive(guitar(note - 12, 0.3, { mute: true }), 2), 0.002, 0.1);
   for (let bar = 2; bar < bars; bar++) sing(tape, bar % 4 === 3 ? 'A2:0.5 - A2:0.5 A#2 A2' : 'A2:0.5 - A2:0.5 C3 -', bar * 16 * step, step * 4, low, 0.5, 0.1);
   return tape.room(0.3, 1.8).round(long);
@@ -168,13 +168,13 @@ function fightTwo() {
   const bars = 16;
   const long = bars * 16 * step;
   const tape = new Tape(long + 6);
-  drone(tape, 'A1', long, 0.2);
-  drone(tape, 'D#2', long, 0.09);
+  drone(tape, 'A1', long, 0.09);
+  drone(tape, 'D#2', long, 0.05);
   beat16(tape, bars, step, ['X..x..X...x.X...', 'X..x..X.x...X.x.', 'X..x..X...x.X...', 'X.xX..X.x.xxX.xx'], DRUMS.deep, 1.1);
-  beat16(tape, bars, step, ['..x...x...x...x.', '..x.x.x...x.x.x.'], (i) => DRUMS.djembe(i, 1.1), 0.36, -0.4);
-  beat16(tape, bars, step, ['x.xxx.xxx.xxx.xx'], (i) => DRUMS.stick(i, 1.7), 0.13, 0.5);
-  beat16(tape, bars, step, ['....X.......X...'], (i) => DRUMS.knock(i, 0.6), 0.6, 0.15);
-  beat16(tape, bars, step, ['................', '................', '................', '........X.......'], (i) => DRUMS.steel(i, 0.3), 0.3, -0.2);
+  beat16(tape, bars, step, ['..x...x...x...x.', '..x.x.x...x.x.x.'], (i) => DRUMS.djembe(i, 1.1), 0.75, -0.4);
+  beat16(tape, bars, step, ['x.xxx.xxx.xxx.xx'], (i) => DRUMS.stick(i, 1.7), 0.95, 0.5);
+  beat16(tape, bars, step, ['....X.......X...'], (i) => DRUMS.knock(i, 0.6), 1.5, 0.15);
+  beat16(tape, bars, step, ['................', '................', '................', '........X.......'], (i) => DRUMS.steel(i, 0.3), 0.55, -0.2);
   const low = (note) => fade(drive(guitar(note - 12, 0.3, { mute: true }), 3), 0.002, 0.08);
   for (let bar = 0; bar < bars; bar++) sing(tape, ['A2 A2:0.5 A2:0.5 C3 A2', 'A2 A2:0.5 A2:0.5 D#3 D3', 'A2 A2:0.5 A2:0.5 C3 A2', 'G2 G2:0.5 A2:0.5 A#2 G#2'][bar % 4], bar * 16 * step, step * 4, low, 0.5, 0.1);
   for (const bar of [3, 7, 11, 15]) tape.add(fade(drive(horn(key('A2'), 2.2), 4), 0.05, 1.2), bar * 16 * step, 0.5);
@@ -187,16 +187,16 @@ function fightLast() {
   const bars = 16;
   const long = bars * 16 * step;
   const tape = new Tape(long + 8);
-  drone(tape, 'A1', long, 0.24);
-  drone(tape, 'A#1', long, 0.1);
+  drone(tape, 'A1', long, 0.12);
+  drone(tape, 'A#1', long, 0.06);
   beat16(tape, bars, step, ['X..X....X..x....', 'X..X....X...x.x.', 'X..X....X..x....', 'X..X..X.X.x.xxxx'], DRUMS.body, 1.2);
   beat16(tape, bars, step, ['X..X....X..x....', 'X..X....X...x.x.'], DRUMS.deep, 0.8);
-  beat16(tape, bars, step, ['....X..x....X...', '....X..x....X.xx'], (i) => DRUMS.djembe(i, 0.8), 0.42, -0.3);
-  beat16(tape, bars, step, ['x...x.x.x...x.x.'], (i) => DRUMS.bones(i, 1.1), 0.36, 0.5);
+  beat16(tape, bars, step, ['....X..x....X...', '....X..x....X.xx'], (i) => DRUMS.djembe(i, 0.8), 0.75, -0.3);
+  beat16(tape, bars, step, ['x...x.x.x...x.x.'], (i) => DRUMS.bones(i, 1.1), 0.6, 0.5);
   beat16(tape, bars, step, ['................', '..............X.'], (i) => DRUMS.steel(i, 0.25), 0.3, 0.3);
   const sour = (note, seconds) => bend(sanza(note, seconds), 0.985);
-  sing(tape, 'E4:4 C4:2 A3:6 -:4 A3:2 C4:2 D#4:2 C4:6 -:4', 0, step * 4, sour, 0.4, 0.35);
-  sing(tape, 'E4:4 C4:2 A3:6 -:4 D#4:2 C4:2 B3:2 G#3:6 -:4', 32 * step * 4, step * 4, sour, 0.4, -0.35);
+  sing(tape, 'E4:4 C4:2 A3:6 -:4 A3:2 C4:2 D#4:2 C4:6 -:4', 0, step * 4, sour, 0.6, 0.35);
+  sing(tape, 'E4:4 C4:2 A3:6 -:4 D#4:2 C4:2 B3:2 G#3:6 -:4', 32 * step * 4, step * 4, sour, 0.6, -0.35);
   const laugh = reverse(bend(cut(source('2094'), 0.2, 2.4), 0.45));
   tape.add(fade(lowpass(laugh, 1600), 1, 0.4), 12 * 16 * step, 0.25, -0.5);
   return tape.room(0.34, 2).round(long);
@@ -209,5 +209,5 @@ export const MUSIC = {
   radio_2: { loud: 0.13, make: shuffle },
   fight_1: { loud: 0.1, make: fightOne, wide: true },
   fight_2: { loud: 0.11, make: fightTwo, wide: true },
-  fight_3: { loud: 0.11, make: fightLast, wide: true },
+  fight_3: { loud: 0.085, make: fightLast, wide: true },
 };
