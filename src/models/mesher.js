@@ -24,6 +24,7 @@ export class Mesher {
     this.glowing = 0;
     this.swaying = 0;
     this.bones = [0, 0, 0]; // bone a, bone b, share of b
+    this.joint = null; // adds a bone while drawing, see rig.js
   }
 
   // ---- state
@@ -279,21 +280,46 @@ export class Mesher {
   }
 
   // Eyes that look slightly the wrong way. dir: where the eye bulges out, look: [side, up].
-  eye([x, y, z], r, dir, { look = [0, 0], white = 'white', pupil = 'ink', size = 0.42, glow = 0, lid = null } = {}) {
+  // lid: colour of a half closed lid. shut: colour of the lid it blinks with, on its own bone.
+  eye([x, y, z], r, dir, { look = [0, 0], white = 'white', pupil = 'ink', size = 0.42, corners = 7, glow = 0, lid = null, shut = null } = {}) {
     const d = new Vector3(...dir).normalize();
     const q = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), d);
     const before = this.jitter;
     const e = new Euler().setFromQuaternion(q);
     this.at([x, y, z], [e.x, e.y, e.z], 1, () => {
       this.color(white, 0.02).emit(glow).blob([0, 0, 0], r, { detail: 1, lump: 0.02 }).emit(0);
-      const px = look[0] * r * 0.5;
-      const py = look[1] * r * 0.5;
-      const pz = Math.sqrt(Math.max(0.05, 1 - (px * px + py * py) / (r * r))) * r * 0.93;
-      this.color(pupil, 0).disc([px, py, pz + r * 0.09], r * size, [px * 0.6, py * 0.6, 1]);
+      const [px, py] = look.map((k) => k * 0.5);
+      this.color(pupil, 0).spot(r, [px, py, Math.sqrt(Math.max(0.05, 1 - px * px - py * py))], size, corners);
       if (lid) this.color(lid, 0.03).lid(r * 1.08);
+      if (shut && this.joint) this.eyelid(r, shut);
     });
     this.jitter = before;
     return this;
+  }
+
+  // A patch on a ball of radius r around the origin, toward `dir`. It bends with the ball, so
+  // a pupil lies on its eye from every side.
+  spot(r, dir, size, corners = 7) {
+    const n = new Vector3(...dir).normalize();
+    const side = new Vector3(0, 1, 0).cross(n);
+    if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
+    side.normalize();
+    const up = new Vector3().crossVectors(n, side);
+    const deep = Math.sqrt(1 - size * size);
+    const on = (a, k) => ['x', 'y', 'z'].map((i) => (n[i] * deep + (side[i] * Math.cos(a) + up[i] * Math.sin(a)) * size * k) * r * 1.035);
+    const rim = Array.from({ length: corners }, (_, i) => on((i / corners) * TAU, 1 + this.r(0.07)));
+    const top = n.toArray().map((k) => k * r * 1.06);
+    rim.forEach((p, i) => this.tri(top, p, rim[(i + 1) % corners]));
+    return this;
+  }
+
+  // Hides inside the eye while its bone is tiny.
+  eyelid(r, color) {
+    const before = this.bones;
+    v.set(0, 0, 0).applyMatrix4(this.m);
+    this.bone(this.joint('lid', before[0], [v.x, v.y, v.z]));
+    this.color(color, 0.05).blob([0, 0, 0], r * 1.24, { detail: 1, lump: 0.02 });
+    this.bones = before;
   }
 
   // A flat many-sided spot facing `dir`.

@@ -1,5 +1,6 @@
 import { Group, Vector3 } from 'three';
 import { BOSSES } from '../../data/bosses.js';
+import { headScale } from '../../data/mods.js';
 import { creatureRig } from '../../models/creatures/index.js';
 import { spawnRig, Loose } from '../../models/rig.js';
 import { worldMaterial } from '../render/material.js';
@@ -35,6 +36,7 @@ export class FoeView {
     this.t = 0;
     this.yaw = 0;
     this.tongue = null;
+    this.mods = null;
   }
 
   // Models are built once, the first time a creature comes.
@@ -86,6 +88,7 @@ export class FoeView {
     // How far through the present move, as smooth as the frames.
     const k = Math.min(1, now.since / Math.max(0.05, boss.dur));
     now.pose.update(dt, { boss, act: boss.act, k, since: now.since, ground: this.world.height(boss.x, boss.z), eye });
+    now.rig.bones.head.scale.multiplyScalar(headScale(this.mods, 'creature'));
     now.rig.mesh.updateMatrixWorld(true);
     now.loose.update(dt);
   }

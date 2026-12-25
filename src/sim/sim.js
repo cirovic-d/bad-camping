@@ -1,5 +1,6 @@
 import { DIFFICULTY } from '../data/difficulty.js';
 import { ANIMALS } from '../data/animals.js';
+import { gravityOf } from '../data/mods.js';
 import { RIDDLE_IDS } from '../data/riddles.js';
 import { START_MONEY } from '../data/shop.js';
 import { MAX_PLAYERS } from '../config.js';
@@ -40,7 +41,7 @@ export class Sim {
     this.friendlyFire = friendlyFire;
     this.mods = mods;
     this.world = new World();
-    this.physics = new Physics(this.world, mods.lowGravity ? 0.4 : 1);
+    this.physics = new Physics(this.world, gravityOf(mods, 'things'));
     this.tick = 0;
     this.minutes = START_AT;
     this.day = 1;

@@ -4,9 +4,10 @@ import { cleanLook } from '../../models/camper/looks.js';
 import { itemGeometry } from '../../models/items/index.js';
 import { spawnRig, Loose } from '../../models/rig.js';
 import { ITEMS } from '../../data/items.js';
+import { headScale } from '../../data/mods.js';
 import { worldMaterial } from '../render/material.js';
 import { CamperPose } from '../anim/camper.js';
-import { follow, followAngle } from '../anim/ease.js';
+import { ease, follow, followAngle } from '../anim/ease.js';
 import { SHADOW_LAYER } from '../render/stage.js';
 
 // The campers. One's own is there too: a shadow with a head, and a body without one, so
@@ -21,7 +22,7 @@ export class CampersView {
     this.scene = scene;
     this.world = world;
     this.list = [];
-    this.bigHeads = false;
+    this.mods = null;
     this.ground = (x, z) => world.height(x, z);
   }
 
@@ -109,7 +110,7 @@ export class CampersView {
   }
 
   finish(dt, view, s, pose, rig) {
-    if (this.bigHeads) rig.bones.head.scale.multiplyScalar(1.75);
+    rig.bones.head.scale.multiplyScalar(headScale(this.mods, 'camper'));
     const lit = s.lantern && !s.asleep;
     view.lantern.visible = lit && !view.own;
     if (!lit) return;
@@ -128,6 +129,8 @@ export class CampersView {
     bones.armR.scale.setScalar(0.0001);
     // Stands a little behind the eye, or the chest would fill the view.
     below.mesh.position.set(0, 0, -0.2 - Math.max(0, belowPose.crouch) * 0.12);
+    // Whoever looks straight down leans out of the way, or the view would end in the own collar.
+    below.mesh.rotation.x = -0.24 * ease(0.55, 1.3, -s.pitch);
     below.mesh.visible = s.state === 'up' && !s.asleep && !s.swim && !this.wholeOwn;
   }
 

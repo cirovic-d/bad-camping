@@ -1,4 +1,5 @@
 import { ANIMALS } from '../../data/animals.js';
+import { headScale } from '../../data/mods.js';
 import { animalRig } from '../../models/animals/index.js';
 import { spawnRig, Loose } from '../../models/rig.js';
 import { worldMaterial } from '../render/material.js';
@@ -10,6 +11,9 @@ import { followAngle } from '../anim/ease.js';
 const REACH = { rabbit: 75, frog: 40, bat: 55, owl: 80, pheasant: 80 };
 const DEFAULT_REACH = 130;
 
+// One of them has three.
+export const headsOf = (rig) => Object.keys(rig.bones).filter((name) => /^head[LR]?$/.test(name)).map((name) => rig.bones[name]);
+
 export class AnimalsView {
   constructor(scene, world) {
     this.scene = scene;
@@ -17,6 +21,7 @@ export class AnimalsView {
     this.views = new Map();
     this.pool = new Map(); // rigs of animals that are gone, by kind and coat
     this.frame = 0;
+    this.mods = null;
   }
 
   update(dt, mirror, eye) {
@@ -48,7 +53,7 @@ export class AnimalsView {
     const rig = spawnRig(animalRig(a.type, a.look), material);
     this.scene.add(rig.mesh);
     const limbs = Object.fromEntries(Object.entries(rig.rig.limbs).filter(([, l]) => !l.dead));
-    return { key, rig, material, pose: new AnimalPose(a.type, rig, (a.id * 0.37) % 1), loose: new Loose(rig, limbs), yaw: a.yaw, flash: 0, wait: 0 };
+    return { key, rig, material, heads: headsOf(rig), pose: new AnimalPose(a.type, rig, (a.id * 0.37) % 1), loose: new Loose(rig, limbs), yaw: a.yaw, flash: 0, wait: 0 };
   }
 
   drop(id, view) {
@@ -71,6 +76,7 @@ export class AnimalsView {
     if (far > 45 && (this.frame + a.id) % 2) return;
     const ground = this.world.height(a.x, a.z);
     view.pose.update(view.wait, { state: a.state, speed: a.speed, yaw: a.yaw, y: a.y, ground });
+    for (const bone of view.heads) bone.scale.multiplyScalar(headScale(this.mods, 'animal'));
     if (far < 35) {
       mesh.updateMatrixWorld(true);
       view.loose.update(view.wait);
@@ -80,7 +86,9 @@ export class AnimalsView {
 
   hit(id) {
     const view = this.views.get(id);
-    if (view) view.flash = 1;
+    if (!view) return;
+    view.flash = 1;
+    view.pose.jolt(4.5);
   }
 
   // Where an animal's head is, for its voice.

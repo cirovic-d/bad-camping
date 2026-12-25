@@ -167,6 +167,7 @@ export const EVENTS = {
     g.animals.hit(d.id);
     g.foe.hit(d.id, d.crit);
     g.sound.play(d.crit ? 'hit_crit' : 'hit_flesh', { at: at(d) });
+    if (!d.last) g.voices.hurt(d.id, at(d));
     if (d.by === g.index) g.ui.word(String(d.n), d.x, d.y + 0.25, d.z, { kind: d.crit ? 'crit' : 'hurt' });
   },
 
@@ -328,12 +329,13 @@ function sentences(text) {
 
 const STATE = {
   players(g, list) {
-    g.crowd.bigHeads = !!g.state.rules?.mods?.bigHeads;
     g.crowd.setLooks(list, g.index);
     g.land.scenery.showTents(list.length);
     if (list[g.index]) g.hands.setLook(list[g.index].look);
   },
-  rules: (g, rules) => (g.crowd.bigHeads = !!rules.mods?.bigHeads),
+  rules(g, { mods }) {
+    for (const view of [g.crowd, g.animals, g.things, g.foe, g.hut]) view.mods = mods;
+  },
   time(g, t, old) {
     if (!old) g.omens.show(t.day);
   },

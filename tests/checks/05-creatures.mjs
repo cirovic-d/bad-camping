@@ -7,7 +7,7 @@ import { duel, bossNames } from '../lib/duel.mjs';
 export const title = 'Creature balance';
 
 const FIGHTS = { relaxed: 8, normal: 24, hard: 16 };
-const SIZES = [1, 2, 4];
+const SIZES = [1, 2, 3, 4];
 const WANTED = { relaxed: [80, 100], normal: [60, 80], hard: [30, 55] };
 const FLOOR = 45; // no single case on Normal below this
 

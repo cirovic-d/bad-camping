@@ -2,6 +2,7 @@ import { DT, TICK_RATE } from '../config.js';
 import { DIFFICULTY } from '../data/difficulty.js';
 import { TENT_SPOTS } from '../data/layout.js';
 import { ITEMS } from '../data/items.js';
+import { gravityOf } from '../data/mods.js';
 import { AMMO } from '../data/weapons.js';
 import { PLACES, SOUTH_END } from '../data/map.js';
 import { clamp, dirX, dirZ } from './math.js';
@@ -126,7 +127,7 @@ export function updateMods(sim, p) {
   m.jump = (sim.trophies.rabbit ? 1.38 : 1) * (p.carry && !strong ? 0.8 : 1);
   m.sprintBonus = sim.trophies.deer ? 1.15 : 1;
   m.sprintDrain = sim.trophies.deer ? 0.15 : 1;
-  m.gravity = sim.mods.lowGravity ? 0.42 : 1;
+  m.gravity = gravityOf(sim.mods, 'camper');
 }
 
 function stepNoise(sim, p) {

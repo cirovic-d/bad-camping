@@ -55,7 +55,7 @@ export class Campers {
     Object.assign(pose, last);
     Object.assign(pose, {
       x: s.x, y: s.y, z: s.z, yaw, pitch: own ? game.controls.pitch : p.pitch, visible: last.state !== 'inside', limp: last.limp ? s.limp : null, asleep: last.state === 'bed' || !last.online,
-      speed: s.speed, forward: s.forward, carry: last.carry > 0, eating: last.progress > 0 && last.held?.endsWith('_meat'), scared: this.fear(last), loud: this.loudness(dt, s, p, own),
+      heldSt: last.held === 'bayonet' && game.state.rules?.golden ? 'golden' : last.heldSt, speed: s.speed, forward: s.forward, carry: last.carry > 0, eating: last.progress > 0 && last.held?.endsWith('_meat'), scared: this.fear(last), loud: this.loudness(dt, s, p, own),
     });
     if (own && body) Object.assign(pose, { crouch: body.crouch, ground: body.ground, swim: body.swimming, aim: game.wantsAim });
     if (last.state === 'bed') this.layDown(pose, p);

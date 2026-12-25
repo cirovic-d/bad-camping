@@ -9,36 +9,44 @@ const cache = new Map();
 
 export function buildRig(key, spec, look = null) {
   if (cache.has(key)) return cache.get(key);
-  const names = Object.keys(spec.bones);
+  const bones = { ...spec.bones };
+  const names = Object.keys(bones);
   const b = Object.fromEntries(names.map((n, i) => [n, i]));
   const m = new Mesher(spec.seed ?? 11);
+  // Bones that only the drawing knows of: lid0, lid1 and so on, one for every eye that blinks.
+  m.joint = (kind, parent, at) => {
+    const name = `${kind}${names.filter((n) => n.startsWith(kind)).length}`;
+    bones[name] = [names[parent], at, 0.02];
+    return names.push(name) - 1;
+  };
   spec.draw(m, b, look);
   const geometry = m.build({ skinned: true });
   const n = geometry.attributes.position.count;
   if (!geometry.attributes.aGlow) geometry.setAttribute('aGlow', new geometry.attributes.position.constructor(new Float32Array(n), 1));
   geometry.computeBoundingSphere();
-  const rig = { spec, names, geometry, radius: geometry.boundingSphere.radius, center: geometry.boundingSphere.center.clone(), limbs: spec.limbs ?? {} };
+  const rig = { spec, bones, names, geometry, radius: geometry.boundingSphere.radius, center: geometry.boundingSphere.center.clone(), limbs: spec.limbs ?? {} };
   cache.set(key, rig);
   return rig;
 }
 
 // One living copy: its own bones, the shared shape.
 export function spawnRig(rig, material) {
-  const { spec, names } = rig;
+  const { names } = rig;
   const bones = names.map(() => new Bone());
   const at = {};
   names.forEach((name, i) => {
-    const [parent, p] = spec.bones[name];
-    const from = parent ? spec.bones[parent][1] : [0, 0, 0];
+    const [parent, p, size = 1] = rig.bones[name];
+    const from = parent ? rig.bones[parent][1] : [0, 0, 0];
     bones[i].position.set(p[0] - from[0], p[1] - from[1], p[2] - from[2]);
     bones[i].userData.rest = bones[i].position.clone();
     bones[i].rotation.order = 'YXZ';
+    bones[i].scale.setScalar(size);
     if (parent) bones[names.indexOf(parent)].add(bones[i]);
     at[name] = bones[i];
   });
   const mesh = new SkinnedMesh(rig.geometry, material);
   names.forEach((name, i) => {
-    if (!spec.bones[name][0]) mesh.add(bones[i]);
+    if (!rig.bones[name][0]) mesh.add(bones[i]);
   });
   mesh.updateMatrixWorld(true);
   mesh.bind(new Skeleton(bones));

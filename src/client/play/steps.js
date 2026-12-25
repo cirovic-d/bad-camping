@@ -5,6 +5,9 @@ import { ANIMALS } from '../../data/animals.js';
 const STRIDE = { walk: 1.55, sprint: 2.1, crouch: 1.3 };
 const SOUND = { grass: 'step_grass', leaves: 'step_leaves', dirt: 'step_dirt', rock: 'step_rock', wood: 'step_wood', water: 'step_water', metal: 'step_wood', cloth: 'step_dirt' };
 const HOOVES = new Set(['deer', 'boar', 'centaur', 'unicorn']);
+// Seconds between beats that one can hear, how fast the recording runs, how loud it is.
+const WINGS = { bat: [0.42, 1.55, 0.3], owl: [1.5, 0.62, 0.3], pheasant: [0.46, 1.05, 0.9] };
+const ALOFT = new Set(['fly', 'hunt', 'circle', 'steal']);
 
 export class Steps {
   constructor(game) {
@@ -53,6 +56,13 @@ export class Steps {
     const s = this.game.campers.at(p.index);
     this.game.sound.play(held === 'bayonet' && Math.random() < 0.7 ? 'stab' : 'cloth', { at: own ? null : s, gain: 0.45, rate: 0.85 });
     return undefined;
+  }
+
+  flap(dt, a) {
+    const [every, rate, gain] = WINGS[a.type];
+    const left = (this.gone.get(a.id) ?? 0) - dt;
+    this.gone.set(a.id, left > 0 ? left : every);
+    if (left <= 0) this.game.sound.play('wings', { at: a, rate, gain });
   }
 
   // An animal that jumps up takes half a bush with it.
@@ -116,15 +126,17 @@ export class Steps {
   }
 
   trot(dt, a) {
-    if (a.gone || a.speed < 0.8 || a.state === 'fly') return;
+    if (a.gone || a.speed < 0.8) return;
     const { x, z } = this.game.stage.camera.position;
     const d = Math.hypot(a.x - x, a.z - z);
     if (d > 38) return;
+    if (WINGS[a.type] && ALOFT.has(a.state)) return this.flap(dt, a);
     const far = (this.gone.get(a.id) ?? 0) + a.speed * dt;
     const stride = 0.9 + ANIMALS[a.type].body[2] * a.size * 1.2 + a.speed * 0.13;
     if (far < stride) return this.gone.set(a.id, far);
     this.gone.set(a.id, 0);
     const heavy = ANIMALS[a.type].mass;
+    if (a.type === 'frog') return this.game.sound.play('frog_hop', { at: a, gain: 0.8 });
     if (heavy < 1) return undefined;
     this.game.sound.play(HOOVES.has(a.type) ? 'hoof' : 'step_leaves', { at: a, gain: Math.min(1, 0.25 + heavy / 90) * Math.min(1, a.speed / 5) });
     if (a.speed > 5 && d < 26) this.game.bursts.dust(a.x, a.y + 0.05, a.z, 2, { size: 0.18, mat: 'leaves' });

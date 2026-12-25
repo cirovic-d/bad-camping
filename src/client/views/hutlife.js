@@ -1,4 +1,5 @@
 import { Group, Mesh, Matrix4, Vector3 } from 'three';
+import { headScale } from '../../data/mods.js';
 import { LEGENDS, LEGEND_IDS } from '../../data/riddles.js';
 import { COUNTER, OFFERS, VENDOR_SPOT, FLOOR } from '../../data/shop.js';
 import { WEAPONS, AMMO, BAYONET } from '../../data/weapons.js';
@@ -39,6 +40,7 @@ export class HutLife {
     this.item = null;
     this.tale = 0;
     this.t = 0;
+    this.mods = null;
   }
 
   // Guns hang on two hooks, muzzle to the door. Small things lie on the shelf and the bench.
@@ -126,6 +128,7 @@ export class HutLife {
       eye: this.nearest(s.folk), item: this.watched(s.thing), loud: s.loud ?? (this.says > 0 ? talkCurve(this.t) : 0), talking: this.says > 0,
       sinceHit: this.sinceHit, sinceSold: this.sinceSold, tale: this.tale > 0,
     });
+    this.rig.bones.head.scale.multiplyScalar(headScale(this.mods, 'creature'));
     mesh.updateMatrixWorld(true);
     this.loose.update(dt);
   }

@@ -94,7 +94,7 @@ export function hurtAnimal(sim, a, amount, info) {
   a.hp -= amount;
   a.near = true;
   a.changed = sim.tick;
-  sim.event('hit', { id: a.id, x: info.x, y: info.y, z: info.z, n: Math.round(amount), crit: info.part === 'head', by: info.by?.index ?? -1 });
+  sim.event('hit', { id: a.id, x: info.x, y: info.y, z: info.z, n: Math.round(amount), crit: info.part === 'head', by: info.by?.index ?? -1, last: a.hp <= 0 });
   if (a.hp <= 0) return killAnimal(sim, a, info);
   const from = info.by?.body ?? info;
   BRAINS[ANIMALS[a.type].brain].hurt?.(sim, a, from.x, from.z, info.by);

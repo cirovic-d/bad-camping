@@ -1,9 +1,12 @@
 import { raycastWorld } from './world/raycast.js';
 import { ANIMALS } from '../data/animals.js';
+import { headScale } from '../data/mods.js';
 import { bossSpheres } from './bosses/shape.js';
 
 // Finds what a bullet or a blade meets first: scenery, animals, creatures or friends.
 // `rewind` is how many ticks behind the shooter was looking, so fair hits stay hits.
+
+const NECK = 1.32;
 
 export const trace = { kind: 'none', ref: null, part: 'body', t: 0, x: 0, y: 0, z: 0, nx: 0, ny: 1, nz: 0, mat: '', col: null };
 
@@ -61,6 +64,7 @@ function accept(t, kind, ref, part, cx, cy, cz) {
 }
 
 function traceAnimals(sim, at) {
+  const big = headScale(sim.mods, 'animal');
   for (const a of sim.animals.values()) {
     if (a.gone) continue;
     const x = a.trail[at];
@@ -75,7 +79,6 @@ function traceAnimals(sim, at) {
     const s = a.size;
     const fx = -Math.sin(a.yaw) * s;
     const fz = -Math.cos(a.yaw) * s;
-    const big = sim.mods.bigHeads ? 1.5 : 1;
     accept(sphere(x + fx * bf, y + bu * s, z + fz * bf, br * s), 'animal', a, 'body', x + fx * bf, y + bu * s, z + fz * bf);
     accept(sphere(x + fx * hf, y + hu * s, z + fz * hf, hr * s * big), 'animal', a, 'head', x + fx * hf, y + hu * s, z + fz * hf);
   }
@@ -84,11 +87,12 @@ function traceAnimals(sim, at) {
 function traceBoss(sim) {
   const boss = sim.boss;
   if (!boss || boss.hidden) return;
-  for (const s of bossSpheres(boss)) accept(sphere(s.x, s.y, s.z, s.r), 'boss', boss, s.part, s.x, s.y, s.z);
+  for (const s of bossSpheres(boss, headScale(sim.mods, 'creature'))) accept(sphere(s.x, s.y, s.z, s.r), 'boss', boss, s.part, s.x, s.y, s.z);
   for (const m of boss.minions) accept(sphere(m.x, m.y + 1.0, m.z, 0.75), 'minion', m, 'body', m.x, m.y + 1, m.z);
 }
 
 function tracePlayers(sim, shooter, at) {
+  const big = headScale(sim.mods, 'camper');
   for (const p of sim.playerList) {
     if (p === shooter || !p.online || p.state === 'dead' || p.state === 'bed' || p.state === 'inside') continue;
     const x = p.trail[at];
@@ -101,7 +105,9 @@ function tracePlayers(sim, shooter, at) {
     const low = p.body.crouch ? 0.6 : 1;
     accept(sphere(x, y + 0.5 * low, z, 0.34), 'player', p, 'body', x, y + 0.5 * low, z);
     accept(sphere(x, y + 1.05 * low, z, 0.36), 'player', p, 'body', x, y + 1.05 * low, z);
-    accept(sphere(x, y + 1.58 * low, z, 0.24), 'player', p, 'head', x, y + 1.58 * low, z);
+    // A head grows from the neck up.
+    const head = y + (NECK + (1.58 - NECK) * big) * low;
+    accept(sphere(x, head, z, 0.24 * big), 'player', p, 'head', x, head, z);
   }
 }
 

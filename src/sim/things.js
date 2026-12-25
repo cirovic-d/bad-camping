@@ -1,6 +1,7 @@
 import { DT } from '../config.js';
 import { ITEMS } from '../data/items.js';
 import { ANIMALS } from '../data/animals.js';
+import { headScale } from '../data/mods.js';
 import { clamp, dirX, dirZ } from './math.js';
 import { waterLevel } from './world/world.js';
 import { hurtAnimal } from './animals/index.js';
@@ -215,7 +216,7 @@ function hitLiving(sim, t) {
 function hitBossWith(sim, t, speed, mass) {
   if (bossMeetsThing(sim, t)) return;
   if (t.struck === sim.boss) return;
-  for (const s of bossSpheres(sim.boss)) {
+  for (const s of bossSpheres(sim.boss, headScale(sim.mods, 'creature'))) {
     if (Math.hypot(s.x - t.x, s.y - t.y, s.z - t.z) > s.r + 0.2) continue;
     t.struck = sim.boss;
     const amount = clamp(mass ** 0.6 * speed * 0.7, 1, 60);

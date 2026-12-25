@@ -1,5 +1,5 @@
 import { ANIMALS } from '../../data/animals.js';
-import { bump, clamp01, ease, follow, lerp, wave } from './ease.js';
+import { bump, clamp01, ease, follow, lerp, Spring, wave } from './ease.js';
 
 // Turns what an animal does into turned bones. Every bone starts from its resting pose each
 // frame. Positive x bends a head down and swings a foot back, for models that face +z.
@@ -26,12 +26,17 @@ export class AnimalPose {
     this.state = '';
     this.wasYaw = 0;
     this.lean = 0;
+    this.hopped = 0; // how far through the last hop
     this.all = Object.values(rig.bones);
     this.stride = STRIDES[type] ?? 1;
+    this.give = new Spring(250, 12, 0); // squashed above zero, stretched below
+    this.lids = Object.keys(rig.bones).filter((name) => name.startsWith('lid')).map((name) => rig.bones[name]);
+    this.blinkAt = 0.8 + this.phase * 3;
   }
 
   update(dt, { state, speed, yaw, y = 0, ground = 0 }) {
     if (state !== this.state) {
+      this.startled(state);
       this.state = state;
       this.since = 0;
     } else this.since += dt;
@@ -55,6 +60,33 @@ export class AnimalPose {
     else if (BIRDS.has(this.type)) this.bird(dt);
     else this.runner(dt);
     this.breathe();
+    this.squash(dt);
+    this.blink(dt);
+  }
+
+  // Shoots up when it hears something, and lands on soft knees.
+  startled(next) {
+    if (next === 'alert') this.jolt(-3.4);
+    else if (FLYING.has(this.state) && !FLYING.has(next)) this.jolt(3.2);
+    else if (this.state === 'lunge' || this.state === 'thrust') this.jolt(2);
+  }
+
+  jolt(v) {
+    this.give.kick(v);
+  }
+
+  // What a body loses in height it gains in width.
+  squash(dt) {
+    const s = Math.max(-0.24, Math.min(0.32, this.give.update(0, dt)));
+    this.b.root.scale.set(1 + s * 0.6, 1 - s, 1 + s * 0.6);
+  }
+
+  // One lid is always a little late. Whoever has just been startled does not blink at all.
+  blink(dt) {
+    this.blinkAt -= dt;
+    if (this.alert > 0.5) this.blinkAt = Math.max(this.blinkAt, 0.3);
+    if (this.blinkAt < -0.24 - this.lids.length * 0.12) this.blinkAt = 1.3 + ((this.t * 7.7) % 1) * 3.4;
+    this.lids.forEach((lid, i) => lid.scale.setScalar(Math.max(0.02, bump(-this.blinkAt - i * 0.05, 0.05, 0.11))));
   }
 
   breathe() {
@@ -71,10 +103,14 @@ export class AnimalPose {
     this.phase += dt * rate;
     const k = this.phase % 1;
     const go = clamp01(this.pace * 1.5);
+    // Down on all fours again.
+    if (k >= 0.74 && this.hopped < 0.74) this.jolt(go * lerp(1.1, 2.9, run));
+    this.hopped = k;
     const up = go * Math.sin(Math.min(1, k * 1.35) * Math.PI) * (k < 0.74 ? 1 : 0);
     const frog = this.type === 'frog';
     const reach = lerp(0.6, 1.25, run) * go;
     b.root.position.y += up * lerp(0.07, frog ? 0.3 : 0.2, run);
+    this.give.at -= up * dt * lerp(0.4, 1.6, run);
     b.body.rotation.x = -Math.cos(k * Math.PI * 1.35) * 0.34 * reach * (k < 0.74 ? 1 : 0.4);
     b.chest.rotation.x = Math.sin(k * Math.PI * 2) * 0.24 * reach;
     const push = Math.max(0, Math.sin(k * Math.PI * 1.9 + 0.5)) * reach;

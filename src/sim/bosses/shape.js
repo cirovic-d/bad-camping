@@ -14,8 +14,9 @@ export function takeRoom(beast, boss) {
   beast.y1 = boss.y + 2.6;
 }
 
-// The creature's hit spheres in the world. Reuses its objects, so read them at once.
-export function bossSpheres(boss) {
+// The creature's hit spheres in the world. Reuses its objects, so read them at once. With big
+// heads the weak spot grows too, or it would vanish behind the head of those who wear it there.
+export function bossSpheres(boss, heads = 1) {
   const { spheres } = BOSSES[boss.type];
   const fx = -Math.sin(boss.yaw);
   const fz = -Math.cos(boss.yaw);
@@ -24,9 +25,10 @@ export function bossSpheres(boss) {
     const [up, forward, side, r, part] = spheres[i];
     const s = pool[i];
     s.x = boss.x + fx * forward - fz * side;
-    s.y = boss.y + up * boss.stance;
+    const grow = part === 'body' ? 1 : heads;
+    s.y = boss.y + up * boss.stance + r * (grow - 1) * 0.5;
     s.z = boss.z + fz * forward + fx * side;
-    s.r = r;
+    s.r = r * grow;
     s.part = part;
     out.push(s);
   }

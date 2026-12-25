@@ -20,6 +20,7 @@ a sanza (0470), blown bottles (1943, 1945, 1946), a fog horn (1048, 1049), a dje
 | antlers_stick_1…4.mp3 | [0374](#r0374), [0904](#r0904), [1300](#r1300), [1408](#r1408), [1409](#r1409), [1441](#r1441) |
 | bat_1…6.mp3 | [0458](#r0458) |
 | bat_die_1…3.mp3 | [0458](#r0458), [0476](#r0476) |
+| bat_hurt_1…3.mp3 | [0459](#r0459) |
 | bed_dawn_1…2.mp3 | [0222](#r0222), [0904](#r0904) |
 | bed_day_1…3.mp3 | [0100](#r0100), [0904](#r0904), [3085](#r3085) |
 | bed_dusk.mp3 | [0315](#r0315), [0905](#r0905), [1020](#r1020) |
@@ -29,6 +30,7 @@ a sanza (0470), blown bottles (1943, 1945, 1946), a fog horn (1048, 1049), a dje
 | bite_1…4.mp3 | [0597](#r0597), [1409](#r1409), [1881](#r1881), [1882](#r1882), [1883](#r1883), [1884](#r1884) |
 | boar_1…10.mp3 | [1658](#r1658), [1659](#r1659) |
 | boar_die_1…3.mp3 | [1659](#r1659), [2454](#r2454), [creature pack](#creature-pack): scream_01, scream_02 |
+| boar_hurt_1…4.mp3 | [1658](#r1658), [1659](#r1659) |
 | bolt_1…4.mp3 | [0327](#r0327), [0378](#r0378), [1355](#r1355), [1356](#r1356), [1357](#r1357), [1358](#r1358) |
 | bonk_1…5.mp3 | [0374](#r0374), [0597](#r0597) |
 | bowling_1…4.mp3 | [1022](#r1022), [1044](#r1044) |
@@ -39,7 +41,9 @@ a sanza (0470), blown bottles (1943, 1945, 1946), a fog horn (1048, 1049), a dje
 | bush_1…5.mp3 | [0013](#r0013), [0137](#r0137) |
 | bush_twig_1…4.mp3 | [1299](#r1299), [1300](#r1300), [1301](#r1301) |
 | camera_1…4.mp3 | [0011](#r0011), [0576](#r0576) |
+| centaur_hurt_1…4.mp3 | [0285](#r0285), [0286](#r0286), [0287](#r0287), [creature pack](#creature-pack): grunt_03, hurt_01, hurt_02, hurt_04 |
 | ceramic_1…5.mp3 | [0391](#r0391) |
+| cerberus_hurt_1…3.mp3 | [1545](#r1545), [1546](#r1546), [1882](#r1882), [1883](#r1883) |
 | challenge_1…2.mp3 | [0460](#r0460), [0863](#r0863), [creature pack](#creature-pack): troll_01, troll_02 |
 | chew_1…4.mp3 | [creature pack](#creature-pack): eat_01, eat_02, eat_03, eat_04 |
 | cloth_1…6.mp3 | [0013](#r0013), [1104](#r1104) |
@@ -58,7 +62,9 @@ a sanza (0470), blown bottles (1943, 1945, 1946), a fog horn (1048, 1049), a dje
 | crown_snort_1…4.mp3 | [0285](#r0285), [0286](#r0286), [0287](#r0287), [1543](#r1543) |
 | day_1…2.mp3 | [0561](#r0561), [1945](#r1945), [1946](#r1946) |
 | deer_bark_1…5.mp3 | [3617](#r3617) |
+| deer_call_1…5.mp3 | [0880](#r0880), [3618](#r3618) |
 | deer_die_1…4.mp3 | [2453](#r2453), [3618](#r3618) |
+| deer_hurt_1…4.mp3 | [0880](#r0880), [1378](#r1378), [1379](#r1379) |
 | died_1…2.mp3 | [1404](#r1404), [2452](#r2452), [2455](#r2455) |
 | dig_1…5.mp3 | [0085](#r0085), [1084](#r1084) |
 | door_open_1…3.mp3 | [0191](#r0191), [0539](#r0539) |
@@ -84,9 +90,12 @@ a sanza (0470), blown bottles (1943, 1945, 1946), a fog horn (1048, 1049), a dje
 | foe_dies_1…2.mp3 | [1044](#r1044), [1280](#r1280), [2106](#r2106), [2889](#r2889), [3177](#r3177) |
 | fox_1…4.mp3 | [0682](#r0682), [1060](#r1060) |
 | fox_die_1…3.mp3 | [1060](#r1060), [1545](#r1545) |
+| fox_hurt_1…4.mp3 | [1545](#r1545) |
 | fox_steal_1…3.mp3 | [1060](#r1060), [1104](#r1104), [2889](#r2889) |
 | frog_1…6.mp3 | [0819](#r0819) |
 | frog_die_1…3.mp3 | [0819](#r0819), [creature pack](#creature-pack): spit_01, spit_02, spit_03 |
+| frog_hop_1…5.mp3 | [0495](#r0495) |
+| frog_hurt_1…4.mp3 | [0819](#r0819), [creature pack](#creature-pack): spit_01, spit_02, spit_03 |
 | gasp_1…4.mp3 | [1103](#r1103) |
 | ghost_gone_1…4.mp3 | [0040](#r0040), [0573](#r0573) |
 | ghosts_1…4.mp3 | [0040](#r0040), [1945](#r1945), [1946](#r1946), [3617](#r3617) |
@@ -127,11 +136,13 @@ a sanza (0470), blown bottles (1943, 1945, 1946), a fog horn (1048, 1049), a dje
 | munch_1…5.mp3 | [0497](#r0497), [creature pack](#creature-pack): eat_01, eat_02, eat_03, eat_04 |
 | neigh_1…4.mp3 | [0040](#r0040), [0293](#r0293), [1212](#r1212), [1213](#r1213), [1215](#r1215) |
 | owl_die_1…3.mp3 | [0476](#r0476), [1400](#r1400) |
+| owl_hurt_1…4.mp3 | [1400](#r1400) |
 | page_1…3.mp3 | [0164](#r0164), [0362](#r0362), [0363](#r0363) |
 | pain_1…5.mp3 | [creature pack](#creature-pack): hurt_01, hurt_02, hurt_03, hurt_04, hurt_05 |
 | pan_1…4.mp3 | [0379](#r0379), [0382](#r0382) |
 | pheasant_1…5.mp3 | [0958](#r0958) |
 | pheasant_die_1…4.mp3 | [0453](#r0453) |
+| pheasant_hurt_1…4.mp3 | [0453](#r0453), [0841](#r0841) |
 | phone_1…4.mp3 | [0250](#r0250), [0576](#r0576) |
 | pick_1…6.mp3 | [0576](#r0576), [1104](#r1104) |
 | pick_small_1…5.mp3 | [0013](#r0013) |
@@ -141,7 +152,9 @@ a sanza (0470), blown bottles (1943, 1945, 1946), a fog horn (1048, 1049), a dje
 | quiet_inhale_1…4.mp3 | [1345](#r1345), [1400](#r1400) |
 | quiet_ruffle_1…4.mp3 | [0476](#r0476), [0671](#r0671) |
 | quiet_screech_1…4.mp3 | [1400](#r1400), [creature pack](#creature-pack): scream_01, scream_02 |
+| rabbit_call_1…4.mp3 | [1376](#r1376) |
 | rabbit_die_1…4.mp3 | [1212](#r1212), [1213](#r1213), [1214](#r1214), [1215](#r1215) |
+| rabbit_hurt_1…4.mp3 | [0459](#r0459) |
 | rade_laugh_1…4.mp3 | [2092](#r2092), [2093](#r2093), [2094](#r2094), [2095](#r2095), [2096](#r2096), [2097](#r2097), [2098](#r2098) |
 | rade_mumble_1…18.mp3 | [0486](#r0486), [creature pack](#creature-pack): cough_02, grunt_01, grunt_02, grunt_04, grunt_05, misc_01, misc_02, misc_04, misc_05, misc_07, nose, ooh, troll_01, troll_02, troll_03 |
 | rade_rummage_1…4.mp3 | [0403](#r0403), [0543](#r0543), [0576](#r0576), [1104](#r1104), [2092](#r2092), [2096](#r2096) |
@@ -210,14 +223,17 @@ a sanza (0470), blown bottles (1943, 1945, 1946), a fog horn (1048, 1049), a dje
 | ui_over_1…6.mp3 | [0302](#r0302), [0554](#r0554) |
 | ui_paper_1…6.mp3 | [0018](#r0018), [0164](#r0164), [0493](#r0493) |
 | ui_press_1…6.mp3 | [0095](#r0095), [0374](#r0374) |
+| unicorn_hurt_1…4.mp3 | [0293](#r0293), [1212](#r1212), [1213](#r1213), [1214](#r1214), [1215](#r1215) |
 | van_leaves.mp3 | [0189](#r0189) |
 | van_start.mp3 | [0872](#r0872) |
 | vanish_1…4.mp3 | [0040](#r0040), [0573](#r0573), [2889](#r2889) |
 | vendor_ouch_1…4.mp3 | [creature pack](#creature-pack): hurt_01, hurt_03, hurt_05, misc_03, misc_06, ooh |
 | wind_1…2.mp3 | [0659](#r0659), [0904](#r0904) |
 | wind_creak.mp3 | [1051](#r1051) |
+| wings_1…6.mp3 | [2891](#r2891), [2892](#r2892), [2893](#r2893) |
 | wolf_breath_1…4.mp3 | [1547](#r1547) |
 | wolf_die_1…3.mp3 | [1546](#r1546) |
+| wolf_hurt_1…4.mp3 | [1546](#r1546), [1881](#r1881), [1884](#r1884) |
 | yawn_1…2.mp3 | [1406](#r1406) |
 
 ### Recordings from BigSoundBank
@@ -256,6 +272,9 @@ The original files are at `https://bigsoundbank.com/UPLOAD/mp3/<number>.mp3`.
 | <a id="r1358"></a>1358 | Cartridge case 9 mm on concrete #4 | https://bigsoundbank.com/bullet-case-9-mm-on-concrete-4-s1358.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r1361"></a>1361 | Cartridge case 5.56mm on concrete #1 | https://bigsoundbank.com/bullet-case-5-56mm-on-concrete-1-s1361.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r1362"></a>1362 | Cartridge case 5.56mm on concrete #2 | https://bigsoundbank.com/bullet-case-5-56mm-on-concrete-2-s1362.html | Joseph SARDIN | CC0 1.0 |
+| <a id="r1376"></a>1376 | Bunny hutch | https://bigsoundbank.com/bunny-hutch-s1376.html | Joseph SARDIN | CC0 1.0 |
+| <a id="r1378"></a>1378 | Young goat #1 | https://bigsoundbank.com/young-goat-1-s1378.html | Joseph SARDIN | CC0 1.0 |
+| <a id="r1379"></a>1379 | Young goat #2 | https://bigsoundbank.com/young-goat-2-s1379.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r1400"></a>1400 | Barn Owl #1 | https://bigsoundbank.com/barn-owl-s1400.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r1404"></a>1404 | Sigh by the nose | https://bigsoundbank.com/sigh-by-the-nose-s1404.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r1405"></a>1405 | Sigh by the Mouth | https://bigsoundbank.com/sigh-by-the-mouth-s1405.html | Joseph SARDIN | CC0 1.0 |
@@ -320,6 +339,9 @@ The original files are at `https://bigsoundbank.com/UPLOAD/mp3/<number>.mp3`.
 | <a id="r2595"></a>2595 | Gore (pepper) #3 | https://bigsoundbank.com/gore-pepper-3-s2595.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r2596"></a>2596 | Gore (pepper) #4 | https://bigsoundbank.com/gore-pepper-4-s2596.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r2889"></a>2889 | Feet in leaves #2 | https://bigsoundbank.com/feet-in-leaves-2-s2889.html | Joseph SARDIN | CC0 1.0 |
+| <a id="r2891"></a>2891 | Flight Bird #1 | https://bigsoundbank.com/flight-bird-1-s2891.html | Joseph SARDIN | CC0 1.0 |
+| <a id="r2892"></a>2892 | Flight bird #2 | https://bigsoundbank.com/flight-bird-2-s2892.html | Joseph SARDIN | CC0 1.0 |
+| <a id="r2893"></a>2893 | Flight bird #3 | https://bigsoundbank.com/flight-bird-3-s2893.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r3085"></a>3085 | Forest #5 | https://bigsoundbank.com/forest-5-s3085.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r3176"></a>3176 | Stomach gurgling #3 | https://bigsoundbank.com/stomach-gurgling-3-s3176.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r3177"></a>3177 | Stomach gurgling #4 | https://bigsoundbank.com/stomach-gurgling-4-s3177.html | Joseph SARDIN | CC0 1.0 |
@@ -393,6 +415,7 @@ The original files are at `https://bigsoundbank.com/UPLOAD/mp3/<number>.mp3`.
 | <a id="r0442"></a>0442 | Toaster | https://bigsoundbank.com/toaster-s0442.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0453"></a>0453 | Annoyed Hen | https://bigsoundbank.com/annoyed-hen-s0453.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0458"></a>0458 | Cries of bats | https://bigsoundbank.com/cries-of-bats-s0458.html | Joseph SARDIN | CC0 1.0 |
+| <a id="r0459"></a>0459 | Mouse screams | https://bigsoundbank.com/mouse-screams-s0459.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0460"></a>0460 | Neighing of a horse | https://bigsoundbank.com/neighing-of-a-horse-s0460.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0470"></a>0470 | Sanza (instrument) | https://bigsoundbank.com/sanza-instrument-s0470.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0476"></a>0476 | Flight of a pigeon | https://bigsoundbank.com/flight-of-a-pigeon-s0476.html | Joseph SARDIN | CC0 1.0 |
@@ -436,10 +459,12 @@ The original files are at `https://bigsoundbank.com/UPLOAD/mp3/<number>.mp3`.
 | <a id="r0833"></a>0833 | Sharpening knife against knife | https://bigsoundbank.com/sharpening-knife-against-knife-s0833.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0839"></a>0839 | Feet on pebbles | https://bigsoundbank.com/feet-on-pebbles-s0839.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0840"></a>0840 | Flight of a Pigeon | https://bigsoundbank.com/flight-of-a-pigeon-s0840.html | Joseph SARDIN | CC0 1.0 |
+| <a id="r0841"></a>0841 | Pigeons fighting | https://bigsoundbank.com/pigeons-fighting-s0841.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0854"></a>0854 | Steps in the short grass | https://bigsoundbank.com/steps-in-the-short-grass-s0854.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0855"></a>0855 | Steps in the long grass | https://bigsoundbank.com/steps-in-the-long-grass-s0855.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0863"></a>0863 | Horse Neighing #3 | https://bigsoundbank.com/horse-neighing-3-s0863.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0872"></a>0872 | Car, Difficult Start | https://bigsoundbank.com/car-difficult-start-s0872.html | Joseph SARDIN | CC0 1.0 |
+| <a id="r0880"></a>0880 | Dwarf goat bleating | https://bigsoundbank.com/dwarf-goat-bleating-s0880.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0904"></a>0904 | Wind in the Trees | https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0905"></a>0905 | Forest: On the Edge | https://bigsoundbank.com/forest-on-the-edge-s0905.html | Joseph SARDIN | CC0 1.0 |
 | <a id="r0958"></a>0958 | Pheasant and soundscape campaign | https://bigsoundbank.com/pheasant-and-soundscape-campaign-s0958.html | Joseph SARDIN | CC0 1.0 |

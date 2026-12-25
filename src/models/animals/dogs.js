@@ -48,7 +48,7 @@ export const fox = {
     for (const [x, h] of [[-0.013, 0.026], [0.0, 0.017], [0.012, 0.022]]) m.stick([[x, 0.47, 0.565], [x, 0.47 + h, 0.572]], 0.0055, 0.0015, { sides: 4 });
     m.bone(b.head);
     for (const s of [1, -1]) {
-      m.eye([0.05 * s, 0.538, 0.392], 0.024, [0.6 * s, 0.35, 0.8], { look: [-0.3 * s, 0.1], size: 0.4, lid: fur });
+      m.eye([0.05 * s, 0.538, 0.392], 0.024, [0.6 * s, 0.35, 0.8], { look: [-0.3 * s, 0.1], size: 0.4, lid: fur, shut: fur });
       m.bone(b[s > 0 ? 'earL' : 'earR']).color(fur, 0.06).shell([[[0.02 * s, 0.55, 0.335], [0.09 * s, 0.545, 0.32], [0.055 * s, 0.55, 0.285]], [[0.05 * s, 0.665, 0.325], [0.058 * s, 0.663, 0.323], [0.054 * s, 0.664, 0.318]]]);
       m.color('nose', 0.04).sheet([[0.035 * s, 0.562, 0.337], [0.078 * s, 0.56, 0.329], [0.054 * s, 0.64, 0.329]]);
       m.bone(b.head);
@@ -87,7 +87,7 @@ export const wolf = {
     m.color('tongue', 0.05).loft([{ p: [0.01, 0.803, 0.7], r: [0.03, 0.01], bone: [b.jaw, 0, 0] }, { p: [0.02, 0.808, 0.82], r: [0.032, 0.011], bone: [b.jaw, b.tongue, 0.5] }, { p: [0.03, 0.76, 0.86], r: [0.032, 0.01], bone: [b.tongue, 0, 0] }, { p: [0.035, 0.67, 0.865], r: [0.02, 0.008], bone: [b.tongue, 0, 0] }], { sides: 6 });
     m.bone(b.head);
     for (const s of [1, -1]) {
-      m.eye([0.066 * s, 0.93, 0.635], 0.027, [0.55 * s, 0.35, 0.85], { look: [-0.35 * s, -0.2], size: 0.36, white: '#f3e6a8', lid: shade(fur, 0.8), glow: 0.35 });
+      m.eye([0.066 * s, 0.93, 0.635], 0.027, [0.55 * s, 0.35, 0.85], { look: [-0.35 * s, -0.2], size: 0.36, white: '#f3e6a8', lid: shade(fur, 0.8), glow: 0.35, shut: shade(fur, 0.8) });
       m.bone(b[s > 0 ? 'earL' : 'earR']).color(fur, 0.07);
       const top = s > 0 ? [0.1, 1.1, 0.5] : [-0.115, 1.055, 0.5];
       m.shell([[[0.04 * s, 0.96, 0.545], [0.135 * s, 0.945, 0.525], [0.09 * s, 0.955, 0.47]], [[top[0] - 0.008, top[1], top[2] + 0.004], [top[0] + 0.008, top[1], top[2] + 0.004], [top[0], top[1], top[2] - 0.006]]]);
@@ -137,7 +137,7 @@ function dogHead(m, b, { neck, head, jaw, from, at, turn, mood, fur }) {
     for (const s of [1, -1]) m.stick([[0.066 * s, -0.06, 0.44], [0.07 * s, -0.17, 0.45]], 0.022, 0.003, { sides: 4 }).stick([[0.085 * s, -0.05, 0.3], [0.088 * s, -0.12, 0.31]], 0.018, 0.003, { sides: 4 });
     for (const s of [1, -1]) {
       const lid = mood === 'happy' ? null : shade(fur, 0.8);
-      m.eye([0.11 * s, 0.15, 0.2], mood === 'happy' ? 0.062 : 0.05, [0.45 * s, 0.35, 0.85], { look: mood === 'happy' ? [0.5 * s, 0.4] : [-0.4 * s, -0.25], size: 0.34, white: mood === 'angry' ? '#f2c65a' : '#f3eee2', glow: mood === 'angry' ? 0.8 : 0.2, lid });
+      m.eye([0.11 * s, 0.15, 0.2], mood === 'happy' ? 0.062 : 0.05, [0.45 * s, 0.35, 0.85], { look: mood === 'happy' ? [0.5 * s, 0.4] : [-0.4 * s, -0.25], size: 0.34, white: mood === 'angry' ? '#f2c65a' : '#f3eee2', glow: mood === 'angry' ? 0.8 : 0.2, lid, shut: mood === 'sleepy' ? null : shade(fur, 0.8) });
       if (mood === 'sleepy') m.color(shade(fur, 0.86), 0.04).blob([0.11 * s, 0.155, 0.205], [0.056, 0.05, 0.054], { detail: 1, lump: 0.03 });
       if (mood === 'angry') m.color('#2f2932', 0.05).at([0.11 * s, 0.215, 0.24], [0, 0, 0.45 * s], 1, () => m.box([0, 0, 0], [0.13, 0.04, 0.06]));
       m.color(fur, 0.07);

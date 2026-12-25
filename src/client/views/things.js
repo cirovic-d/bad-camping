@@ -1,11 +1,13 @@
 import { Group, Mesh, Quaternion, Vector3 } from 'three';
 import { ITEMS } from '../../data/items.js';
 import { ANIMALS } from '../../data/animals.js';
+import { headScale } from '../../data/mods.js';
 import { itemGeometry } from '../../models/items/index.js';
 import { animalRig, tornRig } from '../../models/animals/index.js';
 import { litter } from '../../models/animals/torn.js';
 import { spawnRig, Loose } from '../../models/rig.js';
 import { worldMaterial } from '../render/material.js';
+import { headsOf } from './animals.js';
 
 // Everything loose: items on the ground, in the air and in somebody's arms, and carcasses,
 // whose limbs flop about on this screen only.
@@ -25,6 +27,7 @@ export class ThingsView {
     this.views = new Map();
     this.flying = []; // things on their way into a pocket
     this.flyT = 0;
+    this.mods = null;
     this.ground = (x, z) => world.height(x, z);
   }
 
@@ -82,7 +85,10 @@ export class ThingsView {
     rig.mesh.position.set(0, -def.body[0] * t.size, -def.body[1] * t.size);
     root.add(rig.mesh);
     this.scene.add(root);
-    for (const name of ['lidL', 'lidR']) rig.bones[name]?.scale.setScalar(1.2);
+    for (const bone of headsOf(rig)) bone.scale.setScalar(headScale(this.mods, 'animal'));
+    // Now and then one eye stays open, to be sure.
+    const lids = Object.keys(rig.bones).filter((name) => name.startsWith('lid'));
+    lids.forEach((name, i) => rig.bones[name].scale.setScalar(i % 2 && t.id % 3 === 0 ? 0.02 : 1));
     foldWings(rig.bones);
     return { root, rig, loose: new Loose(rig, rig.rig.limbs), calm: 0, far: FAR, size: t.size, torn: !!t.torn, bloody, litter: null };
   }

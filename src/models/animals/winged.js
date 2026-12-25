@@ -45,25 +45,35 @@ export const pheasant = {
     const copper = '#a55f33';
     m.color(copper, 0.12).loft([
       { p: [0, 0.29, -0.2], r: [0.045, 0.04], bone: [b.body, 0, 0] }, { p: [0, 0.28, -0.1], r: [0.095, 0.09], bone: [b.body, 0, 0] }, { p: [0, 0.275, 0.02], r: [0.112, 0.11], bone: [b.body, 0, 0] }, { p: [0, 0.31, 0.12], r: [0.08, 0.085], bone: [b.body, b.neck, 0.4] },
-      { p: [0, 0.37, 0.145], r: 0.052, bone: [b.neck, 0, 0], c: 'white' }, { p: [0, 0.39, 0.148], r: 0.05, bone: [b.neck, 0, 0], c: 'white' }, { p: [0, 0.45, 0.155], r: 0.043, bone: [b.neck, b.head, 0.6], c: '#35604f' },
-    ], { sides: 8, rough: 0.06 });
-    m.bone(b.body).color('#6b3f2a', 0.08);
-    for (const [x, y, z] of [[0.1, 0.27, 0.05], [0.095, 0.23, -0.02], [-0.1, 0.27, 0.05], [-0.095, 0.23, -0.02], [0.05, 0.19, 0.07], [-0.05, 0.19, 0.07]]) m.blob([x, y, z], [0.016, 0.022, 0.026], { detail: 0 });
+      { p: [0, 0.365, 0.145], r: 0.054, bone: [b.neck, 0, 0] }, { p: [0, 0.388, 0.148], r: 0.05, bone: [b.neck, 0, 0], c: 'white' }, { p: [0, 0.43, 0.154], r: 0.041, bone: [b.neck, 0, 0], c: '#35604f' }, { p: [0, 0.475, 0.158], r: 0.036, bone: [b.neck, b.head, 0.7], c: '#35604f' }, { p: [0, 0.51, 0.16], r: 0.028, bone: [b.head, 0, 0], c: '#35604f' },
+    ], { sides: 8, rough: 0.05 });
+    // Dark scallops on the breast and the flanks, flat against the feathers.
+    m.color('#5c3020', 0.08);
+    for (const [z, ry, y0, angles] of [[0.075, 0.1, 0.292, [-0.75, -0.2, 0.35]], [0.02, 0.113, 0.275, [-0.95, -0.42, 0.1]], [-0.04, 0.107, 0.278, [-0.7, -0.18]]]) {
+      m.bone(b.body);
+      for (const a of angles) for (const s of [1, -1]) m.disc([Math.cos(a) * ry * 0.985 * s, y0 + Math.sin(a) * ry * 0.985, z], 0.0135, [Math.cos(a) * s, Math.sin(a), 0.25], 5);
+    }
     m.bone(b.head).color('#35604f', 0.07).blob([0, 0.505, 0.165], [0.05, 0.05, 0.056], { lump: 0.05 });
     m.color('red', 0.06).blob([0.036, 0.505, 0.183], [0.026, 0.034, 0.03], { detail: 0 }).blob([-0.036, 0.505, 0.183], [0.026, 0.034, 0.03], { detail: 0 });
     m.color('beak', 0.05).loft([{ p: [0, 0.505, 0.205], r: [0.02, 0.018] }, { p: [0, 0.5, 0.25], r: 0.004 }], { sides: 5 });
     m.bone(b.jaw).color('#c98a3a', 0.05).loft([{ p: [0, 0.488, 0.205], r: [0.014, 0.008] }, { p: [0, 0.487, 0.236], r: 0.003 }], { sides: 5 });
-    m.bone(b.head).eye([0.044, 0.523, 0.188], 0.016, [0.8, 0.2, 0.5], { look: [0.3, -0.3], size: 0.42 }).eye([-0.044, 0.523, 0.188], 0.016, [-0.8, 0.2, 0.5], { look: [-0.3, -0.3], size: 0.42 });
+    m.bone(b.head).eye([0.044, 0.523, 0.188], 0.016, [0.8, 0.2, 0.5], { look: [0.3, -0.3], size: 0.42, shut: shade('red', 0.75) }).eye([-0.044, 0.523, 0.188], 0.016, [-0.8, 0.2, 0.5], { look: [-0.3, -0.3], size: 0.42, shut: shade('red', 0.75) });
     // One eyebrow for both eyes. Nothing has ever pleased this bird.
     m.color('ink', 0.03).stick([[-0.062, 0.528, 0.185], [-0.028, 0.542, 0.215], [0, 0.531, 0.222], [0.028, 0.542, 0.215], [0.062, 0.528, 0.185]], 0.0095, 0.0095, { sides: 4 });
-    for (let i = 0; i < 5; i++) {
-      const long = 0.62 - Math.abs(i - 2) * 0.12;
-      const x = (i - 2) * 0.026;
-      for (let k = 0; k < 6; k++) {
-        const z0 = -0.15 - (k / 6) * long;
-        const z1 = -0.15 - ((k + 1) / 6) * long;
-        const w = 0.02 * (1 - k / 7.5);
-        m.bone(b.tail).color(k % 2 ? '#5b3a28' : '#c48a52', 0.06).sheet([[x - w, 0.3 + 0.004 * i - k * 0.004, z0], [x + w, 0.3 + 0.004 * i - k * 0.004, z0], [x * 1.3 + w * 0.85, 0.296 + 0.004 * i - k * 0.004, z1], [x * 1.3 - w * 0.85, 0.296 + 0.004 * i - k * 0.004, z1]].reverse());
+    // A tail longer than the bird, barred, and roof-shaped so that it shows from every side.
+    m.bone(b.tail);
+    for (const [x, long, w, lift] of [[0, 0.66, 0.044, 0.1], [0.036, 0.46, 0.031, 0.055], [-0.036, 0.42, 0.031, 0.05]]) {
+      const bars = 9;
+      const rib = (k) => {
+        const t = k / bars;
+        const y = 0.305 + lift * t * t;
+        const half = w * (1 - t * 0.82);
+        return { left: [x * (1 + t) - half, y - half * 0.62, -0.13 - long * t], ridge: [x * (1 + t), y, -0.13 - long * t], right: [x * (1 + t) + half, y - half * 0.62, -0.13 - long * t] };
+      };
+      for (let k = 0; k < bars; k++) {
+        const [a, z] = [rib(k), rib(k + 1)];
+        const bar = k % 2 ? '#5b3a28' : '#cf9658';
+        m.color(bar, 0.06).sheet([a.left, a.ridge, z.ridge, z.left]).sheet([a.ridge, a.right, z.right, z.ridge]);
       }
     }
     for (const side of ['L', 'R']) wing(m, b, side, { at: [0.08, 0.32, 0.03], elbow: [0.27, 0.32, 0.02], tip: [0.52, 0.32, 0], chord: 0.19, inner: '#b9794a', outer: '#8a6547', bar: '#c9a77d' });
@@ -95,7 +105,7 @@ export const owl = {
       m.color('#6f573f', 0.07).stick([[0.07 * s, 0.555, 0.06], [0.13 * s, 0.655, 0.05]], 0.03, 0.004, { sides: 4 });
     }
     // One eye has seen too much, and shows it.
-    m.eye([0.068, 0.464, 0.128], 0.061, [0.2, 0.02, 1], { white: 'yellow', size: 0.48, look: [-0.2, 0.1], glow: 0.5 }).eye([-0.064, 0.462, 0.13], 0.04, [-0.2, 0.02, 1], { white: 'yellow', size: 0.42, look: [0.35, -0.1], glow: 0.5 });
+    m.eye([0.068, 0.464, 0.128], 0.061, [0.2, 0.02, 1], { white: 'yellow', size: 0.48, look: [-0.2, 0.1], glow: 0.5, shut: '#d9c39a' }).eye([-0.064, 0.462, 0.13], 0.04, [-0.2, 0.02, 1], { white: 'yellow', size: 0.42, look: [0.35, -0.1], glow: 0.5, shut: '#d9c39a' });
     m.color('beak', 0.05).stick([[0, 0.45, 0.135], [0, 0.428, 0.17], [0, 0.4, 0.165]], 0.017, 0.003, { sides: 5 });
     for (let i = 0; i < 4; i++) m.bone(b.tail).color(i % 2 ? '#7d6146' : brown, 0.06).sheet([[(i - 2) * 0.04, 0.12, -0.09], [(i - 1) * 0.04, 0.12, -0.09], [(i - 0.9) * 0.05, 0.03, -0.19], [(i - 2.1) * 0.05, 0.03, -0.19]].reverse());
     for (const side of ['L', 'R']) wing(m, b, side, { at: [0.11, 0.34, 0.0], elbow: [0.36, 0.34, -0.01], tip: [0.72, 0.34, -0.02], chord: 0.24, inner: brown, outer: '#7d6146', bar: '#d9c7a4' });
@@ -114,7 +124,7 @@ export const bat = {
     m.color('#c78f86', 0.05).blob([0, 0.038, 0.102], [0.012, 0.01, 0.008], { detail: 0 });
     for (const s of [1, -1]) {
       // It flies by ear because its eyes only look at each other.
-      m.bone(b.head).eye([0.017 * s, 0.056, 0.096], 0.0125, [0.2 * s, 0.1, 1], { look: [-0.95 * s, 0], size: 0.45 });
+      m.bone(b.head).eye([0.017 * s, 0.056, 0.096], 0.0125, [0.2 * s, 0.1, 1], { look: [-0.95 * s, 0], size: 0.45, shut: fur });
       m.color(fur, 0.07).shell([[[0.008 * s, 0.07, 0.075], [0.04 * s, 0.066, 0.07], [0.024 * s, 0.068, 0.058]], [[0.04 * s, 0.132, 0.068], [0.044 * s, 0.13, 0.068], [0.042 * s, 0.13, 0.064]]]);
       m.color('tooth', 0.02).stick([[0.007 * s, 0.031, 0.102], [0.007 * s, 0.017, 0.104]], 0.003, 0.0008, { sides: 3 });
       const inner = b[s > 0 ? 'wingL' : 'wingR'];
