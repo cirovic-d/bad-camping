@@ -87,16 +87,18 @@ export class Mesher {
   quad(a, b, c, d, col) {
     this.tri(a, b, c, col);
     this.tri(a, c, d, col);
+    return this;
   }
 
   poly(points, col) {
     for (let i = 2; i < points.length; i++) this.tri(points[0], points[i - 1], points[i], col);
+    return this;
   }
 
   // A thin sheet with a front and a back.
   sheet(points, col, back = col) {
-    this.poly(points, col);
-    this.poly([...points].reverse(), back);
+    this.poly(points, toColor(col) ?? this.tint);
+    return this.poly([...points].reverse(), toColor(back) ?? this.tint);
   }
 
   // Turns everything added since `from` around if it came out inside out.
@@ -178,6 +180,45 @@ export class Mesher {
       if (start) this.tri(p, loop[j], loop[i], col);
       else this.tri(p, loop[i], loop[j], col);
     }
+  }
+
+  // Joins hand-made loops of points, all with the same number of corners. colors: one per
+  // gap, or paint(gap, side) for every face. Leave an end open with cap: [start, end].
+  shell(loops, { colors = [], paint = null, cap = [true, true], close = true } = {}) {
+    const from = this.pos.length;
+    for (let i = 1; i < loops.length; i++) {
+      const col = toColor(colors[i - 1] ?? colors[colors.length - 1]) ?? this.tint;
+      const a = loops[i - 1];
+      const b = loops[i];
+      const n = a.length;
+      for (let k = 0; k < (close ? n : n - 1); k++) this.quad(a[k], a[(k + 1) % n], b[(k + 1) % n], b[k], toColor(paint?.(i - 1, k)) ?? col);
+    }
+    if (cap[0]) this.poly([...loops[0]].reverse(), toColor(colors[0]) ?? this.tint);
+    if (cap[1]) this.poly(loops[loops.length - 1], toColor(colors[colors.length - 1]) ?? this.tint);
+    if (close && cap[0] && cap[1]) this.fixWinding(from);
+    return this;
+  }
+
+  // A flat outline in the x-y plane given some thickness along z.
+  slab2d(points, z0, z1, { side = null, back = null } = {}) {
+    const from = this.pos.length;
+    const near = points.map(([x, y]) => [x, y, z1]);
+    const far = points.map(([x, y]) => [x, y, z0]);
+    this.poly(near);
+    this.poly([...far].reverse(), toColor(back) ?? this.tint);
+    const s = toColor(side) ?? this.tint;
+    for (let i = 0; i < points.length; i++) {
+      const j = (i + 1) % points.length;
+      this.quad(far[i], far[j], near[j], near[i], s);
+    }
+    this.fixWinding(from);
+    return this;
+  }
+
+  // A turned shape: outline [[radius, height], ...] spun around y.
+  lathe(outline, { sides = 9, rough = 0.02, colors = [], at = [0, 0, 0] } = {}) {
+    const rings = outline.map(([r, y], i) => ({ p: [at[0], at[1] + y, at[2]], r: Math.max(0.0005, r), c: colors[Math.max(0, i - 1)] ?? colors[colors.length - 1] }));
+    return this.loft(rings, { sides, rough, ref: [0, 0, 1] });
   }
 
   // A straight or bent stick between points, thinner at the end.

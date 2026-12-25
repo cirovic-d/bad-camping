@@ -5,6 +5,7 @@ import { buildForest } from '../src/client/render/forest.js';
 import { Grass } from '../src/client/render/grass.js';
 import { buildDecor, buildRocks } from '../src/client/render/decor.js';
 import { Water } from '../src/client/render/water.js';
+import { Scenery } from '../src/client/render/scenery.js';
 import { World } from '../src/sim/world/world.js';
 const q = new URLSearchParams(location.search);
 const stage = new Stage(document.getElementById('c'), { quality: q.get('q') ?? 'medium' });
@@ -17,6 +18,8 @@ const grass = new Grass(stage.scene, map); grass.resize(stage.quality.grass, sta
 const decor = buildDecor(stage.scene, world);
 const rocks = buildRocks(stage.scene, world.rocks);
 const water = new Water(stage.scene, map);
+await document.fonts.load("62px 'Camp Cut'");
+const scenery = new Scenery(stage.scene, world); scenery.showTents(4); window.scenery = scenery;
 window.look = ({ x, z, up = 1.6, yaw = 0, pitch = 0, minutes = 720, cover = 0, fog = 0, y = null }) => {
   const day = stage.setDaylight(minutes, cover, fog);
   sky.update(day, 10);
@@ -31,7 +34,7 @@ window.look = ({ x, z, up = 1.6, yaw = 0, pitch = 0, minutes = 720, cover = 0, f
   decor.last.x = 1e9; decor.update(stage.camera, [stage.quality.decor], stage.quality.decor*0.6);
   rocks.last.x = 1e9; rocks.update(stage.camera, [stage.quality.view*0.6], stage.quality.shadowArea);
   grass.follow(x - Math.sin(yaw)*stage.quality.grassArea*0.6, z - Math.cos(yaw)*stage.quality.grassArea*0.6);
-  water.update(day);
+  water.update(day); scenery.showRoad(window.trophies ?? 0); scenery.update(5, { open: minutes>390&&minutes<1200, hutLight: minutes>390&&minutes<1200?1:0, evening: day.night });
   stage.lights.settle(stage.camera.position);
   stage.render(0.016);
   return { ...stage.stats };

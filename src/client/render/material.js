@@ -1,4 +1,4 @@
-import { MeshLambertMaterial, MeshDepthMaterial, RGBADepthPacking } from 'three';
+import { MeshLambertMaterial } from 'three';
 import { shared, hazeChunk, windChunk } from './shared.js';
 
 // Every solid thing in the world uses one of these. They are ordinary Lambert materials with
@@ -20,17 +20,19 @@ export function worldMaterial(options = {}) {
   }
   if (options.side !== undefined) material.side = options.side;
   if (options.own) material.userData.flash = { value: 0 };
+  if (options.dial) material.userData.dial = { value: 1 };
   patch(material, options);
   if (!options.own) cache.set(key, material);
   return material;
 }
 
 function patch(material, options) {
-  const flags = ['wind', 'glow', 'leafy', 'own', 'ghost'].filter((k) => options[k]);
+  const flags = ['wind', 'glow', 'leafy', 'own', 'ghost', 'dial'].filter((k) => options[k]);
   material.customProgramCacheKey = () => `world-${flags.join('-')}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared);
     if (options.own) shader.uniforms.uFlash = material.userData.flash;
+    if (options.dial) shader.uniforms.uDial = material.userData.dial;
     const defs = flags.map((f) => `#define IS_${f.toUpperCase()}\n`).join('');
     shader.vertexShader = defs + shader.vertexShader
       .replace('#include <common>', `#include <common>\n${VERTEX_HEAD}`)
@@ -87,6 +89,9 @@ varying float vGlow;
 #ifdef IS_OWN
 uniform float uFlash;
 #endif
+#ifdef IS_DIAL
+uniform float uDial;
+#endif
 #ifdef IS_LEAFY
 uniform float uLeafLight;
 uniform vec3 uSunColor;
@@ -96,7 +101,9 @@ ${hazeChunk}
 `;
 
 const FRAGMENT_GLOW = /* glsl */ `
-#ifdef IS_GLOW
+#ifdef IS_DIAL
+totalEmissiveRadiance += diffuseColor.rgb * vGlow * uDial;
+#elif defined(IS_GLOW)
 totalEmissiveRadiance += diffuseColor.rgb * vGlow;
 #endif
 #ifdef IS_OWN
@@ -122,7 +129,5 @@ const FRAGMENT_LEAF = /* glsl */ `
 #endif
 `;
 
-// Used by the sun's shadow pass for skinned or swaying meshes.
-export function shadowMaterial() {
-  return new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
-}
+// A glowing surface whose strength can be turned up and down: material.userData.dial.value.
+export const dialMaterial = () => worldMaterial({ glow: true, dial: true, own: true });
