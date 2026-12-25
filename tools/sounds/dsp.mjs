@@ -6,19 +6,28 @@ import { spawnSync } from 'node:child_process';
 export const RATE = 44100;
 const kept = new Map();
 
-export function decode(file) {
-  if (kept.has(file)) return kept.get(file);
-  const out = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'f32le', '-ac', '1', '-ar', String(RATE), '-'], { maxBuffer: 1 << 30 });
+// side: 0 left, 1 right, or nothing for both together.
+export function decode(file, side) {
+  const key = `${file}:${side ?? ''}`;
+  if (kept.has(key)) return kept.get(key);
+  const how = side === undefined ? ['-ac', '1'] : ['-af', `aformat=channel_layouts=stereo,pan=mono|c0=c${side}`];
+  const out = spawnSync('ffmpeg', ['-v', 'error', '-i', file, ...how, '-f', 'f32le', '-ar', String(RATE), '-'], { maxBuffer: 1 << 30 });
   if (out.status !== 0) throw new Error(`Cannot read ${file}: ${out.stderr}`);
   const data = new Float32Array(out.stdout.buffer.slice(out.stdout.byteOffset, out.stdout.byteOffset + out.stdout.byteLength));
-  kept.set(file, data);
+  kept.set(key, data);
   return data;
 }
 
 export const forget = () => kept.clear();
 
-export function encode(data, file, kbps = 80) {
-  const out = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ac', '1', '-ar', String(RATE), '-i', '-', '-c:a', 'libmp3lame', '-b:a', `${kbps}k`, '-map_metadata', '-1', file], { input: Buffer.from(data.buffer, data.byteOffset, data.byteLength), maxBuffer: 1 << 28 });
+// right: the other channel of a wide sound.
+export function encode(data, file, kbps = 80, right = null) {
+  let all = data;
+  if (right) {
+    all = new Float32Array(data.length * 2);
+    for (let i = 0; i < data.length; i++) [all[i * 2], all[i * 2 + 1]] = [data[i], right[i] ?? 0];
+  }
+  const out = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ac', right ? '2' : '1', '-ar', String(RATE), '-i', '-', '-c:a', 'libmp3lame', '-b:a', `${kbps}k`, '-map_metadata', '-1', file], { input: Buffer.from(all.buffer, all.byteOffset, all.byteLength), maxBuffer: 1 << 28 });
   if (out.status !== 0) throw new Error(`Cannot write ${file}: ${out.stderr}`);
 }
 
@@ -127,14 +136,19 @@ export function level(data, peak) {
   return top > 0 ? data.map((x) => (x * peak) / top) : data;
 }
 
-// Equal average loudness, for beds and loops. Peaks are rounded off, not cut.
-export function loudness(data, rms) {
+// Peaks are rounded off, not cut.
+export const soft = (y) => (Math.abs(y) < 0.7 ? y : Math.sign(y) * (0.7 + 0.27 * Math.tanh((Math.abs(y) - 0.7) / 0.27)));
+
+// Equally loud for the ear: the loudest moment of every short sound ends up the same.
+export function even(data, target = 0.22) {
+  const top = envelope(data, 0.04).reduce((a, b) => Math.max(a, b), 0);
+  return top ? data.map((x) => soft((x * target) / top)) : data;
+}
+
+// What long sounds must be multiplied by to be equally loud on average.
+export function average(data, rms) {
   const env = Array.from(envelope(data, 0.05)).sort((a, b) => a - b);
-  const middle = env[Math.floor(env.length * 0.6)] || 1;
-  return data.map((x) => {
-    const y = (x * rms) / middle;
-    return Math.abs(y) < 0.6 ? y : Math.sign(y) * (0.6 + 0.35 * Math.tanh((Math.abs(y) - 0.6) / 0.35));
-  });
+  return rms / (env[Math.floor(env.length * 0.6)] || 1);
 }
 
 // Adds a sound to a longer one. at: seconds.
@@ -146,30 +160,38 @@ export function lay(into, data, at = 0, gain = 1) {
 
 export const silence = (seconds) => new Float32Array(Math.round(seconds * RATE));
 
-// The loudest pitch in a sound, in hertz.
-export function pitch(data, low = 70, high = 1500) {
-  const from = Math.round(RATE * 0.05);
-  const n = Math.min(4096, data.length - from - 1);
-  const at = (i) => data[from + i] ?? 0;
-  let best = 0;
-  let where = 0;
+// The note a plucked or blown sound has, in hertz. sure: 0 to 1.
+export function pitch(data, low = 60, high = 1500, from = 0.05) {
+  const start = Math.round(RATE * from);
   const longest = Math.floor(RATE / low);
+  const n = Math.min(4096, data.length - start - longest - 1);
+  if (n < 512) return { hz: 0, sure: 0 };
   const score = new Float32Array(longest + 2);
-  for (let lag = Math.floor(RATE / high); lag <= longest; lag++) {
+  for (let lag = 1; lag <= longest; lag++) {
     let sum = 0;
     let ea = 0;
     let eb = 0;
-    for (let i = 0; i < n - longest; i++) {
-      sum += at(i) * at(i + lag);
-      ea += at(i) ** 2;
-      eb += at(i + lag) ** 2;
+    for (let i = start; i < start + n; i++) {
+      sum += data[i] * data[i + lag];
+      ea += data[i] ** 2;
+      eb += data[i + lag] ** 2;
     }
     score[lag] = sum / Math.sqrt(ea * eb || 1);
-    if (score[lag] > best) [best, where] = [score[lag], lag];
   }
+  // Every sound looks like itself a moment later. Wait until it no longer does.
+  let first = Math.floor(RATE / high);
+  while (first < longest && score[first] > 0.4) first++;
+  let where = first;
+  for (let lag = first; lag <= longest; lag++) if (score[lag] > score[where]) where = lag;
+  const best = score[where];
   // The shortest repeat that is nearly as good is the note itself, not the octave below.
-  for (let lag = Math.floor(RATE / high) + 1; lag < where; lag++) {
-    if (score[lag] > best * 0.93 && score[lag] >= score[lag - 1] && score[lag] >= score[lag + 1]) return { hz: RATE / lag, sure: score[lag] };
+  for (let lag = first + 1; lag < where; lag++) {
+    if (score[lag] > best * 0.9 && score[lag] >= score[lag - 1] && score[lag] >= score[lag + 1]) {
+      where = lag;
+      break;
+    }
   }
-  return { hz: RATE / where, sure: best };
+  const [a, b, c] = [score[where - 1], score[where], score[where + 1] ?? 0];
+  const shift = (a - c) / (2 * (a - 2 * b + c) || 1);
+  return { hz: RATE / (where + shift), sure: score[where] };
 }

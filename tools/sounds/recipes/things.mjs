@@ -1,0 +1,67 @@
+import { cuts, each, hits, times, whole } from '../cook.mjs';
+
+// Things in hands, on the ground, on the grill and on the counter.
+
+const cloth = (o) => hits('1104', 0.34, { up: 0.01, down: 0.16, ...o });
+
+export const THINGS = {
+  pick_small: { loud: 0.13, parts: [hits('0013', 0.22, { rate: [1.1, 1.3] })] },
+  pick: { loud: 0.16, parts: [cloth({ rate: [1.05, 1.2] }), hits('0576', 0.14, { lp: 1200, gain: 0.35 })] },
+  lift: { loud: 0.18, parts: [cloth({ gain: 1.5 }), whole(['grunt_01', 'grunt_03', 'grunt_04', 'grunt_05'], { gain: 0.35, at: 0.08, rate: [0.95, 1.05] })] },
+  drop: { loud: 0.18, parts: [hits('0576', 0.36, { lp: 3600 })] },
+  throw: { loud: 0.16, parts: [each(hits('0572', 0.5, { up: 0.02 }), hits('0573', 0.5, { up: 0.02 })), cloth({ gain: 0.7 })] },
+  throw_big: { loud: 0.22, parts: [hits('0572', 0.7, { rate: [0.5, 0.6], up: 0.04, down: 0.3 })] },
+  move: { loud: 0.12, parts: [each(hits('0668', 0.3), hits('0013', 0.3))] },
+  slot: { loud: 0.1, parts: [hits('0013', 0.16, { rate: [1.3, 1.5] }), hits('0374', 0.06, { lp: 2600, gain: 0.18 })] },
+  draw: { loud: 0.15, parts: [cloth({ rate: [1.1, 1.25] }), cuts('0191', [[1.62, 1.8], [2.1, 2.3], [2.9, 3.1], [3.45, 3.65]], { gain: 0.35, at: 0.12 })] },
+  thud: { loud: 0.26, parts: [whole(['2452', '2453', '2454', '2455', '2456'], { lp: 1500 }), hits('1044', 0.3, { lp: 260, gain: 0.7 })] },
+  splash: { loud: 0.28, parts: [whole(['1519', '1520', '1521', '1519'], { rate: [0.84, 1.08], down: 0.4 })] },
+  splash_small: { loud: 0.18, parts: [whole(['1529', '1530', '1531', '1532', '1533'], { rate: [0.95, 1.2], down: 0.15 })] },
+  coins: { loud: 0.16, parts: [each(hits('0193', 0.5, { down: 0.15 }), hits('0194', 0.5, { down: 0.15 }))] },
+  coins_many: { loud: 0.19, parts: [times(each(hits('0194', 0.5), hits('0193', 0.45), hits('0194', 0.4, { from: 3 })), [[0, 1, 0], [0.13, 0.8, 1], [0.27, 0.9, 2], [0.4, 0.6, 3], [0.6, 0.7, 4]])] },
+  page: { loud: 0.17, parts: [whole(['0362', '0363', '0164'])] },
+  journal: { loud: 0.16, parts: [hits('0493', 0.7, { down: 0.2 })] },
+  ammo: { loud: 0.16, parts: [times(whole(['1361', '1355', '1356', '1357', '1362', '1358'], { lp: 6500, down: 0.2 }), [[0, 1, 0], [0.07, 0.7, 1], [0.13, 0.8, 2], [0.22, 0.6, 3]])] },
+  sharpen: { loud: 0.17, parts: [cuts('0833', [[0.66, 1.98], [3.14, 4.4], [6.55, 7.9], [8.4, 9.7]], { down: 0.2 })] },
+  lantern: { loud: 0.16, parts: [cuts('0049', [[0.08, 0.5], [6.67, 7.1]]), cuts('0307', [[0, 0.09], [0.28, 0.37]], { gain: 0.35, at: 0.22 }), hits('0543', 0.2, { gain: 0.12 })] },
+  lantern_out: { loud: 0.2, parts: [cuts('1405', [[1.95, 2.5]], { rate: [1.05, 1.2], hp: 300, down: 0.3 }), cuts('0144', [[2, 2.7], [5, 5.7]], { gain: 0.8, at: 0.12, up: 0.03, down: 0.5 })] },
+  dig: { loud: 0.2, parts: [hits('1084', 0.6, { over: 0.1, down: 0.2 }), hits('0085', 0.4, { gain: 0.5, at: 0.05, lp: 3000 })] },
+
+  phone: { loud: 0.16, parts: [cuts('0250', [[0.02, 0.9], [1.26, 2.2]], { hp: 700, rate: [1.05, 1.3], down: 0.2 }), hits('0576', 0.15, { gain: 0.3 })] },
+  thud_soft: { loud: 0.17, parts: [hits('0576', 0.3, { lp: 1900 })] },
+  metal_tool: { loud: 0.2, parts: [each(hits('0403', 0.5, { rate: [0.6, 0.75] }), hits('1084', 0.45, { over: 0.1 }))] },
+  tv_crash: { loud: 0.3, parts: [cuts('0148', [[0, 1.5]], { rate: [0.92, 1.08] }), cuts('0771', [[0.15, 1.1], [1.95, 2.8], [3.85, 4.8], [6.2, 7.1]], { at: 0.1, gain: 0.9 }), hits('0530', 0.3, { lp: 800, gain: 0.9 })] },
+  coin: { loud: 0.15, parts: [whole(['0339', '0340', '0341'], { rate: [1, 1.18] })] },
+  ceramic: { loud: 0.17, parts: [hits('0391', 0.35, { over: 0.3, down: 0.12 })] },
+  toaster: { loud: 0.19, parts: [cuts('0442', [[0.22, 0.75], [3.75, 4.15], [5.23, 5.8], [7.29, 7.8]]), cuts('0055', [[8.04, 8.7], [3.25, 3.7]], { gain: 0.8, at: 0.06 })] },
+  trumpet: { loud: 0.2, parts: [each(hits('0972', 0.55, { down: 0.12, rate: [0.92, 1.05] }), hits('0973', 0.55, { down: 0.12, rate: [0.9, 1.1] }))] },
+  plastic: { loud: 0.17, parts: [each(cuts('0775', [[0.1, 0.5], [0.7, 1.1]]), cuts('0777', [[0.1, 0.5], [3.8, 4.3]])), hits('1044', 0.2, { lp: 700, gain: 0.4 })] },
+  bowling: { loud: 0.26, parts: [hits('1022', 0.5, { rate: [0.75, 0.9] }), hits('1044', 0.3, { lp: 320, gain: 0.8 })] },
+  alarm: { loud: 0.18, parts: [cuts('0172', [[15.62, 16.55], [17.62, 18.55], [20.62, 21.5]], { rate: [0.98, 1.06], down: 0.2 }), hits('0403', 0.2, { gain: 0.25 })] },
+  duck: { loud: 0.2, parts: [cuts('0364', [[0.05, 0.42], [0.46, 0.95], [1.53, 2.05], [2.18, 2.7]], { rate: [0.95, 1.1] })] },
+  pan: { loud: 0.2, parts: [whole(['0382', '0379'], { rate: [0.82, 1] })] },
+  bucket: { loud: 0.2, parts: [hits('0543', 0.6, { over: 0.3, down: 0.2 })] },
+  guitar: { loud: 0.2, parts: [times(each(cuts('1563', [[1.69, 2.3], [0.22, 0.95]]), cuts('1564', [[1.37, 1.9], [0.16, 0.75]]), cuts('1565', [[4.59, 5.05]])), [[0, 1, 0], [0.02, 0.8, 1], [0.045, 0.7, 2]]), hits('0374', 0.25, { gain: 0.8 })] },
+  tire: { loud: 0.22, parts: [hits('1044', 0.5, { lp: 1000, rate: [0.62, 0.74] })] },
+  typewriter: { loud: 0.22, parts: [times(hits('1065', 0.16), [[0, 1, 0], [0.05, 0.8, 1], [0.12, 0.6, 2]]), cuts('0479', [[0.02, 0.8]], { gain: 0.25, at: 0.16 }), hits('0403', 0.3, { rate: 0.6, gain: 0.5 })] },
+  camera: { loud: 0.15, parts: [cuts('0011', [[3.45, 4.2], [1.23, 1.7]], { gain: 3 }), hits('0576', 0.14, { gain: 0.25 })] },
+  teeth: { loud: 0.15, parts: [times(cuts('0307', [[0, 0.06], [0.28, 0.34]], { rate: [0.8, 1.2] }), [[0], [0.07, 0.9, 1], [0.13, 0.8], [0.19, 0.9, 1], [0.25, 0.6], [0.31, 0.5, 1]])] },
+
+  sizzle_on: { loud: 0.17, parts: [cuts('0144', [[0, 1.6], [3, 4.6], [6, 7.6]], { up: 0.02, down: 1 }), hits('0597', 0.12, { gain: 0.3, lp: 1600 })] },
+  burnt: { loud: 0.16, parts: [cuts('0004', [[0.28, 1.5], [24.33, 25.6]], { down: 0.6 }), cuts('0145', [[1.6, 3], [2.2, 3.6]], { hp: 900, gain: 1.4, down: 0.9 })] },
+  fire_lit: { loud: 0.22, parts: [cuts('0004', [[0.28, 1.6], [24.33, 25.7]], { down: 0.5 }), cuts('0987', [[0.1, 2.6], [30, 32.5]], { rate: 0.8, at: 0.5, gain: 2.2, up: 0.4, down: 1.2 }), hits('0572', 0.6, { rate: 0.45, at: 0.45, gain: 0.5, up: 0.1, down: 0.4 })] },
+  fire_out: { loud: 0.2, parts: [cuts('0145', [[0.1, 2.4], [2.3, 4.6]], { up: 0.02, down: 1.8, rate: 0.85 }), whole(['1532', '1530'], { gain: 0.3 })] },
+  trophy: { loud: 0.28, parts: [times(hits('0374', 0.25, { lp: 1500, rate: 0.72 }), [[0], [0.42, 0.9, 1], [0.86, 1.1, 2]]), cuts('0135', [[0, 7], [3.98, 11]], { rate: 0.5, at: 0.86, gain: 0.5, lp: 900, down: 5 }), cuts('0554', [[1, 3], [6, 8]], { at: 1, gain: 0.7, rate: 0.7 })] },
+  tree_fall: { loud: 0.32, parts: [times(each(hits('1299', 0.4, { rate: 0.6 }), cuts('1300', [[0.15, 0.6]], { rate: 0.6 })), [[0], [0.35, 0.8, 1], [0.6, 1, 2]]), cuts('0539', [[0.45, 2.4], [13.38, 15.3], [16.1, 18]], { rate: 0.6, at: 0.2, gain: 0.3 }), cuts('0904', [[13.2, 15.4]], { at: 1, up: 0.5, gain: 0.5 }), cuts('1441', [[76.6, 79], [77.2, 79.6]], { at: 2.1, rate: 0.9, down: 1 })] },
+
+  door_open: { loud: 0.2, parts: [cuts('0191', [[1.22, 1.6], [2.33, 2.8], [6.87, 7.3]], { gain: 0.5 }), cuts('0539', [[0.45, 2.7], [10.68, 12.9], [13.38, 15.6]], { at: 0.35, down: 0.6, rate: [0.95, 1.1] })] },
+  door_shut: { loud: 0.22, parts: [cuts('0305', [[0.5, 1.5]], { rate: [0.85, 1.05], gain: 0.4 }), hits('0374', 0.3, { lp: 1600, rate: 0.7, at: 0.75 }), cuts('0191', [[1.22, 1.6], [2.33, 2.8], [6.87, 7.3]], { at: 1, gain: 0.5 })] },
+  bell: { loud: 0.16, parts: [cuts('0479', [[0, 3]], { rate: [0.98, 1.03], down: 1 })] },
+
+  ui_over: { loud: 0.12, parts: [each(hits('0554', 0.22, { rate: [1, 1.2] }), cuts('0302', [[0.02, 0.24], [0.3, 0.5]], { rate: 1.3 }))] },
+  ui_press: { loud: 0.2, parts: [each(hits('0374', 0.2, { rate: [0.9, 1.1] }), hits('0095', 0.2, { rate: [0.95, 1.15] }))] },
+  ui_paper: { loud: 0.13, parts: [each(whole('0164'), hits('0493', 0.4, { down: 0.12 }), cuts('0018', [[0.1, 0.4], [1.8, 2.2]], { gain: 0.6 }))] },
+  ui_chalk: { loud: 0.11, parts: [cuts('0671', [[1.16, 1.4], [4.15, 4.4], [5.72, 5.95], [9.03, 9.3]], { rate: [1.4, 1.7], hp: 900 })] },
+  refuse: { loud: 0.2, parts: [times(hits('0374', 0.2, { lp: 900, rate: 0.7 }), [[0], [0.15, 0.9, 1]])] },
+  day: { loud: 0.24, parts: [cuts('0561', [[1.72, 3], [3.23, 4.6]], { rate: 0.7, lp: 1200 }), whole(['1945', '1946'], { rate: 0.5, lp: 600, gain: 0.25, up: 0.4, down: 2.5 })] },
+};
