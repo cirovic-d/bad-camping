@@ -178,11 +178,13 @@ const ACTS = {
     if (what) pause(boss, 'rest', 1.8);
   },
   heave(sim, boss, def) {
-    if (boss.target) faceTarget(boss, boss.target.body.x, boss.target.body.z, 2);
-    if (boss.t > 0) return;
     const p = boss.target;
-    const spots = [p ? lead(p, 0.8, 0.4) : boss, { x: boss.x + dirX(boss.yaw + 0.5) * 6, z: boss.z + dirZ(boss.yaw + 0.5) * 6 }];
-    for (const s of spots) {
+    if (boss.t > boss.dur * def.vomit.lock) {
+      if (p) faceTarget(boss, p.body.x, p.body.z, 2);
+      boss.marks = null;
+    } else boss.marks ??= [p ? lead(p, boss.t, 0.4) : boss, { x: boss.x + dirX(boss.yaw + 0.5) * 6, z: boss.z + dirZ(boss.yaw + 0.5) * 6 }];
+    if (boss.t > 0) return;
+    for (const s of boss.marks) {
       const zone = { id: sim.newId(), x: s.x, z: s.z, r: def.vomit.r, t: def.vomit.time, dps: def.vomit.dps };
       boss.zones.push(zone);
       sim.event('zone', { id: zone.id, x: zone.x, z: zone.z, r: zone.r, t: zone.t });
@@ -197,7 +199,7 @@ const ACTS = {
 
 const rushCache = new Map();
 function RUSH(def) {
-  if (!rushCache.has(def)) rushCache.set(def, { charge: { speed: def.rush.speed, time: def.rush.time, damage: def.rush.damage, turn: 0.7 } });
+  if (!rushCache.has(def)) rushCache.set(def, { charge: { speed: def.rush.speed, time: def.rush.time, damage: def.rush.damage, turn: def.rush.turn } });
   return rushCache.get(def);
 }
 

@@ -26,12 +26,12 @@ export function open(boss, act, seconds) {
   setAct(boss, act, seconds * boss.opening);
 }
 
-// One target for every two campers, so that nobody can count on being overlooked.
+// Most of a group gets something thrown at them, so nobody can count on being overlooked.
 export function pickTargets(sim, boss) {
   const first = boss.target;
   if (!first) return [];
   const others = sim.rng.shuffle(fighters(sim).filter((p) => p !== first && distTo(boss, p) < 40));
-  return [first, ...others.slice(0, Math.ceil(boss.crowd / 2) - 1)];
+  return [first, ...others.slice(0, Math.floor(boss.crowd / 2))];
 }
 
 // A warning before an attack. Its length depends on the difficulty.
@@ -183,7 +183,8 @@ export function arcHit(sim, boss, r, damage, { knock = 7, limp = 0, half = 1.15 
 
 const yawDiff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
-// Things the creature throws. Clients fly them by the same arithmetic.
+// Things the creature throws. Clients fly them by the same arithmetic. Shots that share a
+// `volley` set hurt each camper only once.
 export function shoot(sim, boss, shot) {
   const s = { id: sim.newId(), life: 5, g: 9, r: 0.6, knock: 5, ...shot };
   boss.shots.push(s);
@@ -208,7 +209,8 @@ export function stepShots(sim, boss) {
     s.y += s.vy * DT;
     s.z += s.vz * DT;
     s.life -= DT;
-    const p = fighters(sim).find((o) => Math.hypot(o.body.x - s.x, o.body.z - s.z) < s.r + 0.3 && s.y > o.body.y - s.r && s.y < o.body.y + 1.8 + s.r);
+    const p = fighters(sim).find((o) => Math.hypot(o.body.x - s.x, o.body.z - s.z) < s.r + 0.3 && s.y > o.body.y - s.r && s.y < o.body.y + 1.8 + s.r && !s.volley?.has(o));
+    s.volley?.add(p);
     if (p) hurtPlayer(sim, p, s.damage * hurtFactor(sim), { by: boss.type, x: s.x - s.vx, z: s.z - s.vz, knock: s.knock, lift: 2, limp: s.limp ?? 0 });
     if (!p && s.y > sim.world.height(s.x, s.z) && s.life > 0) continue;
     boss.shots.splice(i, 1);

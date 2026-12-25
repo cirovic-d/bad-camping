@@ -13,7 +13,8 @@ import { isFood, isMeat } from './body.mjs';
 // third of a second late and sends four shots out of ten past the target. It does not know an
 // attack before it has met it once, decides where to run only a few times a second and does
 // not shoot while sprinting. Average people are not all alike: `care` from 0 to 1 says how
-// often it overlooks a warning later on, and how well it judges distances and moments.
+// often it overlooks a warning or a chance later on, and how well it judges distances and
+// moments.
 
 const RANGE = { rabbit: 11, frog: 9, deer: 13, bear: 11, owl: 9, rade: 11 };
 const HURRY = 0.27; // fastest a hand clicks, in seconds
@@ -23,11 +24,12 @@ export class Fighter {
     this.me = body;
     this.miss = miss;
     this.sloppy = 1 - care;
-    this.overlook = 0.5 * this.sloppy ** 1.5;
+    this.overlook = 0.75 * this.sloppy ** 1.5;
     this.planEvery = Math.round(5 + 6 * this.sloppy); // ticks
     this.film = [];
     this.seenActs = 0;
     this.met = new Set();
+    this.asleep = false; // did not notice that the weak spot is open
     this.blind = false;
     this.judge = 1;
     this.plan = null;
@@ -49,6 +51,7 @@ export class Fighter {
       this.seenActs = seen.acts;
       this.blind = !this.met.has(seen.act) || this.me.rng.chance(this.overlook);
       this.met.add(seen.act);
+      this.asleep = this.me.rng.chance(0.55 * this.sloppy);
       this.jumpAt = 0.33 + this.me.rng.range(-1, 1) * (0.06 + 0.18 * this.sloppy);
       this.judge = 1 + this.me.rng.range(-0.4, 0.12) * this.sloppy;
     }
@@ -132,7 +135,10 @@ export class Fighter {
       if (speed && !me.nav.clear(x, z, x + ux * 1.6, z + uz * 1.6)) continue;
       let score = rng.range(0, 0.8);
       let danger = 0;
-      for (const t of threats) if (t.hits(where)) danger += t.damage * (t.low ? 0.5 : 1);
+      for (const t of threats) {
+        const near = t.hits(where) ? 1 : t.hits(where, 0.5) ? 0.35 : 0;
+        danger += near * t.damage * (t.low ? 0.5 : 1);
+      }
       score -= danger;
       if (last) score += (ux * last.x + uz * last.z) * 4;
       const at = where(0.7);
@@ -144,6 +150,8 @@ export class Fighter {
       score += across * this.side * 0.4;
       if (seen.weak) score += 3 * ((at.x - seen.x) * dirX(seen.yaw) + (at.z - seen.z) * dirZ(seen.yaw)) / (d || 1);
       if (me.sim.world.waterDepth(at.x, at.z) > 0.9) score -= 6;
+      // Nobody likes to be driven into a corner.
+      score += Math.min(0, me.nav.room(x + ux * 4, z + uz * 4) - 0.75) * 12;
       if (speed > 4) score -= danger ? 0 : 1.2;
       if (!best || score > best.score) best = { score, dir: speed ? { x: ux, z: uz } : null, sprint: speed > 4, danger };
     }
@@ -187,7 +195,7 @@ export class Fighter {
 
   target(seen) {
     const def = BOSSES[seen.type];
-    const part = seen.weak ? 'weak' : 'body';
+    const part = seen.weak && !this.asleep ? 'weak' : 'body';
     const [up, forward, side, r] = def.spheres.find((s) => s[4] === part);
     const fx = dirX(seen.yaw);
     const fz = dirZ(seen.yaw);
@@ -218,7 +226,7 @@ export class Fighter {
     if (seen.hidden || seen.act === 'eyes' || (seen.act === 'dive' && !this.blind) || !this.clear) return this.reloadIfQuiet();
     if (this.wantsKnife(seen)) return this.stabIt(seen, at);
     if (this.plan?.sprint) return;
-    if (!seen.weak && this.saving()) return this.reloadIfQuiet();
+    if ((!seen.weak || this.asleep) && this.saving()) return this.reloadIfQuiet();
     const slot = this.gunSlot(seen);
     if (slot < 0 || !me.hand(slot)) return;
     const stack = p.slots[slot];

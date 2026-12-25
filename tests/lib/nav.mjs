@@ -46,6 +46,24 @@ export class Nav {
     this.seen = new Uint32Array(SIDE * SIDE);
     this.shut = new Uint32Array(SIDE * SIDE);
     this.round = 0;
+    this.space = new Float32Array(SIDE * SIDE).fill(-1);
+  }
+
+  // How much of the ground within six metres can be walked on, 0 to 1. Low in corners.
+  room(x, z) {
+    const ci = Math.floor((x + EDGE) / CELL);
+    const cj = Math.floor((z + EDGE) / CELL);
+    if (ci < 0 || cj < 0 || ci >= SIDE || cj >= SIDE) return 0;
+    const c = cj * SIDE + ci;
+    if (this.space[c] >= 0) return this.space[c];
+    let free = 0;
+    for (let j = cj - 3; j <= cj + 3; j++) {
+      for (let i = ci - 3; i <= ci + 3; i++) {
+        if (i >= 0 && j >= 0 && i < SIDE && j < SIDE && this.stateOf(j * SIDE + i) === 1) free++;
+      }
+    }
+    this.space[c] = free / 49;
+    return this.space[c];
   }
 
   // Can a person stand here?

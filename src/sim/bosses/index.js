@@ -1,5 +1,5 @@
 import { DT } from '../../config.js';
-import { BOSSES, WEAK_FACTOR, HIDE, TEMPO, OPENING } from '../../data/bosses.js';
+import { BOSSES, WEAK_FACTOR, HIDE, TEMPO } from '../../data/bosses.js';
 import { DIFFICULTY, PLAYER_SCALE } from '../../data/difficulty.js';
 import { yawTo } from '../math.js';
 import { onlinePlayers, isUp } from '../players.js';
@@ -30,7 +30,7 @@ export function startBoss(sim, type, spot) {
   const boss = {
     id: sim.newId(), type, x: spot.x, y: sim.world.height(spot.x, spot.z), z: spot.z, vx: 0, vz: 0, yaw: sim.rng.range(-3, 3),
     hp, maxHp: hp, radius: def.radius, phase: 1, act: 'intro', t: INTRO, dur: INTRO, acts: 0, weak: false, hidden: false, stance: 1,
-    target: null, home: { x: spot.x, z: spot.z }, alone: 0, shots: [], zones: [], minions: [], plan: 0, clock: 0, crew: new Map(), keepsDark: false, tempo: TEMPO[players], opening: OPENING[players], crowd: players, exit: spot.exit ?? null,
+    target: null, home: { x: spot.x, z: spot.z }, alone: 0, shots: [], zones: [], minions: [], plan: 0, clock: 0, crew: new Map(), keepsDark: false, tempo: TEMPO[players - 1], opening: def.openings[players - 1], crowd: players, exit: spot.exit ?? null,
   };
   sim.boss = boss;
   sim.touch('boss');

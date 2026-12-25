@@ -35,7 +35,7 @@ export function equip(p, kit) {
   for (let i = 0; i < (kit.toys ?? 0) && free() >= 0; i++) p.slots[free()] = makeStack('bucket');
 }
 
-// care: how attentive the first camper is, 0 to 1. The others are spread evenly around that.
+// care: how attentive the group is on the whole, 0 to 1. Friends are alike, but not the same.
 export function duel({ type, players = 1, difficulty = 'normal', seed = 1, kit = KIT[type], care = 0.6, log = null, watch = null, limit = 900 }) {
   const sim = new Sim({ seed: seed * 31 + players, difficulty, empty: true });
   const camp = [];
@@ -43,7 +43,7 @@ export function duel({ type, players = 1, difficulty = 'normal', seed = 1, kit =
   const where = type === 'rade' ? { ...hutToWorld(sim, -1.6, 9.5) } : sim.world.baitSpot(SPOTS[type][seed % 3]);
   sim.minutes = type === 'rade' ? 1440 + 1260 : 1440 + HOURS[HOUR[type]] + 10;
   for (const id of ['bear']) if (type === 'rade' || (type === 'owl' && seed % 2)) sim.trophies[id] = true;
-  const team = camp.map((b, i) => new Fighter(b, { care: (care + i / players) % 1 }));
+  const team = camp.map((b, i) => new Fighter(b, { care: Math.min(1, Math.max(0, care + (players > 1 ? i / (players - 1) - 0.5 : 0) * 0.5)) }));
   team.forEach((f) => (f.crew = team));
   for (const b of camp) {
     const at = standNear(b, where, 13);

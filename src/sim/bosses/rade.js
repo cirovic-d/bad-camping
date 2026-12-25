@@ -99,14 +99,17 @@ function throwJunk(sim, boss, shot) {
   shoot(sim, boss, { k: sim.rng.pick(pool), r: 0.4, ...shot });
 }
 
-// Three things in a row, each thrown a little further ahead than the last.
-function throwArmful(sim, boss, p, def) {
-  for (let i = 0; i < def.junk.shots; i++) {
-    const from = { x: boss.x + dirX(boss.yaw), y: boss.y + 2.4, z: boss.z + dirZ(boss.yaw) };
-    const to = lead(p, 0.7, i * 0.45);
-    const v = aimShot(from, to.x + sim.rng.range(-0.8, 0.8), sim.world.height(to.x, to.z) + 1, to.z + sim.rng.range(-0.8, 0.8), def.junk.speed, 9);
-    throwJunk(sim, boss, { ...from, ...v, damage: def.junk.damage, knock: 6 });
-  }
+// Three things in a row, each a little further ahead of somebody who runs. He picks the spots
+// while his arm is still going back, so turning off then is the answer.
+function markArmful(boss, p, def) {
+  const flight = boss.t + distTo(boss, p) / def.junk.speed;
+  return Array.from({ length: def.junk.shots }, (_, i) => lead(p, flight, i / (def.junk.shots - 1)));
+}
+
+function throwAt(sim, boss, mark, def, volley) {
+  const from = { x: boss.x + dirX(boss.yaw), y: boss.y + 2.4, z: boss.z + dirZ(boss.yaw) };
+  const v = aimShot(from, mark.x, sim.world.height(mark.x, mark.z) + 1, mark.z, def.junk.speed, 9);
+  throwJunk(sim, boss, { ...from, ...v, damage: def.junk.damage, knock: 6, volley });
 }
 
 const OWN = {
@@ -119,10 +122,13 @@ const OWN = {
     if (boss.t <= 0) boss.decide(sim, boss, def);
   },
   rummage(sim, boss, def) {
-    const p = boss.target;
-    if (p) faceTarget(boss, p.body.x, p.body.z, 4);
+    if (boss.t > boss.dur * def.junk.lock) {
+      if (boss.target) faceTarget(boss, boss.target.body.x, boss.target.body.z, 4);
+      boss.marks = null;
+    } else boss.marks ??= pickTargets(sim, boss).flatMap((p) => markArmful(boss, p, def));
     if (boss.t > 0) return;
-    for (const target of pickTargets(sim, boss)) throwArmful(sim, boss, target, def);
+    const volley = new Set();
+    for (const mark of boss.marks ?? []) throwAt(sim, boss, mark, def, volley);
     pause(boss, 'stroll', 1.2);
   },
   // All of it, all at once, in every direction.
