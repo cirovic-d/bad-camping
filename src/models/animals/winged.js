@@ -114,7 +114,7 @@ export const bat = {
     m.color('#c78f86', 0.05).blob([0, 0.038, 0.102], [0.012, 0.01, 0.008], { detail: 0 });
     for (const s of [1, -1]) {
       // It flies by ear because its eyes only look at each other.
-      m.eye([0.017 * s, 0.056, 0.096], 0.0125, [0.2 * s, 0.1, 1], { look: [-0.95 * s, 0], size: 0.45 });
+      m.bone(b.head).eye([0.017 * s, 0.056, 0.096], 0.0125, [0.2 * s, 0.1, 1], { look: [-0.95 * s, 0], size: 0.45 });
       m.color(fur, 0.07).shell([[[0.008 * s, 0.07, 0.075], [0.04 * s, 0.066, 0.07], [0.024 * s, 0.068, 0.058]], [[0.04 * s, 0.132, 0.068], [0.044 * s, 0.13, 0.068], [0.042 * s, 0.13, 0.064]]]);
       m.color('tooth', 0.02).stick([[0.007 * s, 0.031, 0.102], [0.007 * s, 0.017, 0.104]], 0.003, 0.0008, { sides: 3 });
       const inner = b[s > 0 ? 'wingL' : 'wingR'];

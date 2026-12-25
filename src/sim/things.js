@@ -36,7 +36,7 @@ export function spawnItem(sim, stack, x, y, z, motion) {
 }
 
 export function spawnCarcass(sim, animal) {
-  const thing = Object.assign(baseThing(sim, animal.x, animal.y + 0.2, animal.z), {
+  const thing = Object.assign(baseThing(sim, animal.x, animal.y + Math.max(0.12, ANIMALS[animal.type].body[0] * animal.size), animal.z), {
     kind: 'carcass', animal: animal.type, size: animal.size, look: animal.look, born: sim.minutes, age: 0,
   });
   const h = (animal.yaw + Math.PI) / 2;
