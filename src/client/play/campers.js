@@ -53,18 +53,13 @@ export class Campers {
     const yaw = own && standing ? game.controls.yaw : p.yaw;
     Object.assign(pose, last);
     Object.assign(pose, {
-      x: s.x, y: s.y, z: s.z, yaw, pitch: own ? game.controls.pitch : p.pitch, visible: this.visible(p, last), limp: last.limp ? s.limp : null, asleep: last.state === 'bed' || !last.online,
+      x: s.x, y: s.y, z: s.z, yaw, pitch: own ? game.controls.pitch : p.pitch, visible: last.state !== 'inside', limp: last.limp ? s.limp : null, asleep: last.state === 'bed' || !last.online,
       speed: s.speed, forward: s.forward, carry: last.carry > 0, eating: last.progress > 0 && last.held?.endsWith('_meat'), scared: this.fear(last), loud: this.loudness(dt, s, p, own),
     });
     if (own && body) Object.assign(pose, { crouch: body.crouch, ground: body.ground, swim: body.swimming, aim: game.wantsAim });
     if (last.state === 'bed') this.layDown(pose, p);
     game.crowd.update(dt, p.index, pose);
     this.remember(s, p, last, own);
-  }
-
-  // The own body lies where the host puts it as soon as it goes limp.
-  visible(p, last) {
-    return last.state !== 'inside' && !(p.index === this.game.index && this.game.film?.hidesMe);
   }
 
   measure(dt, s, from, yaw, body) {

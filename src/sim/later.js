@@ -2,7 +2,7 @@ import { tell } from './stories.js';
 import { spawnItem } from './things.js';
 import { treeLands } from './bosses/rotgut.js';
 import { takeOffGlove, reveal } from './finale.js';
-import { startEnding } from './endings.js';
+import { backToCamp, startEnding } from './endings.js';
 
 // Things that happen a moment after something else. Names instead of functions, so that a
 // game saved in between still knows what was about to happen.
@@ -13,6 +13,7 @@ const JOBS = {
   glove: (sim) => takeOffGlove(sim),
   reveal: (sim) => reveal(sim),
   ending: (sim, d) => startEnding(sim, d.which),
+  backToCamp: (sim) => backToCamp(sim),
 };
 
 export function runLater(sim) {

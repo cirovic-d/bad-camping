@@ -18,7 +18,7 @@ const STATE = {
     pages: Object.keys(sim.pages.found),
     legends: Object.keys(sim.legendDone),
   }),
-  trophies: (sim) => ({ hung: sim.trophies, n: countTrophies(sim), endings: sim.endings }),
+  trophies: (sim) => ({ hung: sim.trophies, n: countTrophies(sim), endings: sim.endings, film: sim.ending && { which: sim.ending, stats: sim.report() } }),
   // How far each bait has come, from 0 to 1, with its place. The client turns this into silence.
   hush: (sim) => Object.entries(sim.baitCount).filter(([, n]) => n > 0).map(([id, n]) => ({ spot: sim.riddles[id].spot, v: n / sim.riddles[id].count })),
   trees: (sim) => [...sim.felled],

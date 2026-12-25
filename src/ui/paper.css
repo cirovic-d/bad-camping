@@ -719,11 +719,41 @@
   inset: 0;
 }
 
+.bars > * {
+  position: absolute;
+}
+
 .line-of-film {
   left: 0;
   right: 0;
-  bottom: 13vh;
+  bottom: 12.5vh;
   text-align: center;
   font-size: 1.6em;
   transition: opacity 0.8s;
+}
+
+.film-key {
+  right: 1.6em;
+  bottom: 1.4vh;
+  line-height: 6vh;
+  font-size: 1.05em;
+  z-index: 1;
+}
+
+.tally {
+  display: flex;
+  justify-content: center;
+  gap: 0.7em;
+}
+
+.tally span {
+  flex: 1;
+  text-align: right;
+}
+
+.tally b {
+  flex: 1;
+  text-align: left;
+  font-weight: normal;
+  color: #ffd9a0;
 }

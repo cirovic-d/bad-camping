@@ -327,6 +327,8 @@ const STATE = {
   trophies(g, t, old) {
     g.land.scenery.showRoad(t.n);
     if (!old) g.camp.showTrophies(t.hung);
+    if (t.film && !g.film) g.startFilm(t.film);
+    else if (!t.film && g.film) g.endFilm();
   },
   grill: (g, grill) => g.camp.setGrill(grill),
   trees(g, ids) {

@@ -47,6 +47,7 @@ export function finaleWon(sim, boss) {
   sim.final.won = true;
   sim.final.gone = true;
   sim.golden = true;
+  sim.touch('rules');
   sim.touch('vendor');
   say(sim, 'final.die');
   sim.event('radeGone', { x: boss.x, y: boss.y, z: boss.z });

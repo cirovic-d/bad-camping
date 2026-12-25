@@ -158,6 +158,4 @@ export const FOE_EVENTS = {
     g.sound.play('vanish', { at: at(d) });
     g.talk.away = false;
   },
-  ending: (g, d) => g.finish(d.which, d.stats),
-  endingOver: (g) => g.carryOn(),
 };

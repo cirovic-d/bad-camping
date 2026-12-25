@@ -25,6 +25,11 @@ export class Talk {
     this.nextLine();
   }
 
+  hush() {
+    this.lines = [];
+    this.nextLine();
+  }
+
   nextLine() {
     this.line = this.lines.shift() ?? null;
     if (!this.line) {

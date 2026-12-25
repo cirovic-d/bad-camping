@@ -25,6 +25,7 @@ import { stepSleep } from './sleep.js';
 import { newDay, scatterJunk, rollWeather, stepWeather, stepWipe } from './morning.js';
 import { newPages, stepLegends } from './legends.js';
 import { newFinal } from './finale.js';
+import { endIfWatched } from './endings.js';
 import { runCommand } from './actions.js';
 import { runLater } from './later.js';
 
@@ -147,6 +148,7 @@ export class Sim {
     p.lantern = false;
     this.touch('players');
     this.event('leftGame', { p: p.index, name: p.name });
+    endIfWatched(this);
   }
 
   raiseTent(i) {

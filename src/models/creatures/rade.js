@@ -1,3 +1,4 @@
+import { lerp } from '../../sim/math.js';
 import { shade } from '../palette.js';
 import { clumsyHand } from '../camper/body.js';
 
@@ -11,6 +12,23 @@ export const TENDRIL = 6; // joints
 const TIP = 0.58; // metres per joint
 
 const joint = (i) => [0.5 + i * TIP, 0.98, 0.1];
+
+// Only the glove, lying flat with its fingers toward +z, as if somebody had just left it.
+export function glove(m) {
+  const red = shade(GLOVE, 1.12);
+  m.color(red, 0.05).loft([
+    { p: [0, 0.03, -0.14], r: [0.085, 0.034] }, { p: [0, 0.036, -0.03], r: [0.105, 0.036] }, { p: [0, 0.034, 0.07], r: [0.112, 0.032] }, { p: [0, 0.03, 0.12], r: [0.1, 0.024] },
+  ], { sides: 9, rough: 0.05, ref: [0, 1, 0] });
+  const fingers = [[-0.082, 0.2, -0.03], [-0.029, 0.27, -0.012], [0.026, 0.285, 0.016], [0.08, 0.235, 0.05]];
+  for (const [x, z, lean] of fingers) {
+    m.loft([{ p: [x, 0.03, 0.09], r: [0.03, 0.025] }, { p: [x + lean * 0.4, 0.04, lerp(0.09, z, 0.45)], r: [0.028, 0.023] }, { p: [x + lean, 0.022, z], r: [0.024, 0.016] }], { sides: 6, rough: 0.08, ref: [0, 1, 0] });
+  }
+  m.loft([{ p: [0.075, 0.034, -0.07], r: [0.035, 0.028] }, { p: [0.15, 0.036, -0.01], r: [0.031, 0.025] }, { p: [0.185, 0.02, 0.07], r: [0.024, 0.016] }], { sides: 6, rough: 0.08, ref: [0, 1, 0] });
+  m.color(shade(GLOVE, 0.72), 0.05).loft([{ p: [0, 0.034, -0.12], r: [0.095, 0.04] }, { p: [0, 0.05, -0.24], r: [0.128, 0.052] }], { sides: 10, rough: 0.05, ref: [0, 1, 0] });
+  m.color('ink', 0.02).loft([{ p: [0, 0.052, -0.236], r: [0.104, 0.036] }, { p: [0, 0.053, -0.243], r: [0.104, 0.036] }], { sides: 10, rough: 0.05, ref: [0, 1, 0] });
+  m.color('cream', 0.04);
+  for (const x of [-0.05, 0, 0.05]) m.stick([[x, 0.074, -0.02], [x * 1.1, 0.07, 0.06]], 0.006, 0.004, { sides: 4 });
+}
 
 export const rade = {
   seed: 67,

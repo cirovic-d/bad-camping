@@ -85,6 +85,8 @@ const EFFECTS = {
   tree_fall: [3, 9, 150, { echo: 0.35 }],
   door_open: [3, 4, 60],
   door_shut: [3, 4, 60],
+  van_start: [1, 6, 90, { vary: 0 }],
+  van_leaves: [1, 6, 120, { vary: 0 }],
   bell: [2, 3, 40],
   mumble: [18, 2.6, 26, { vary: 0.04 }],
   rade_mumble: [18, 5, 80, { vary: 0.05, echo: 0.2 }],

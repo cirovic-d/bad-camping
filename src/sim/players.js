@@ -90,6 +90,7 @@ function takeInput(sim, p) {
   if (p.mods.mode === 'none') return;
   const wasAir = !p.body.ground;
   stepBody(p.body, p.input, p.mods, sim.world);
+  if (!wasAir && !p.body.ground && p.body.vy > 2) sim.stat(p, 'jumps', 1);
   if (p.body.landed) onLanded(sim, p, p.body.landed);
   if (wasAir || p.body.ground) stepNoise(sim, p);
 }
@@ -143,6 +144,7 @@ function onLanded(sim, p, speed) {
 // Voice arrives as a loudness number from each client. Only loud voices carry.
 export function setLoudness(sim, p, level) {
   p.loud = clamp(level, 0, 1);
+  if (p.loud > 0.1) sim.stat(p, 'loud', p.loud);
   if (p.loud > 0.25 && isAlive(p) && sim.tick % 8 === 0) {
     makeNoise(sim, p.body.x, p.body.z, NOISE.voice * p.loud, 'voice', p);
   }
@@ -185,6 +187,7 @@ export function tumble(sim, p, seconds, x = null, z = null, power = 0) {
   if (p.state !== 'up') return;
   sim.dropCarried(p);
   p.state = 'tumble';
+  sim.stat(p, 'falls', 1);
   p.timer = seconds;
   p.eat = 0;
   makeLimp(sim, p, x, z, power);

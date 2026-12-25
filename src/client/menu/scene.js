@@ -15,7 +15,7 @@ export const VIEWS = {
   lobby: { minutes: 1194, weather: 'clear', eye: [0.7, 1.95, 5.5], look: [0.35, 1.0, -2.4], fov: 52, sway: 0.45, fire: 1, tents: 1 },
 };
 // Where the party sits: round the fire, all faces toward whoever looks on.
-const SEATS = [[-0.62, -2.62], [0.92, -2.58], [-2.62, 0.05], [2.58, -0.32]];
+export const SEATS = [[-0.62, -2.62], [0.92, -2.58], [-2.62, 0.05], [2.58, -0.32]];
 // Animals cross behind the tents or right through the camp: [from, to]
 const WALKS = [
   { type: 'deer', from: [24, -13], to: [-20, -15], speed: 1.5 },

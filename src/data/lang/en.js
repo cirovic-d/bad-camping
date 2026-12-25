@@ -107,7 +107,7 @@ export default {
   ending: {
     first: ['The road let them go.', 'Nobody talked until the petrol station.', 'Somebody had left a lamp on.'],
     secret: ['In the morning the hut was just a hut.', 'The glove was empty.', 'It was, all things considered, bad camping.'],
-    carryOn: 'Go back in', stats: 'What you did instead of relaxing', unlocked: 'New house rules, and a golden bayonet', by: 'A game about friends, made with real recordings and no patience for tents.',
+    skip: 'Skip', carryOn: 'Go back in', waiting: 'The others are still watching.', stats: 'What you did instead of relaxing', unlocked: 'New house rules, and a golden bayonet', by: 'A game about friends, made with real recordings and no patience for tents.',
     thanks: 'The people whose recordings you heard are in the Credits.',
   },
   stats: {

@@ -93,7 +93,7 @@ const COMMANDS = {
     sim.touch('rules');
     return true;
   },
-  endingOver: (sim) => leaveEnding(sim),
+  endingOver: (sim, p) => leaveEnding(sim, p),
 };
 
 function moveItem(sim, p, c) {

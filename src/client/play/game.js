@@ -27,6 +27,7 @@ import { Talk } from './talk.js';
 import { Voices } from './voices.js';
 import { Ambience } from './ambience.js';
 import { EVENTS, onState } from './events.js';
+import { Film } from './film.js';
 
 // The trip as one player sees it. Takes what the client knows and turns it into pictures,
 // sounds and words, once per drawn frame.
@@ -79,7 +80,7 @@ export class Game {
     this.t = 0;
     this.sudden = true;
     this.peek = null; // { from, to, fov }: the head leans over something
-    this.film = null; // takes the camera away: (dt, eye) => void
+    this.film = null; // an ending that is being shown
     session.gather = (out) => controls.gather(out);
     session.afterTick = (input) => this.tick(input);
     this.listen();
@@ -156,6 +157,7 @@ export class Game {
     if (!this.begun || !this.me) return;
     this.t += dt;
     this.alpha = alpha;
+    if (this.film) return this.film.frame(dt);
     const { client, stage } = this;
     client.predictor.view(alpha, this.feet);
     this.minutes = client.minutesAt(alpha);
@@ -185,12 +187,13 @@ export class Game {
     this.land.render(dt, this.overlay);
     this.controls.turned.x = this.controls.turned.y = 0;
     this.sudden = false;
+    return undefined;
   }
 
   // What is drawn on top of the world: the signpost, the own hands, or nothing.
   get overlay() {
     if (this.ui.planksUp) return this.ui.planks;
-    return this.how === 'up' && !this.watchingFriend && !this.film && this.eye.leaning < 0.35 ? this.hands : null;
+    return this.how === 'up' && !this.watchingFriend && this.eye.leaning < 0.35 ? this.hands : null;
   }
 
   // Where the camera is depends on what became of the player.
@@ -198,17 +201,14 @@ export class Game {
     const { controls, eye, how, client } = this;
     const { body } = client.predictor;
     this.watchingFriend = false;
-    if (this.film) return this.film(dt, eye);
     if (how === 'up' || how === 'down') {
       this.seeStanding(dt, body);
       eye.lean(dt, this.peek);
-    }
-    else if (how === 'tumble' || (how === 'dead' && this.deadFor < 3.2)) eye.tumble(dt, this.me, this.campers.turnOf(this.index));
+    } else if (how === 'tumble' || (how === 'dead' && this.deadFor < 3.2)) eye.tumble(dt, this.me, this.campers.turnOf(this.index));
     else if (how === 'dead') this.seeFriend(dt);
     else if (how === 'bed') eye.bed(dt, this.world.tents[this.bedIn ?? this.index]);
     else if (how === 'inside') this.seeBelly(dt, controls);
     this.deadFor = how === 'dead' ? (this.deadFor ?? 0) + dt : 0;
-    return undefined;
   }
 
   seeStanding(dt, body) {
@@ -266,8 +266,40 @@ export class Game {
     this.peek = { from: at(2.15, 0.1, 1.45), to: at(0, 0.55, 1.15), fov: 50 };
   }
 
+  // ---- the two endings
+
+  startFilm({ which, stats }) {
+    const { ui, controls, settings, talk } = this;
+    while (ui.screen) ui.close();
+    ui.hud.show(false);
+    controls.active = false;
+    controls.letGo();
+    talk.hush();
+    this.found = null;
+    this.film = new Film(this, which, stats);
+    if (which !== 'secret' || settings.unlocked) return;
+    settings.unlocked = true;
+    ui.onSetting?.('unlocked');
+  }
+
+  // Everybody has seen it. The trip goes on where people wake up.
+  endFilm() {
+    this.film.end();
+    this.film = null;
+    this.curtain = 0;
+    this.mood.black = 1;
+    this.sudden = true;
+    this.hut.gloveOn();
+    this.ui.hud.show(true);
+    this.eye.jump();
+    this.controls.active = true;
+    this.controls.lock();
+  }
+
   // Takes everything this trip brought out of the world again.
   end() {
+    this.film?.end();
+    this.film = null;
     this.ambience.end();
     this.controls.handlers.clear();
     this.controls.active = false;
@@ -284,7 +316,7 @@ export class Game {
   lookAround() {
     const { camera } = this.stage;
     camera.getWorldDirection(dir);
-    this.found = this.controls.active && this.how === 'up' && !this.film ? this.reach.look(camera.position, dir, this.feet, this.controls.sel) : null;
+    this.found = this.controls.active && this.how === 'up' ? this.reach.look(camera.position, dir, this.feet, this.controls.sel) : null;
   }
 
   updateHands(dt) {
