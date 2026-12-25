@@ -1,0 +1,24 @@
+{
+  "name": "bad-camping",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A first-person co-op hunting game for 1 to 4 friends that runs in the browser.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "verify": "node tests/verify.mjs",
+    "shots": "node tools/shots.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "peerjs": "^1.5.5",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "peer": "1.0",
+    "playwright-core": "1.66",
+    "vite": "^8.4.6"
+  }
+}

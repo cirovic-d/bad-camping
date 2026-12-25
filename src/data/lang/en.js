@@ -1,0 +1,121 @@
+// All English text except the vendor's chatter (en-vendor.js) and his stories (en-stories.js).
+// To add a language, copy the three files and register them in ../strings.js.
+export default {
+  menu: {
+    host: 'Host', join: 'Join', solo: 'Play alone', settings: 'Settings', credits: 'Credits', look: 'My camper',
+    back: 'Back', resume: 'Back to it', quit: 'Leave camp', easier: 'Make it easier', invite: 'Invite',
+  },
+  loading: {
+    title: 'Packing the van', world: 'Finding the forest', models: 'Folding tents', sounds: 'Waking the birds', ready: 'Click to step outside',
+  },
+  join: {
+    title: 'Got a code?', hint: 'Five letters, from your friend.', go: 'Knock', joining: 'Walking over...',
+  },
+  lobby: {
+    code: 'Party code', copyCode: 'Copy code', copyLink: 'Copy link', copied: 'Copied', start: 'Start the trip', carryOn: 'Carry on',
+    waiting: 'Waiting for the host to pack', slot: 'Trip', empty: 'new trip', day: 'day', trophies: 'trophies',
+    friendlyFire: 'Bullets hurt friends', ffOn: 'a little', ffOff: 'not at all', exportSave: 'Save to file', importSave: 'Load a file',
+    erase: 'Tear up', eraseSure: 'Really tear it up?', mods: 'House rules', seats: 'Room by the fire for',
+    offline: 'No signal out here. Friends cannot join, but you can still play alone.',
+  },
+  mods: { lowGravity: 'Light feet', bigHeads: 'Big heads', endlessNight: 'No sunrise' },
+  difficulty: {
+    relaxed: ['Relaxed', 'The forest goes easy on you, and money is never lost.'],
+    normal: ['Normal', 'Fair fights, with time to save a friend.'],
+    hard: ['Hard', 'Everything bites harder and nothing is forgiven.'],
+  },
+  look: {
+    title: 'Who are you today?', color: 'Skin', outfit: 'Clothes', hat: 'Hat', face: 'Face', name: 'Name on the tent', random: 'Surprise me',
+  },
+  hud: {
+    day: 'Day', downed: 'You are down. Shout.', downedSolo: 'Hold {key} to get up', rescue: 'Someone has to lift you before', dead: 'You are dead. Friends can carry you to the campfire.',
+    deadSolo: 'Morning will come.', spectating: 'Watching', wakeAt: 'You wake in the morning.', inBed: 'Lying down', waitBed: 'Waiting for the others to lie down',
+    ragdoll: 'Ouch', inside: 'It is dark, and it is moving. Use the knife.', muted: 'muted', talking: 'talking', breath: 'Hold {key} to steady', ammoOut: 'empty',
+    wiped: 'Everyone is gone.', wipedLoss: 'Somebody went through your pockets.', loading: 'Loading',
+  },
+  hints: {
+    move: '{fwd}{left}{back}{right} to walk', pick: '{key} pick up', throwIt: 'hold {key} to throw', harvest: 'hold {key} with the knife out',
+    eat: '{key} to eat', lantern: '{key} lantern', journal: '{key} journal', reload: '{key} reload', knife: '{key} knife', drop: '{key} drop, hold for all',
+    talkKey: 'hold {key} to talk', night: '{key} see in the dark', sprint: '{key} to run',
+  },
+  act: {
+    pick: 'pick up', carry: 'carry', harvest: 'cut', harvestNeedKnife: 'needs the knife', open: 'open', sleep: 'lie down', wake: 'get up', talk: 'talk',
+    buy: 'buy', sharpen: 'sharpen', upgrade: 'fit to', needGun: 'needs the gun in your hands', done: 'already done', help: 'help up', revive: 'bring back',
+    grill: 'put on the grill', grillTake: 'take off', light: 'light the fire', trophy: 'hang up', mirror: 'change clothes', radio: 'turn the dial',
+    van: 'drive home', vanBlocked: 'the road is blocked', door: 'locked', lift: 'lift', page: 'pick up', noMoney: 'not enough money', noRoom: 'no room', tent: 'tent',
+    swallowed: 'cut your way out', extinguished: 'dead ashes',
+  },
+  say: {
+    cantSleep: "You can't sleep. Something is out there.", notNight: 'It is not dark yet.', roadClear: 'The roots let go of the road.',
+    rootWithers: 'Far away, something large lets go.', welcomeBack: 'Your things are where you left them.', saved: 'Morning.',
+    refuse: 'He looks at it and says nothing at all.', fireOut: 'The fire goes out.', joined: '{name} puts up a tent.', left: '{name} fell asleep standing up.',
+    back: '{name} wakes up.', ending: 'Everybody in.', pagesTorn: 'a torn page', gotPage: 'Another page of his writing.',
+  },
+  weight: { light: 'light', handy: 'handy', heavy: 'heavy', huge: 'both hands' },
+  meatState: { raw: 'raw', cooked: 'cooked', burnt: 'burnt', spoiled: 'off' },
+  items: {
+    rabbit_foot: "Rabbit's foot", rabbit_pelt: 'Rabbit pelt', frog_eye: 'Frog eye', frog_legs: 'Frog legs', pheasant_feather: 'Pheasant feather',
+    fox_tail: 'Fox tail', fox_pelt: 'Fox pelt', antler: 'Antler', deer_hide: 'Deer hide', boar_tusk: 'Boar tusk', boar_hide: 'Boar hide',
+    wolf_fang: 'Wolf fang', wolf_pelt: 'Wolf pelt', owl_feather: 'Owl feather', owl_claw: 'Owl claw', bat_wing: 'Bat wing',
+    rabbit_meat: 'Rabbit', frog_meat: 'Frog', pheasant_meat: 'Pheasant', fox_meat: 'Fox', deer_meat: 'Venison', boar_meat: 'Boar',
+    wolf_meat: 'Wolf', owl_meat: 'Owl', bat_meat: 'Bat',
+    phone: 'Old phone', wallet: 'Wallet', shovel: 'Shovel', television: 'Television', gold_coin: 'Gold coin', ring: 'Ring', gnome: 'Garden gnome',
+    boot: 'Boot', toaster: 'Toaster', trumpet: 'Trumpet', cone: 'Road cone', bowling_ball: 'Bowling ball', alarm_clock: 'Alarm clock',
+    rubber_duck: 'Rubber duck', frying_pan: 'Frying pan', teapot: 'Teapot', guitar: 'Guitar', tire: 'Tyre', typewriter: 'Typewriter', camera: 'Camera',
+    bucket: 'Bucket', dentures: 'False teeth',
+    pistol: 'Pistol', shotgun: 'Double barrel', uzi: 'Uzi', rifle: 'Hunting rifle', sniper: 'Sniper rifle', bayonet: 'Bayonet',
+    trophy_rabbit: 'A very large ear', trophy_frog: 'A long tongue', trophy_deer: 'A crown', trophy_bear: 'A great paw', trophy_owl: 'A pair of eyes',
+    unicorn_horn: 'A horn', centaur_shoe: 'A horseshoe', cerberus_paw: 'A spare paw', page: 'Torn page',
+  },
+  carcass: 'Dead {name}',
+  animals: {
+    rabbit: 'rabbit', frog: 'frog', pheasant: 'pheasant', fox: 'fox', deer: 'deer', boar: 'boar', wolf: 'wolf', owl: 'owl', bat: 'bat',
+    unicorn: 'white horse', centaur: 'strange deer', cerberus: 'big dog',
+  },
+  ammo: { nine: '9 mm', shell: '12 gauge', fortyfive: '.45', threeoheight: '.308', fifty: '.50' },
+  upgrades: { pistol: 'long magazine', shotgun: 'tight choke', uzi: 'drum', rifle: 'bigger box', sniper: 'steady scope' },
+  offers: { sharpen: 'Whetstone', ammoBox: '{n} rounds' },
+  places: {
+    camp: 'Camp', vendor: "Uncle Rade's", stump: 'Big Stump', oak: 'Hanging Oak', swamp: 'Swamp', altar: 'Swamp', lake: 'Lake', jetty: 'Jetty', boat: 'Old Boat',
+    cave: 'Cave', ridge: 'Ridge', tower: 'Watchtower', circle: 'Stone Ring', oldcamp: 'Old Camp', giant: 'Fallen Giant', lightning: 'Split Tree',
+    ruin: 'Old House', wreck: 'Dead Van', crater: 'No entry', road: 'Road home',
+  },
+  journal: { title: 'Heard in the woods', empty: 'Nothing written yet. The man in the hut talks a lot.', pouch: 'Pouch', team: 'Us', page: 'Torn out of his book', hint: '{left} and {right} turn the page' },
+  settings: {
+    title: 'Settings', tabs: { play: 'Hands and eyes', sound: 'Ears', picture: 'Picture', keys: 'Keys', comfort: 'Comfort' },
+    sensitivity: 'Mouse speed', aimSensitivity: 'Mouse speed when aiming', scopeSensitivity: 'Mouse speed in the scope', invertY: 'Up is down', fov: 'Field of view',
+    master: 'Everything', effects: 'Effects', nature: 'Nature', music: 'Music', voices: 'Voices', mic: 'Microphone', micMode: 'Talking', openMic: 'always open', pushToTalk: 'hold a key',
+    micLevel: 'You sound like this', micOff: 'No microphone. The browser said no, or there is none.', micAsk: 'Try the microphone', micDefault: 'the usual one',
+    quality: 'Quality', low: 'low', medium: 'medium', high: 'high', renderScale: 'Sharpness', shadows: 'Shadows', viewDistance: 'How far you see', fpsLimit: 'Frame limit',
+    noLimit: 'none', showFps: 'Show frames per second', fullscreen: 'Whole screen', on: 'yes', off: 'no',
+    shake: 'Screen shake', bob: 'Head bob', subtitles: 'Subtitles', textSize: 'Text size', blood: 'Blood', bloodOn: 'red bits', bloodOff: 'leaves',
+    language: 'Language', english: 'English', press: 'press a key', reset: 'Put it back as it was', small: 'small', normal: 'normal', big: 'big',
+  },
+  keys: {
+    forward: 'Forward', back: 'Back', left: 'Left', right: 'Right', sprint: 'Run, hold breath', crouch: 'Crouch', jump: 'Jump', interact: 'Use, pick up', fire: 'Hit, shoot, eat',
+    alt: 'Aim, throw', drop: 'Drop', reload: 'Reload', slot1: 'Pocket 1', slot2: 'Pocket 2', slot3: 'Pocket 3', slot4: 'Pocket 4', slot5: 'Pocket 5', slot6: 'Pocket 6',
+    knife: 'Bayonet', lantern: 'Lantern', journal: 'Journal', talk: 'Talk', mute: 'Mute', nightEyes: 'See in the dark', pause: 'Pause',
+  },
+  errors: {
+    title: 'Hm.', wrongCode: 'No camp answers to that code. Check the letters with your friend.', full: 'That camp already has four people in it.',
+    failed: 'The connection did not hold. Try again, or ask your friend to host once more.', noServer: 'The party line is not answering. Check your internet and try again.',
+    hostLeft: 'The host packed up and left. Your things are safe in their save.', version: 'Your friend has a different version of the game. Reload the page, both of you.',
+    webgl: 'This browser cannot draw the forest. Try a newer Chrome, Edge or Firefox with hardware acceleration on.', badSave: 'That file is not a trip from this game.',
+    micDenied: 'The browser would not share your microphone. You can still hear everyone. Allow it next to the address bar, then try again in Settings.', ok: 'Right',
+  },
+  ending: {
+    first: ['The road let them go.', 'Nobody talked until the petrol station.', 'Somebody had left a lamp on.'],
+    secret: ['In the morning the hut was just a hut.', 'The glove was empty.', 'It was, all things considered, bad camping.'],
+    carryOn: 'Go back in', stats: 'What you did instead of relaxing', unlocked: 'New house rules, and a golden bayonet', by: 'A game about friends, made with real recordings and no patience for tents.',
+    thanks: 'The people whose recordings you heard are in the Credits.',
+  },
+  stats: {
+    days: 'Days in the forest', shots: 'Shots fired', missed: 'of them at nothing', killed: 'Animals that had other plans', thrown: 'Things thrown', friendsHit: 'of them at a friend',
+    downs: 'Times someone lay down unwillingly', revives: 'Friends dragged back', eaten: 'Things eaten', spoiled: 'Things that went off', sold: 'Sold to a stranger', earned: 'Earned',
+    steps: 'Kilometres walked', jumps: 'Jumps for no reason', tvs: 'Televisions thrown', slept: 'Nights slept through', loudest: 'Loudest camper', clumsiest: 'Clumsiest camper',
+  },
+  credits: {
+    title: 'Credits', body: ['Bad Camping', 'Models, map and lettering were made in code for this game.', 'Every sound is a real recording that its author gave away for free.', 'The full list is in CREDITS.md.'],
+    fonts: 'Lettering cut from', code: 'Built with three.js, Rapier, PeerJS and Vite.',
+  },
+};
