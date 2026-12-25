@@ -19,24 +19,24 @@ const HOURS = [
     top: '#3d5380', horizon: '#c08a86', grade: [1.05, 0.95, 1.02], cool: '#1d2444', warm: '#ffe3d2', night: 0.6,
   },
   {
-    at: 372, sun: ['#ffab73', 1.9], sky: ['#a7b3cf', 1.15], ground: ['#7d6558', 0.6], haze: ['#bfa9ab', '#ffd2a0', 0.006], mist: 0.034,
-    top: '#6f93c0', horizon: '#f6c49a', grade: [1.02, 1.06, 1.02], cool: '#2a2b4a', warm: '#ffe6c8', night: 0.12,
+    at: 372, sun: ['#ffab73', 2.2], sky: ['#a7b3cf', 1.2], ground: ['#7d6558', 0.6], haze: ['#bfa9ab', '#ffd2a0', 0.006], mist: 0.034,
+    top: '#6f93c0', horizon: '#f6c49a', grade: [1.08, 1.06, 1.02], cool: '#2a2b4a', warm: '#ffe6c8', night: 0.12,
   },
   {
-    at: 450, sun: ['#ffd9a3', 2.9], sky: ['#b4cbe0', 1.25], ground: ['#8b7a5c', 0.65], haze: ['#b4cdd8', '#ffe7bd', 0.0038], mist: 0.008,
-    top: '#6aa2cf', horizon: '#d8e2da', grade: [1.0, 1.08, 1.02], cool: '#22304a', warm: '#fff0d8', night: 0,
+    at: 450, sun: ['#ffdba8', 3.7], sky: ['#b9cfe4', 1.42], ground: ['#8b7a5c', 0.65], haze: ['#b4cdd8', '#ffe7bd', 0.0038], mist: 0.008,
+    top: '#6aa2cf', horizon: '#d8e2da', grade: [1.14, 1.1, 1.02], cool: '#22304a', warm: '#fff0d8', night: 0,
   },
   {
-    at: 720, sun: ['#fff0d2', 3.4], sky: ['#b9d5ea', 1.35], ground: ['#90835f', 0.7], haze: ['#aecbd8', '#e9eedd', 0.0029], mist: 0.002,
-    top: '#4f92cb', horizon: '#c9dfe4', grade: [0.98, 1.1, 1.0], cool: '#20344a', warm: '#fff6e4', night: 0,
+    at: 720, sun: ['#fff0d2', 4.0], sky: ['#bcd8ee', 1.5], ground: ['#90835f', 0.7], haze: ['#aecbd8', '#e9eedd', 0.0029], mist: 0.002,
+    top: '#4f92cb', horizon: '#c9dfe4', grade: [1.12, 1.12, 1.0], cool: '#20344a', warm: '#fff6e4', night: 0,
   },
   {
-    at: 990, sun: ['#ffe0a8', 3.2], sky: ['#b7cde0', 1.3], ground: ['#957f58', 0.7], haze: ['#b6c9d2', '#ffe4b0', 0.0031], mist: 0.003,
-    top: '#5a97c9', horizon: '#dfe0cf', grade: [1.0, 1.1, 1.02], cool: '#23304c', warm: '#fff0d2', night: 0,
+    at: 990, sun: ['#ffe2ac', 3.9], sky: ['#bad0e4', 1.44], ground: ['#957f58', 0.7], haze: ['#b6c9d2', '#ffe4b0', 0.0031], mist: 0.003,
+    top: '#5a97c9', horizon: '#dfe0cf', grade: [1.13, 1.12, 1.02], cool: '#23304c', warm: '#fff0d2', night: 0,
   },
   {
-    at: 1130, sun: ['#ffb364', 3.1], sky: ['#a9b6d8', 1.2], ground: ['#8f7062', 0.65], haze: ['#a9a6b8', '#ffc584', 0.0036], mist: 0.005,
-    top: '#5784bb', horizon: '#eac39a', grade: [1.0, 1.14, 1.04], cool: '#2a2850', warm: '#ffe4bd', night: 0.05,
+    at: 1130, sun: ['#ffb364', 3.5], sky: ['#acb9da', 1.28], ground: ['#8f7062', 0.65], haze: ['#a9a6b8', '#ffc584', 0.0036], mist: 0.005,
+    top: '#5784bb', horizon: '#eac39a', grade: [1.08, 1.14, 1.04], cool: '#2a2850', warm: '#ffe4bd', night: 0.05,
   },
   {
     at: 1178, sun: ['#ff8448', 2.2], sky: ['#9b95bd', 1.05], ground: ['#7e5a5a', 0.6], haze: ['#86738f', '#ff9a5e', 0.0044], mist: 0.009,
@@ -81,14 +81,15 @@ export function daylightAt(minutes, cover = 0, fog = 0) {
   return out;
 }
 
-// The sun climbs out of the east and never gets very high, so shadows stay long. The moon
-// follows the same road at night.
+// The sun climbs quickly out of the east, so that the camp is bright by breakfast, and takes
+// its time in the evening. The moon follows the same road at night.
 function aim(t) {
   out.moon = t < 345 || t > 1212;
   const k = out.moon ? (((t - 1200 + 1440) % 1440) / 600) : (t - 352) / (1206 - 352);
   const swing = clamp(k, 0.02, 0.98) * Math.PI;
-  const height = out.moon ? 0.85 : 0.98;
-  out.dir.set(Math.cos(swing) * 0.92, Math.max(0.07, Math.sin(swing) * height), 0.42 + Math.sin(swing) * 0.18).normalize();
+  const up = Math.sin(swing);
+  const height = out.moon ? up * 0.85 : (k < 0.5 ? up ** 0.55 : up) * 0.98;
+  out.dir.set(Math.cos(swing) * 0.92, Math.max(0.07, height), 0.42 + up * 0.18).normalize();
   const edge = out.moon ? smoothstep(1212, 1250, t < 400 ? 1440 : t) * smoothstep(345, 315, t > 1000 ? 0 : t) : 1;
   out.sunI *= edge;
 }

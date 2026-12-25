@@ -128,7 +128,9 @@ export function drawBayonet(m, golden = false, sharp = 0) {
   ]);
   m.color(golden ? '#f3dd90' : '#dfe3e2', 0.03).sheet([[0.0055, -0.004, -0.07], [0.0055, -0.019, -0.07], [0.0028, -0.022, -0.2], [0.0028, -0.008, -0.2]]);
   m.color('gunDark', 0.05).box([0, 0.004, -0.052], [0.02, 0.074, 0.014], { rough: 0.02 });
-  m.color('#6a4a32', 0.08).loft([{ p: [0, 0, -0.045], r: [0.014, 0.019] }, { p: [0, 0, 0.01], r: [0.016, 0.022] }, { p: [0, -0.002, 0.07], r: [0.015, 0.02] }], { sides: 6, rough: 0.03 });
+  // A grip wound with dark cord, so that it stands out from any hand.
+  const grip = Array.from({ length: 9 }, (_, i) => ({ p: [0, -0.002 * (i / 8), -0.045 + i * 0.0142], r: i % 2 ? [0.0172, 0.0232] : [0.0142, 0.0196], c: i % 2 ? '#3d4a40' : '#27302b' }));
+  m.color('#2f3a33', 0.05).loft(grip, { sides: 6, rough: 0.02 });
   m.color(golden ? 'gold' : 'metalDark', 0.04).loft([{ p: [0, -0.002, 0.068], r: [0.017, 0.023] }, { p: [0, -0.002, 0.086], r: [0.014, 0.019] }], { sides: 6 });
   m.color('brass', 0.02);
   for (const z of [-0.015, 0.035]) m.disc([0.0165, 0, z], 0.006, [1, 0, 0], 5).disc([-0.0165, 0, z], 0.006, [-1, 0, 0], 5);

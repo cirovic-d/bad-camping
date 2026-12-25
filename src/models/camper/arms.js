@@ -5,6 +5,9 @@ import { OUTFITS, SKINS, cleanLook } from './looks.js';
 // The hands a player sees of themselves. The wrist is at the origin, fingers point toward -z,
 // the palm of the right hand faces -x and the thumb is on top. The sleeve runs back along +z.
 
+// Points with a radius each, swollen at the joints and round at the end.
+const finger = (m, points) => m.loft(points.map(([x, y, z, r]) => ({ p: [x, y, z], r })), { sides: 8, rough: 0.025, ref: [0, 1, 0] });
+
 const spec = (s) => ({
   seed: 9,
   bones: {
@@ -22,12 +25,15 @@ const spec = (s) => ({
     for (let i = 0; i < 3; i++) {
       const y = 0.042 - i * 0.042;
       const long = [0.98, 1.06, 0.9][i];
-      m.bone(b.fingers).color(skin, 0.05).stick([[0, y, -0.104], [0, y * 1.03, -0.166 - (long - 1) * 0.05]], 0.0235, 0.0215, { sides: 7, rough: 0.05 });
-      m.bone(b.tips).stick([[0, y * 1.03, -0.166], [-0.001 * s, y * 1.03, -0.166 - 0.052 * long]], 0.0215, 0.017, { sides: 7, rough: 0.05 });
-      m.color(shade(skin, 1.16), 0.02).disc([0.0185 * s, y * 1.03, -0.2 - (long - 1) * 0.06], 0.0105, [s, 0, -0.35], 6);
+      const top = -0.166 - (long - 1) * 0.05;
+      finger(m.bone(b.fingers).color(skin, 0.03), [[0, y, -0.098, 0.0235], [0, y * 1.01, -0.12, 0.0222], [0, y * 1.02, -0.146, 0.0202], [0, y * 1.03, top + 0.004, 0.0216], [0, y * 1.03, top - 0.012, 0.012]]);
+      const end = -0.166 - 0.052 * long;
+      finger(m.bone(b.tips).color(shade(skin, 1.03), 0.03), [[0, y * 1.03, -0.156, 0.012], [0, y * 1.03, -0.168, 0.0212], [0, y * 1.03, -0.19, 0.0186], [-0.001 * s, y * 1.03, end, 0.0168], [-0.001 * s, y * 1.03, end - 0.009, 0.0115], [-0.001 * s, y * 1.03, end - 0.012, 0.003]]);
+      m.color(shade(skin, 1.24), 0.02).disc([0.0172 * s, y * 1.03, end + 0.009], 0.0102, [s, 0, -0.3], 7);
     }
-    m.bone(b.thumb).color(skin, 0.05).stick([[-0.004 * s, 0.03, -0.022], [-0.012 * s, 0.078, -0.082]], 0.028, 0.0225, { sides: 7, rough: 0.05 });
-    m.bone(b.thumb2).stick([[-0.012 * s, 0.078, -0.082], [-0.016 * s, 0.09, -0.142]], 0.0225, 0.0175, { sides: 7, rough: 0.05 });
+    finger(m.bone(b.thumb).color(skin, 0.03), [[-0.004 * s, 0.026, -0.016, 0.027], [-0.008 * s, 0.052, -0.05, 0.0255], [-0.012 * s, 0.078, -0.082, 0.0232], [-0.0125 * s, 0.081, -0.092, 0.013]]);
+    finger(m.bone(b.thumb2).color(shade(skin, 1.03), 0.03), [[-0.012 * s, 0.077, -0.074, 0.013], [-0.012 * s, 0.079, -0.086, 0.0228], [-0.014 * s, 0.085, -0.116, 0.0205], [-0.016 * s, 0.09, -0.142, 0.0186], [-0.0165 * s, 0.0915, -0.152, 0.012], [-0.0165 * s, 0.092, -0.155, 0.003]]);
+    m.color(shade(skin, 1.24), 0.02).disc([-0.0155 * s, 0.1075, -0.134], 0.0112, [0, 1, -0.22], 7);
   },
 });
 

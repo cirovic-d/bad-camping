@@ -35,7 +35,7 @@ export function paintMap(terrain) {
   return tex;
 }
 
-const TRODDEN = [['camp', 9, 14], ['vendor', 5, 9], ['oldcamp', 4, 9], ['cave', 5, 11], ['wreck', 3, 8], ['altar', 3, 6], ['circle', 3, 7], ['jetty', 3, 7], ['ruin', 3, 7], ['stump', 2.5, 5]];
+const TRODDEN = [['camp', 5.5, 13.5], ['vendor', 5, 9], ['oldcamp', 4, 9], ['cave', 5, 11], ['wreck', 3, 8], ['altar', 3, 6], ['circle', 3, 7], ['jetty', 3, 7], ['ruin', 3, 7], ['stump', 2.5, 5]];
 
 // Where many feet have been, and where nothing grows.
 function bareness(x, z) {
@@ -131,7 +131,7 @@ const fract = (v) => v - Math.floor(v);
 function groundMaterial(map) {
   const material = new MeshLambertMaterial({ vertexColors: true });
   const c = (name) => new Vector4(...rgb(name), 1);
-  const own = { tMap: { value: map }, uDirt: { value: c('dirt') }, uLitter: { value: c('litter') }, uLitterDark: { value: c('litterDark') }, uWet: { value: 0 } };
+  const own = { tMap: { value: map }, uDirt: { value: c('dirt') }, uLitter: { value: c('litter') }, uLitterDark: { value: c('litterDark') }, uScrapA: { value: c('#b5713f') }, uScrapB: { value: c('#c59a50') }, uScrapC: { value: c('#7b5d42') }, uScrapD: { value: c('#a39a86') }, uWet: { value: 0 } };
   material.userData.uniforms = own;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared, own);
@@ -152,6 +152,10 @@ uniform sampler2D tMap;
 uniform vec4 uDirt;
 uniform vec4 uLitter;
 uniform vec4 uLitterDark;
+uniform vec4 uScrapA;
+uniform vec4 uScrapB;
+uniform vec4 uScrapC;
+uniform vec4 uScrapD;
 uniform float uWet;
 
 float cellNoise(vec2 p) {
@@ -171,6 +175,19 @@ float patches(vec2 p) {
   return fract(sin(dot(cell + side * 0.37, vec2(41.3, 289.1))) * 43758.5453);
 }
 
+// Single leaves, chips of wood and little stones, each one a small flat shape in its own cell.
+vec4 scraps(vec2 p, float many) {
+  vec2 cell = floor(p);
+  float h = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+  float k = fract(h * 57.31);
+  float a = k * 6.28;
+  vec2 q = fract(p) - 0.5 - (vec2(fract(h * 91.7), fract(h * 13.13)) - 0.5) * 0.5;
+  q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
+  float shape = step(abs(q.x) * (1.4 + k * 1.6) + abs(q.y), 0.13 + 0.12 * k);
+  vec3 tone = k < 0.34 ? uScrapA.rgb : k < 0.62 ? uScrapB.rgb : k < 0.84 ? uScrapC.rgb : uScrapD.rgb;
+  return vec4(tone * (0.85 + 0.3 * fract(h * 7.7)), shape * step(h, many));
+}
+
 vec3 paint(vec3 base, vec3 world) {
   vec4 m = texture2D(tMap, world.xz / 400.0 + 0.5);
   float n = cellNoise(world.xz * 0.9) * 0.6 + cellNoise(world.xz * 2.7) * 0.4;
@@ -183,9 +200,20 @@ vec3 paint(vec3 base, vec3 world) {
   float path = smoothstep(0.16, 0.05, edge);
   float worn = smoothstep(0.5, 0.62, m.b + (n - 0.5) * 0.7);
   float bare = max(path, worn);
-  vec3 dirt = uDirt.rgb * (0.94 + 0.12 * step(0.7, patches(world.xz * 1.3 + 7.0)));
+  float dry = cellNoise(world.xz * 0.23 + 31.0) * 0.65 + n * 0.35;
+  vec3 dirt = uDirt.rgb * mix(vec3(0.86, 0.85, 0.86), vec3(1.13, 1.1, 1.02), smoothstep(0.3, 0.72, dry));
+  dirt *= 0.97 + 0.07 * step(0.72, patches(world.xz * 1.3 + 7.0));
   dirt *= 1.0 - 0.12 * smoothstep(0.35, 0.0, abs(edge + 0.02));
   c = mix(c, dirt, bare * step(-900.0, world.y));
+  // Nobody sweeps a forest. Far away the scraps would only flicker, so they fade.
+  float close = smoothstep(30.0, 11.0, length(world - cameraPosition));
+  if (close > 0.0) {
+    float many = mix(0.1 + woods * 0.5, 0.1 + 0.42 * smoothstep(0.42, 0.75, cellNoise(world.xz * 0.5 + 9.0)), bare);
+    vec4 big = scraps(world.xz * 2.6, many);
+    vec4 small = scraps(world.xz * 5.1 + 17.0, many * 0.8);
+    c = mix(c, small.rgb, small.a * close * 0.8);
+    c = mix(c, big.rgb, big.a * close * 0.85);
+  }
   return c * (1.0 - uWet * 0.28);
 }
 `;
