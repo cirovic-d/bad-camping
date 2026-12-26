@@ -38,7 +38,7 @@ const animal = (type, { x, z, day = 1, hour, minute = 0, yaw, state = 'idle', li
     const toCamera = Math.atan2(x - spot.x, z - spot.z);
     stand(toCamera);
     // gaze: how far from the camera the head is turned when the picture is taken.
-    await cam.pose(o.type, o.place, o.view.gaze === undefined ? null : (it) => cam.faces(it, toCamera + o.view.gaze));
+    await cam.pose(o.type, o.place, o.view.gaze === undefined ? undefined : (it) => cam.faces(it, toCamera + o.view.gaze));
   },
 });
 

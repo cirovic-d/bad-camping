@@ -200,8 +200,9 @@ export function growCamera() {
   cam.faces = (a, angle) => Math.cos(a.yaw + game.animals.views.get(a.id).pose.b.head.rotation.y - angle) > 0.96;
 
   // Takes an animal of this kind and lets it stay at a place. yaw: where it faces. up: how far
-  // above the ground, for those that sit on something or fly. until: what to wait for.
-  cam.pose = async (type, { x, z, yaw, state = 'idle', up = 0 }, until = null) => {
+  // above the ground, for those that sit on something or fly. until: what to wait for. Nobody
+  // blinks in a portrait.
+  cam.pose = async (type, { x, z, yaw, state = 'idle', up = 0 }, until = () => true) => {
     const a = await hand.until(() => cam.find(type), 45000);
     if (!a) return null;
     const hold = () => {
@@ -209,12 +210,10 @@ export function growCamera() {
     };
     hold();
     await cam.live(1.4, hold);
-    if (until) {
-      await cam.live(30, () => {
-        hold();
-        return until(a);
-      });
-    }
+    await cam.live(30, () => {
+      hold();
+      return until(a) && game.animals.views.get(a.id).pose.blinkAt > 0.3;
+    });
     return a;
   };
 }
