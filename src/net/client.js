@@ -53,8 +53,9 @@ export class Client {
     this.link.send(JSON.stringify({ k: 'hello', v: PROTOCOL, id, name, look, voice }));
   }
 
+  // n: the last step taken before it. See obey() in host.js.
   command(c, data = {}) {
-    this.link.send(JSON.stringify({ k: 'cmd', c: { c, ...data } }));
+    this.link.send(JSON.stringify({ k: 'cmd', n: this.seq, c: { c, ...data } }));
   }
 
   bye() {

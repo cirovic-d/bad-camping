@@ -10,6 +10,7 @@ import { newBody, stepBody, moveMods, BTN, MOVE } from './movement.js';
 import { SLOTS, KNIFE } from './inventory.js';
 import { makeNoise, NOISE } from './noise.js';
 import { newGunState } from './gunstate.js';
+import { likeASack } from './physics.js';
 
 export const MAX_HP = 100;
 export const HELP_TIME = 4;
@@ -29,12 +30,12 @@ export function createPlayer(sim, id, name, look, index) {
   return {
     id, name, look, index, online: true,
     body: newBody(spot.x, spot.y, spot.z), yaw: spot.yaw, pitch: 0, mods: moveMods(),
-    input: emptyInput(), queue: [], idle: 0, lastSeq: 0,
+    input: emptyInput(), queue: [], idle: 0, lastSeq: 0, spare: 0, spareT: 0,
     hp: MAX_HP, state: 'up', // up, down, dead, bed, tumble, inside
     timer: 0, soloRevives: 0,
     slots: new Array(SLOTS).fill(null), sel: KNIFE, selN: 0, ammo: emptyAmmo(), sharp: 0,
     carry: 0, lantern: false, gun: newGunState(), hold: null, eat: 0, charge: 0,
-    limp: null, // Rapier body while tumbling or dead
+    limp: null, still: 0, // Rapier body while tumbling or dead, and for how long it has not moved
     carriedBy: null, loud: 0, stepT: 0, hurtT: 99, snared: 0, lastHurtBy: '', trail: new Float32Array(48),
     q: { x: 0, y: 0, z: 0, w: 1 },
   };
@@ -71,7 +72,7 @@ export function stepPlayers(sim) {
     if (p.limp) followLimp(p);
     if (!p.online) continue;
     updateMods(sim, p);
-    const n = p.queue.length > MAX_QUEUE ? 2 : 1;
+    const n = p.queue.length > MAX_QUEUE || catchesUp(p) ? 2 : 1;
     for (let i = 0; i < n; i++) takeInput(sim, p);
     p.hurtT += DT;
     p.snared = Math.max(0, p.snared - DT);
@@ -80,6 +81,17 @@ export function stepPlayers(sim) {
     recordTrail(sim, p);
   }
   separatePlayers(sim);
+}
+
+// When the host's page stumbles, steps of the guests pile up, and from then on everything they do
+// would come late. While some are always left over, now and then two are taken instead of one,
+// but never two with different buttons, or a short click would get lost.
+function catchesUp(p) {
+  p.spare = Math.min(p.spare, p.queue.length);
+  if (++p.spareT < TICK_RATE / 2) return false;
+  const yes = p.spare > 2 && p.queue[0].b === p.queue[1].b;
+  if (yes || p.spare <= 2) Object.assign(p, { spare: Infinity, spareT: 0 });
+  return yes;
 }
 
 function takeInput(sim, p) {
@@ -236,6 +248,9 @@ function followLimp(p) {
   p.q.y = q.y;
   p.q.z = q.z;
   p.q.w = q.w;
+  if (p.state !== 'dead') return;
+  p.still = likeASack(p.limp, Math.hypot(v.x, v.y, v.z)) ? p.still + 1 : 0;
+  if (p.still > 14 && !p.limp.isSleeping()) p.limp.sleep();
 }
 
 function stepTumble(sim, p) {

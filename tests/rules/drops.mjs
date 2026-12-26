@@ -3,7 +3,7 @@ import { ANIMALS, ANIMAL_IDS } from '../../src/data/animals.js';
 import { rollPart, harvest } from '../../src/sim/harvest.js';
 import { createAnimal } from '../../src/sim/animals/index.js';
 import { spawnCarcass } from '../../src/sim/things.js';
-import { newGame, near } from '../lib/stage.mjs';
+import { newGame, near, run } from '../lib/stage.mjs';
 
 // A part's chance starts at 50 percent (70 alone), rises 15 points after each miss of that
 // part and starts again after a success.
@@ -74,6 +74,24 @@ export default [
       const [meat, n] = ANIMALS[type].meat;
       assert.deepEqual(got, { [meat]: n, ...Object.fromEntries(ANIMALS[type].parts.map((part) => [part, 1])) }, type);
     }
+  }],
+  ['whatever is shot on a hillside does not roll away', () => {
+    const sim = newGame();
+    const height = (x, z) => sim.world.height(x, z);
+    const steep = (x, z) => Math.hypot(height(x + 1, z) - height(x - 1, z), height(x, z + 1) - height(x, z - 1)) / 2;
+    const spots = [];
+    for (let x = -150; x <= 150; x += 17) for (let z = -150; z <= 150; z += 17) if (steep(x, z) > 0.25 && steep(x, z) < 0.45) spots.push([x, z]);
+    assert.ok(spots.length > 8, `only ${spots.length} hillsides`);
+    const dead = spots.map(([x, z], i) => {
+      const animal = createAnimal(sim, ['deer', 'rabbit', 'boar'][i % 3], x, z);
+      sim.animals.delete(animal.id);
+      return spawnCarcass(sim, animal);
+    });
+    run(sim, 3);
+    const at = dead.map((t) => ({ x: t.x, z: t.z }));
+    run(sim, 6);
+    const rolled = Math.max(...dead.map((t, i) => Math.hypot(t.x - at[i].x, t.z - at[i].z)));
+    assert.ok(rolled < 0.5, `one rolls on for ${rolled.toFixed(1)} m`);
   }],
   // 1 / (1 + 0.5 + 0.5 * 0.35 + 0.5 * 0.35 * 0.2 + ...) = 0.584
   ['in the long run 58 of 100 rabbits give a foot', () => {

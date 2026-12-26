@@ -128,6 +128,23 @@ export default [
     play(sim, 1);
     assert.ok(Math.hypot(b.body.x - from.x, b.body.z - from.z) > 2, 'and can walk again');
   }],
+  ['a dead friend stays where they were laid down', () => {
+    const { sim, a, b } = pair();
+    die(sim, b);
+    for (let i = 0; i < 12; i++) {
+      put(sim, a, FIRE.x + Math.cos(i) * 3, FIRE.z + Math.sin(i) * 3);
+      a.yaw = i * 1.7;
+      sim.holdBody(b, a);
+      a.carry = 2;
+      run(sim, 0.1);
+      sim.command(a, { c: 'drop' });
+      run(sim, 3);
+      const at = { ...b.body };
+      run(sim, 6);
+      const rolled = Math.hypot(b.body.x - at.x, b.body.z - at.z);
+      assert.ok(rolled < 0.1, `rolls on for ${rolled.toFixed(1)} m`);
+    }
+  }],
   ['the dead wake up in their tent in the morning', () => {
     const { sim, b } = pair({ at: 1440 + 355 });
     die(sim, b);

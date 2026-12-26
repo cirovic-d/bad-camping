@@ -8,6 +8,7 @@ import { cleanName } from '../sim/players.js';
 
 export const PROTOCOL = 1;
 const SILENCE = 12 * TICK_RATE; // ticks without a word before a guest counts as gone
+const PATIENCE = 20; // ticks that a command waits for steps that may never come
 
 // Runs the simulation and talks to every client, including the one on the same page.
 // A link is anything with send, sendFast, close and the callbacks onMessage, onFast, onClose.
@@ -23,7 +24,7 @@ export class Host {
   }
 
   accept(link, local = false) {
-    const client = { link, local, player: null, sentTick: 0, turn: 0, heard: this.sim.tick, voice: null };
+    const client = { link, local, player: null, sentTick: 0, turn: 0, heard: this.sim.tick, voice: null, orders: [] };
     link.onMessage = (text) => this.read(client, text);
     link.onFast = (buffer) => this.readFast(client, buffer);
     link.onClose = () => this.drop(client);
@@ -41,8 +42,17 @@ export class Host {
     client.heard = this.sim.tick;
     if (msg.k === 'hello') return this.greet(client, msg);
     if (!client.player) return;
-    if (msg.k === 'cmd') this.sim.command(client.player, msg.c);
-    else if (msg.k === 'bye') this.drop(client);
+    if (msg.k === 'cmd') {
+      client.orders.push({ c: msg.c, n: msg.n, until: this.sim.tick + PATIENCE });
+      this.obey(client);
+    } else if (msg.k === 'bye') this.drop(client);
+  }
+
+  // Commands and steps travel on two lines. A command waits until the steps that were taken
+  // before it are here, or whoever runs up to a friend and presses E is still too far away.
+  obey({ orders, player }) {
+    const { sim } = this;
+    while (orders.length && (player.lastSeq >= orders[0].n || sim.tick > orders[0].until || sim.paused)) sim.command(player, orders.shift().c);
   }
 
   greet(client, msg) {
@@ -84,7 +94,7 @@ export class Host {
   setup({ options = {}, save = null } = {}) {
     if (this.started) return;
     const there = this.clients.filter((c) => c.player);
-    for (const c of there) Object.assign(c, { player: null, ready: false, turn: 0, sentTick: 0 });
+    for (const c of there) Object.assign(c, { player: null, ready: false, turn: 0, sentTick: 0, orders: [] });
     this.sim = save ? restore(save) : new Sim(options);
     this.replicator = new Replicator(this.sim);
     for (const c of there) {
@@ -147,6 +157,7 @@ export class Host {
     if (this.started) {
       for (const c of this.clients) if (c.player) sim.loudness(c.player, c.loud ?? 0);
       sim.step();
+      for (const c of [...this.clients]) if (c.player) this.obey(c);
     } else sim.tick++;
     this.flush();
     for (const c of this.clients) {

@@ -3,6 +3,7 @@ import { ITEMS } from '../data/items.js';
 import { ANIMALS } from '../data/animals.js';
 import { headScale } from '../data/mods.js';
 import { clamp, dirX, dirZ } from './math.js';
+import { likeASack } from './physics.js';
 import { waterLevel } from './world/world.js';
 import { hurtAnimal } from './animals/index.js';
 import { hurtBoss, bossMeetsThing } from './bosses/index.js';
@@ -127,7 +128,7 @@ function stepMoving(sim, t) {
   t.vy = v.y;
   t.vz = v.z;
   if (jolt > 2.2) onImpact(sim, t, jolt);
-  floatInWater(sim, t);
+  const wet = floatInWater(sim, t);
   keepOnMap(sim, t);
   if (t.flight > 0) {
     t.flight -= DT;
@@ -136,7 +137,8 @@ function stepMoving(sim, t) {
   const speed = Math.hypot(v.x, v.y, v.z);
   nudgeNeighbours(sim, t, speed);
   // Leaves stop a ball that only creeps, or it would find its way down to the lake.
-  t.still = speed < (isRound(t) ? 0.6 : 0.12) ? t.still + 1 : 0;
+  const calm = (t.kind === 'carcass' && !wet && likeASack(t.body, speed)) || speed < (isRound(t) ? 0.6 : 0.12);
+  t.still = calm ? t.still + 1 : 0;
   if (t.body && (t.still > 14 || t.body.isSleeping() || goesNowhere(sim, t))) settle(sim, t);
 }
 
@@ -166,13 +168,15 @@ function onImpact(sim, t, jolt) {
 }
 
 // Everything floats. It is sillier, and nothing important is lost at the bottom of a lake.
+// Returns whether it is in the water.
 function floatInWater(sim, t) {
   const depth = waterLevel(t.x, t.z) - t.y;
-  if (depth < 0) return;
+  if (depth < 0) return false;
   if (t.vy < -2.5) sim.event('splash', { x: t.x, y: t.y + depth, z: t.z, v: 0.6 });
   const lift = clamp(depth * 6, 0, 1.6);
   t.body.setLinvel({ x: t.vx * 0.95, y: t.vy * 0.86 + lift * 0.42, z: t.vz * 0.95 }, true);
   if (depth < 0.12 && Math.abs(t.vy) < 0.3) t.still++;
+  return true;
 }
 
 function keepOnMap(sim, t) {

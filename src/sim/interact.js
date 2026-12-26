@@ -2,6 +2,7 @@ import { DT } from '../config.js';
 import { HARVEST_TIME, harvest } from './harvest.js';
 import { canAct, holdsKnife, isSolo, nearFire, getUp, HELP_TIME, REVIVE_TIME } from './players.js';
 import { BTN } from './movement.js';
+import { RANGE, SLACK } from './range.js';
 
 // Things that need the key held down: cutting up a carcass, helping a friend up, bringing
 // one back at the campfire, and dragging yourself up when you are alone.
@@ -11,7 +12,7 @@ const KINDS = {
     time: HARVEST_TIME,
     target: (sim, p, id) => {
       const t = sim.things.get(id);
-      return canAct(p) && holdsKnife(p) && t?.kind === 'carcass' && !t.holder && close(p, t.x, t.z, 2.8) ? t : null;
+      return canAct(p) && holdsKnife(p) && t?.kind === 'carcass' && !t.holder && close(p, t.x, t.z, RANGE.thing) ? t : null;
     },
     done: (sim, p, t) => harvest(sim, p, t),
   },
@@ -19,7 +20,7 @@ const KINDS = {
     time: HELP_TIME,
     target: (sim, p, id) => {
       const o = sim.playerById(id);
-      return canAct(p) && o?.online && o.state === 'down' && close(p, o.body.x, o.body.z, 2.4) ? o : null;
+      return canAct(p) && o?.online && o.state === 'down' && close(p, o.body.x, o.body.z, RANGE.down) ? o : null;
     },
     during: (sim, o) => (o.helped = true),
     done: (sim, p, o) => {
@@ -32,7 +33,7 @@ const KINDS = {
     target: (sim, p, id) => {
       const o = sim.playerById(id);
       const ok = canAct(p) && !p.carry && o?.online && o.state === 'dead' && !o.carriedBy && sim.fire.lit;
-      return ok && close(p, o.body.x, o.body.z, 2.6) && nearFire(o.body.x, o.body.z, 5) ? o : null;
+      return ok && close(p, o.body.x, o.body.z, RANGE.dead) && nearFire(o.body.x, o.body.z, 5) ? o : null;
     },
     done: (sim, p, o) => {
       getUp(sim, o, 60);
@@ -51,7 +52,7 @@ const KINDS = {
   },
 };
 
-const close = (p, x, z, r) => Math.hypot(p.body.x - x, p.body.z - z) < r;
+const close = (p, x, z, r) => Math.hypot(p.body.x - x, p.body.z - z) < r + SLACK;
 
 export function startHold(sim, p, kind, id) {
   const def = KINDS[kind];

@@ -9,12 +9,11 @@ import { raycastWorld } from '../../sim/world/raycast.js';
 import { carcassPrice } from '../../sim/vendor.js';
 import { thingMass } from '../../sim/things.js';
 import { KNIFE } from '../../sim/inventory.js';
+import { RANGE } from '../../sim/range.js';
 
 // Finds what the player looks at and could use. The nearest thing to the middle of the
 // screen wins. Every find has: kind, id, x y z, title, note (weight and price), act (a word).
 
-const HAND = 3.1;
-const FROG_HAND = 10.5;
 const KNOT = 0.02; // how much wider than the thing itself one may aim, per metre
 
 export class Reach {
@@ -71,8 +70,8 @@ export class Reach {
     this.best = 0.075;
     const { mirror, me } = this.client;
     if (!me?.last || me.last.state !== 'up') return null;
-    const wall = raycastWorld(this.world, ray.x, ray.y, ray.z, ray.dx, ray.dy, ray.dz, FROG_HAND);
-    this.sight = (wall.hit ? wall.t : FROG_HAND) + 0.4;
+    const wall = raycastWorld(this.world, ray.x, ray.y, ray.z, ray.dx, ray.dy, ray.dz, RANGE.withFrog);
+    this.sight = (wall.hit ? wall.t : RANGE.withFrog) + 0.4;
     const pockets = mirror.pockets;
     this.held = sel < KNIFE ? pockets.slots[sel] : null;
     this.knife = sel === KNIFE && !me.last.carry;
@@ -104,7 +103,7 @@ export class Reach {
   }
 
   lookAtThings(mirror) {
-    const limit = mirror.state.trophies?.hung?.frog ? FROG_HAND : HAND;
+    const limit = mirror.state.trophies?.hung?.frog ? RANGE.withFrog : RANGE.thing;
     const { feet } = this;
     for (const t of mirror.things.values()) {
       if (t.holder) continue;
@@ -136,7 +135,7 @@ export class Reach {
       if (i === this.client.index || !at?.last || !p.online) return;
       const { state } = at.last;
       if (state !== 'down' && state !== 'dead') return;
-      if (Math.hypot(at.x - feet.x, at.z - feet.z) > (state === 'down' ? 2.3 : 2.6)) return;
+      if (Math.hypot(at.x - feet.x, at.z - feet.z) > RANGE[state]) return;
       const nearFire = Math.hypot(at.x - PLACES.camp.x, at.z - PLACES.camp.z) < 5;
       const acts = state === 'down' ? { act: 'help' } : nearFire && mirror.state.fire?.lit && !this.busy ? { act: 'revive', tap: 'lift' } : { act: 'lift' };
       if (acts.act === 'lift' && this.busy) return;

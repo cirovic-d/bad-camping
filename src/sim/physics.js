@@ -14,6 +14,22 @@ const GRAVITY = 14;
 const MIN_HALF = 0.03;
 const FORGET_AFTER = 90; // steps
 
+// For whatever was alive once: shot animals and dead friends. Such a body falls over like
+// anything else, but it is a sack and not a barrel: once it is slow it does not roll about its
+// long side, or it would go down every slope for half a minute. Returns whether it lies so
+// quietly that it may as well stay there.
+export function likeASack(body, speed) {
+  if (speed > 2) return false;
+  const q = body.rotation();
+  const w = body.angvel();
+  const x = 2 * (q.x * q.y - q.w * q.z);
+  const y = 1 - 2 * (q.x * q.x + q.z * q.z);
+  const z = 2 * (q.y * q.z + q.w * q.x);
+  const roll = w.x * x + w.y * y + w.z * z;
+  body.setAngvel({ x: w.x - x * roll, y: w.y - y * roll, z: w.z - z * roll }, false);
+  return Math.abs(y) < 0.4 && speed < 0.5;
+}
+
 // Moves loose things: items, carcasses and limp campers. Only moving things have a body here.
 // Rapier slows down with every static shape it holds, so trees and walls are added when
 // something moves near them and forgotten soon after.

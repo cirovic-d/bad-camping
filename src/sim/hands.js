@@ -7,12 +7,10 @@ import { canAct, eyeHeight, heldStack } from './players.js';
 import { spawnItem, removeThing, holdThing, launch, wakeThing, thingMass } from './things.js';
 import { viewRay } from './combat.js';
 import { findPage } from './legends.js';
+import { RANGE, SLACK } from './range.js';
 
 // Picking up, carrying, dropping and throwing. The host runs these one at a time, so two
 // players reaching for the same thing can never both get it.
-
-const REACH = 3.1;
-const FROG_REACH = 10.5;
 
 export function pickUp(sim, p, id) {
   if (!canAct(p)) return false;
@@ -26,7 +24,7 @@ export function pickUp(sim, p, id) {
 }
 
 function inReach(sim, p, thing) {
-  const limit = sim.trophies.frog ? FROG_REACH : REACH;
+  const limit = SLACK + (sim.trophies.frog ? RANGE.withFrog : RANGE.thing);
   return Math.hypot(thing.x - p.body.x, thing.y - (p.body.y + 0.9), thing.z - p.body.z) < limit;
 }
 
@@ -72,7 +70,7 @@ function liftThing(sim, p, thing) {
 
 function liftBody(sim, p, friend) {
   if (p.carry || friend === p || friend.state !== 'dead' || friend.carriedBy) return false;
-  if (Math.hypot(friend.body.x - p.body.x, friend.body.z - p.body.z) > REACH) return false;
+  if (Math.hypot(friend.body.x - p.body.x, friend.body.z - p.body.z) > RANGE.dead + SLACK) return false;
   sim.holdBody(friend, p);
   p.carry = sim.playerId(friend);
   sim.event('lift', { p: p.index, id: p.carry });

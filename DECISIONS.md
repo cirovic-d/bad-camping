@@ -31,6 +31,7 @@ Choices made where the spec left room. Newest at the bottom.
 - **Big things look smaller in the hands** than they are, or a television would hide the whole forest.
 - **Things in a chest are shown as themselves**, with a camera that leans over the box, not as a grid of icons.
 - **A second window in the same browser is a different camper.** Otherwise testing with yourself would kick you out.
+- **What a guest does counts from where they stood when they did it.** The host waits for the steps that came before a command, so pressing E on the run works on a slow line too.
 - **The microphone is asked for even when one plays alone**, because the owl listens to it. Saying no is fine.
 
 ## Animals and creatures
@@ -41,6 +42,7 @@ Choices made where the spec left room. Newest at the bottom.
 - **Tempo and openings depend on the size of the party.** Four friends face more attacks but also get more openings, since health alone made big parties slow and small ones hopeless.
 - **One hit per blow.** A blow or a volley can never count twice on the same camper.
 - **Thrown logs and junk fly at the spot where somebody stood when the arm went back.** Whoever keeps moving is safe.
+- **Shot animals and dead friends are sacks, not barrels.** They tumble and fall over, but do not roll on, or a deer would end up at the bottom of the hill and a friend would roll away from the fire while somebody tries to bring them back.
 - **Creatures step out of narrow places** and take a detour round what they cannot knock over.
 - **The owl follows sound until halfway through a dive.** After that a sidestep always helps. She also reaches campers who hide in the watchtower.
 - **Inside the frog is a room of its own**, far away from the map, so that friends outside and the camper inside never see the trick.
