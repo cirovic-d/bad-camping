@@ -59,7 +59,7 @@ Choices made where the spec left room. Newest at the bottom.
 - **A trip saved in the middle of a fight opens before the fight.** The bait lies in its place again, so nobody loses a week of hunting to a closed laptop.
 - **Endings stop when everybody has watched them** and the trip goes on the next morning. Meat does not age during the film.
 - **Guns cost what the table says, and what things sell for was tuned with test campers.** A pair buys the pistol on day one and the sniper at about the fourth trophy.
-- **Hard trips are long.** Two test campers finish Normal in about four hours. On Hard four of them need about six, two about nine and one about twelve, because they lose more fights and must gather the bait again. They never talk to each other, so people may well be faster.
+- **Hard trips are long.** Five whole trips by test campers for every size of group and every difficulty took on average 3.6 to 5.4 hours on Normal, but 7 to 10 on Hard, because they lose more fights and must gather the bait again. On Relaxed a group is through in about three. They never talk to each other, so people may well be faster.
 - **Meat ages over a lost night too.** Whoever dies does not get a free cooler.
 
 ## Look

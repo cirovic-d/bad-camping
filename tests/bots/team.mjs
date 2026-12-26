@@ -143,9 +143,17 @@ export class Team extends Purse {
     return plates.indexOf(stack) > 1 ? stack.n : Math.max(0, me.count(isFood) - 4);
   }
 
-  // What waits in the chest until its hour comes.
+  // What waits in the chest until its hour comes. Nobody keeps more than twice of what a story
+  // asks for, or the rotten meat fills every chest in the camp.
   stashable(stack) {
-    return ITEMS[stack.type].kind === 'legend' || this.asked(stack);
+    if (ITEMS[stack.type].kind === 'legend') return true;
+    const riddle = !this.greedy && openRiddles(this.sim).find((r) => this.matches(r, stack));
+    return !!riddle && this.inChests((s) => this.matches(riddle, s)) < riddle.count * 2;
+  }
+
+  // Is there something to put into the camper's own chest, and room for it?
+  toStash(me, test = (s) => this.stashable(s)) {
+    return this.sim.containers[`chest${me.p.index}`].includes(null) && me.slotOf(test) >= 0;
   }
 
   // Is there anything a camper with full pockets could get rid of?
@@ -219,7 +227,7 @@ export class Team extends Purse {
     if (countTrophies(sim) === 5 && !first && (secret || !this.secretFirst)) return say('drives home', chores.driveHome(me));
     if (sim.final.ready && (first || this.secretFirst) && inWindow(sim.minutes, 1140, 300) && this.ready('rade')) return say('last evening', lastEvening(me));
     const treasure = (s) => ITEMS[s.type].kind === 'legend';
-    if (me.slotOf(treasure) >= 0 && !inWindow(sim.minutes, 1140, 300)) return say('hides a treasure', chores.stash(me, treasure));
+    if (this.toStash(me, treasure) && !inWindow(sim.minutes, 1140, 300)) return say('hides a treasure', chores.stash(me, treasure));
     const legend = this.legend(me);
     if (legend) return say(`seeks ${legend}`, seekLegend(me, legend));
     if (chores.isOpen(sim) && t < 1185 && this.shouldShop(me, t)) return say('shops', this.shop(me));
@@ -229,19 +237,14 @@ export class Team extends Purse {
     if (bait) return say(`lays bait for ${bait.id}`, this.layBait(me, bait));
     if (me.free < 2 && chores.isOpen(sim) && me.p.slots.some((s) => s && this.spare(me, s) > 0)) return say('sells', this.shop(me));
     if (night || t > 1185) return this.evening(me, t, say);
-    if (me.free < 2 && me.slotOf((s) => this.stashable(s)) >= 0) return say('fills the chest', chores.stash(me, (s) => this.stashable(s)));
+    if (me.free < 2 && this.toStash(me)) return say('fills the chest', chores.stash(me, (s) => this.stashable(s)));
     return this.work(me, say);
-  }
-
-  // Something a story asked for, no matter how much of it there is already.
-  asked(stack) {
-    return !this.greedy && openRiddles(this.sim).some((r) => this.matches(r, stack));
   }
 
   *layBait(me, riddle) {
     const fits = (s) => isBait(riddle, s);
     if (this.inChests(fits)) {
-      if (me.free < 2) yield* chores.stash(me, (s) => this.asked(s) && !fits(s));
+      if (me.free < 2) yield* chores.stash(me, (s) => this.stashable(s) && !fits(s));
       yield* chores.unstash(me, fits);
     }
     yield* chores.layDown(me, riddle.spot, fits);
@@ -348,7 +351,7 @@ export class Team extends Purse {
       return;
     }
     const late = t < 360 || t > 1410;
-    if (me.free < 2 && me.slotOf((s) => this.stashable(s)) >= 0) {
+    if (me.free < 2 && this.toStash(me)) {
       yield* say('fills the chest', chores.stash(me, (s) => this.stashable(s)));
       return;
     }

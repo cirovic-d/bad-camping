@@ -24,4 +24,4 @@ Read this first after a break, then `SPEC.md` and `git log`.
 ## Known problems
 - Nobody has listened to the sounds. They were checked by measurement only.
 - Frame rates on a real graphics card, real microphones and real internet connections are untested here.
-- Hard takes test campers 6 to 12 hours, not 4 to 6, because they lose more fights and must gather the bait again.
+- Hard takes test campers 7 to 10 hours on average, not 4 to 6, because they lose more fights and must gather the bait again. Relaxed takes two or four of them only about 3.

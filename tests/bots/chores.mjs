@@ -31,7 +31,7 @@ export function* enterHut(me) {
   const at = hutToWorld(sim, -1.3, 1.05);
   if (me.dist(at) < 0.8) return true;
   const yard = hutToWorld(sim, YARD.x, YARD.z);
-  if (me.dist(at) > 6 && !(yield* me.walk(yard.x, yard.z))) return false;
+  if (!inHut(sim, me) && me.dist(yard) > 2 && !(yield* me.walk(yard.x, yard.z))) return false;
   if (!isOpen(sim)) return false;
   const door = hutToWorld(sim, -1.65, 2.3);
   if (me.dist(at) > 2.2) yield* me.straight(door.x, door.z);

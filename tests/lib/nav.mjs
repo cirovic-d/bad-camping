@@ -13,6 +13,7 @@ const RADIUS = 0.42;
 const STEP = 0.46;
 const TALL = 1.72;
 const DEEP = 1.0;
+const CORNER = 60; // cells. Fewer than that in reach are a dead corner and not the forest
 const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 
 const normal = { x: 0, y: 1, z: 0 };
@@ -50,6 +51,20 @@ export class Nav {
     this.shut = new Uint32Array(SIDE * SIDE);
     this.round = 0;
     this.space = new Float32Array(SIDE * SIDE).fill(-1);
+    this.road = false; // whether the trunks on the road are gone
+    this.reached = 0; // cells the last search went through
+  }
+
+  // Once the road is clear, what was known about the ground around it is wrong. Whoever walked
+  // through would not find the way back.
+  lookAgain() {
+    const road = !this.world.roadSolids[0].on;
+    if (road === this.road) return;
+    this.road = road;
+    this.known.fill(0);
+    this.links.fill(0);
+    this.state.fill(-1);
+    this.space.fill(-1);
   }
 
   // How much of the ground within six metres can be walked on, 0 to 1. Low in corners.
@@ -127,8 +142,8 @@ export class Nav {
     return this.links[c];
   }
 
-  // The nearest cell somebody could stand on.
-  cellNear(x, z) {
+  // The nearest cell somebody could stand on, but none of those in `not`.
+  cellNear(x, z, not = []) {
     const ci = Math.floor((x + EDGE) / CELL);
     const cj = Math.floor((z + EDGE) / CELL);
     let best = -1;
@@ -137,7 +152,7 @@ export class Nav {
       for (let j = Math.max(0, cj - r); j <= Math.min(SIDE - 1, cj + r); j++) {
         for (let i = Math.max(0, ci - r); i <= Math.min(SIDE - 1, ci + r); i++) {
           const c = j * SIDE + i;
-          if (!this.stateOf(c)) continue;
+          if (!this.stateOf(c) || not.includes(c)) continue;
           const d = Math.hypot(this.spots[c * 2] - x, this.spots[c * 2 + 1] - z);
           const cost = d + (this.clear(x, z, this.spots[c * 2], this.spots[c * 2 + 1]) ? 0 : 6);
           if (cost < bestD) {
@@ -152,11 +167,20 @@ export class Nav {
 
   // Points to walk through, without the start. null when there is no way.
   path(x0, z0, x1, z1) {
+    this.lookAgain();
     if (Math.hypot(x1 - x0, z1 - z0) < 26 && this.clear(x0, z0, x1, z1) && this.dry(x0, z0, x1, z1)) return [[x1, z1]];
-    const start = this.cellNear(x0, z0);
     const goal = this.cellNear(x1, z1);
-    if (start < 0 || goal < 0) return null;
-    const cells = this.search(start, goal);
+    if (goal < 0) return null;
+    // Close to a wall the nearest cell may be on its other side, in a corner without a way out.
+    const tried = [];
+    let cells = null;
+    while (!cells && tried.length < 9) {
+      const start = this.cellNear(x0, z0, tried);
+      if (start < 0) break;
+      tried.push(start);
+      cells = this.search(start, goal);
+      if (this.reached > CORNER) break;
+    }
     if (!cells) return null;
     const pts = cells.map((c) => [this.spots[c * 2], this.spots[c * 2 + 1]]);
     if (this.open(x1, z1)) pts.push([x1, z1]);
@@ -178,11 +202,13 @@ export class Nav {
     from[start] = -1;
     seen[start] = round;
     heap.push(start, guess(start));
+    this.reached = 0;
     while (heap.size) {
       const c = heap.pop();
       if (c === goal) return this.trace(c);
       if (shut[c] === round) continue;
       shut[c] = round;
+      this.reached++;
       const links = this.linksOf(c);
       const i = c % SIDE;
       const j = Math.floor(c / SIDE);
