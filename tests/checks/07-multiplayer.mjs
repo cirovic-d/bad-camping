@@ -172,13 +172,14 @@ const STORY = [
   }],
 
   ['throw', async (s) => {
-    await s.all(([x, z]) => window.hand.walk(x, z, { how: 'walk' }), [[4, 8], [-5, 8.5], [6.5, 9], [2.5, 9]]);
+    // Ana stands well to the side: the ball knocks over whoever is in its way.
+    await s.all(([x, z]) => window.hand.walk(x, z, { how: 'walk' }), [[4, 11.2], [-5, 8.5], [6.5, 9], [2.5, 9]]);
     await s.on(0, () => {
       const { sim } = window.app.mode.session.host;
       sim.playerList[2].slots[4] = { type: 'bowling_ball', n: 1 };
       sim.touchInv(sim.playerList[2]);
     });
-    await s.all(() => (window.falls = 0) || window.hand.client().on('tumble', (d) => (window.falls += d.p === 3)));
+    await s.all(() => (window.falls = []) && window.hand.client().on('tumble', (d) => window.falls.push(d.p)));
     await s.pause(500);
     await s.on(2, async () => {
       const { hand } = window;
@@ -189,7 +190,7 @@ const STORY = [
     });
     await s.pause(1200);
     const falls = await s.all(() => window.falls);
-    s.expect(falls.every((n) => n === 1), `Dule fell over ${falls} times`);
+    s.expect(falls.every((who) => who.filter((k) => k === 3).length === 1), `instead of Dule once, these fell over: ${falls.map((who) => who.map((k) => NAMES[k]).join('+') || 'nobody').join(' | ')}`);
     await s.pause(1200);
     s.expect((await s.on(3, () => window.hand.me().hp)) === 100, 'a thrown ball hurt a friend');
     s.expect((await s.on(3, () => window.hand.me().state)) === 'up', 'Dule did not get up again');
